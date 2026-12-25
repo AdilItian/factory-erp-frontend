@@ -14,15 +14,8 @@ import {
 } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useLocationsOptionsQuery } from '@/features/locations/api/queries';
-import {
-  useCreateStoreMutation,
-  useUpdateStoreMutation
-} from '../api/mutations';
-import {
-  STORE_DEFAULTS,
-  getStoreFormSections,
-  storeSchema
-} from '../constants/store-form-config';
+import { useCreateStoreMutation, useUpdateStoreMutation } from '../api/mutations';
+import { STORE_DEFAULTS, getStoreFormSections, storeSchema } from '../constants/store-form-config';
 
 function valuesFromStore(store) {
   if (!store) return STORE_DEFAULTS;
@@ -32,9 +25,7 @@ function valuesFromStore(store) {
     name: getEntityName(store, ''),
     type: store.type ?? 'RAW',
     isDefault: Boolean(store.isDefault ?? store.is_default),
-    allowNegativeStock: Boolean(
-      store.allowNegativeStock ?? store.allow_negative_stock
-    ),
+    allowNegativeStock: Boolean(store.allowNegativeStock ?? store.allow_negative_stock),
     isActive: isEntityActive(store)
   };
 }
@@ -44,14 +35,8 @@ export function StoreFormSheet({ store, open, onOpenChange }) {
   const { data: locations = [] } = useLocationsOptionsQuery({
     enabled: open
   });
-  const locationOptions = useMemo(
-    () => mapToOptions(locations, codeNameLabel),
-    [locations]
-  );
-  const sections = useMemo(
-    () => getStoreFormSections(locationOptions),
-    [locationOptions]
-  );
+  const locationOptions = useMemo(() => mapToOptions(locations, codeNameLabel), [locations]);
+  const sections = useMemo(() => getStoreFormSections(locationOptions), [locationOptions]);
   const defaultValues = useMemo(() => valuesFromStore(store), [store]);
 
   const { mutate: createStore, isPending: isCreating } = useCreateStoreMutation({
@@ -93,14 +78,6 @@ export function StoreFormSheet({ store, open, onOpenChange }) {
       schema={storeSchema}
       defaultValues={defaultValues}
       sections={sections}
-      intro={{
-        eyebrow: isEdit ? 'Editing' : 'New store',
-        title: isEdit
-          ? 'Update this store, then save.'
-          : 'Start with location and type, then name the room.',
-        description:
-          'Store type must be valid for the location, e.g. WIP only at a factory.'
-      }}
       onSubmit={onSubmit}
       isPending={isCreating || isUpdating}
       isEdit={isEdit}

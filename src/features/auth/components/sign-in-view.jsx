@@ -11,6 +11,8 @@ import { useLoginMutation } from '@/features/auth/api/mutations';
 import { saveAuthData } from '@/lib/auth-storage';
 import { toast } from 'sonner';
 import { PATHS } from '@/lib/pages-path';
+import { isDemoMode } from '@/lib/variables';
+import { DemoSignIn } from '@/features/demo-mode/components/demo-sign-in';
 import {
   getAuthErrorMessage,
   normalizeAuthResponse
@@ -36,6 +38,10 @@ const SIGN_IN_FIELDS = [
 ];
 
 export default function SignInViewPage() {
+  return isDemoMode ? <DemoSignIn /> : <LiveSignIn />;
+}
+
+function LiveSignIn() {
   const router = useRouter();
 
   const {
@@ -69,7 +75,7 @@ export default function SignInViewPage() {
   }
 
   return (
-    <div className='bg-card w-full max-w-md rounded-2xl border p-8 shadow-sm'>
+    <div className='bg-card w-full max-w-md rounded-xl border p-8 shadow-sm'>
       <div className='mb-6 text-center'>
         <h1 className='text-foreground text-2xl font-bold'>Sign in</h1>
         <p className='text-muted-foreground mt-1 text-sm'>Enter your credentials to continue</p>

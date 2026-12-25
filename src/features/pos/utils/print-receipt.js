@@ -1,10 +1,5 @@
-import {
-  codeNameLabel,
-  formatEntityDate,
-  formatEnumLabel,
-  getEntityName
-} from '@/lib/entity';
-import { formatMoney } from './cart';
+import { codeNameLabel, formatEntityDate, formatEnumLabel, getEntityName } from '@/lib/entity';
+import { formatMoney, formatNumber } from '@/lib/format-values';
 
 /** Standard 80mm thermal roll (printable ~72mm). */
 const RECEIPT_WIDTH_MM = 80;
@@ -22,7 +17,7 @@ function discountLabel(sale) {
   const amount = formatMoney(sale.discount);
   if (!Number(sale.discount)) return null;
   if (sale.discountType === 'percent' && sale.discountPercent != null) {
-    return `${amount} (${formatMoney(sale.discountPercent)}%)`;
+    return `${amount} (${formatNumber(sale.discountPercent)}%)`;
   }
   return amount;
 }
@@ -39,17 +34,14 @@ function outletParts(sale) {
 function buildReceiptHtml(sale) {
   const { title: outletTitle, subtitle: outletCode } = outletParts(sale);
   const discount = discountLabel(sale);
-  const itemCount = (sale.lines ?? []).reduce(
-    (sum, line) => sum + (Number(line.quantity) || 0),
-    0
-  );
+  const itemCount = (sale.lines ?? []).reduce((sum, line) => sum + (Number(line.quantity) || 0), 0);
 
   const lines = (sale.lines ?? [])
     .map((line) => {
       const name = escapeHtml(getEntityName(line.item, line.itemId));
       const qty = escapeHtml(line.quantity);
-      const unit = formatMoney(line.unitPrice);
-      const total = formatMoney(line.lineTotal);
+      const unit = formatNumber(line.unitPrice);
+      const total = formatNumber(line.lineTotal);
       return `
         <tr class="line">
           <td class="desc">

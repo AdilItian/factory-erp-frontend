@@ -5,10 +5,7 @@ import PageContainer from '@/components/layout/page-container';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
-import {
-  getProjectName,
-  getProjectStatus
-} from '@/features/projects/utils/normalize-project';
+import { getProjectName, getProjectStatus } from '@/features/projects/utils/normalize-project';
 import { useProjectDetailQuery } from '../api/queries';
 import { ProjectTasksListing } from './project-tasks-listing';
 import { TaskFormSheetTrigger } from './task-form-sheet-trigger';
@@ -44,15 +41,13 @@ export default function ProjectTasksPage({ projectId }) {
               {projectStatus ? (
                 <Badge
                   variant={projectStatus === 'ACTIVE' ? 'secondary' : 'outline'}
-                  className='h-5 shrink-0 rounded-md px-1.5 text-[10px] font-medium'
+                  className='h-5 shrink-0 rounded-md px-1.5 text-xs font-medium'
                 >
                   {projectStatus === 'ACTIVE' ? 'Active' : 'Archived'}
                 </Badge>
               ) : null}
             </div>
-            <p className='text-muted-foreground text-xs'>
-              Projects · Task board
-            </p>
+            <p className='text-muted-foreground text-xs'>Projects · Task board</p>
           </div>
         </div>
 

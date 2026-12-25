@@ -51,7 +51,7 @@ export function TaskColumn({ value, tasks, onTaskClick, ...props }: TaskColumnPr
         <div className='flex min-w-0 items-center gap-2'>
           <span className={cn('size-2 shrink-0 rounded-full', accent)} />
           <h3 className='truncate text-sm font-semibold'>{meta.title}</h3>
-          <Badge variant='secondary' className='h-5 px-1.5 text-[10px] tabular-nums'>
+          <Badge variant='secondary' className='h-5 px-1.5 text-xs tabular-nums'>
             {tasks.length}
           </Badge>
         </div>
@@ -66,18 +66,9 @@ export function TaskColumn({ value, tasks, onTaskClick, ...props }: TaskColumnPr
         ) : (
           <>
             {tasks.map((task) => (
-              <TaskCard
-                key={task.id}
-                task={task}
-                asHandle
-                onTaskClick={onTaskClick}
-              />
+              <TaskCard key={task.id} task={task} asHandle onTaskClick={onTaskClick} />
             ))}
-            <div
-              data-board-pan-handle
-              className='min-h-8 flex-1 cursor-grab'
-              aria-hidden='true'
-            />
+            <div data-board-pan-handle className='min-h-8 flex-1 cursor-grab' aria-hidden='true' />
           </>
         )}
       </div>

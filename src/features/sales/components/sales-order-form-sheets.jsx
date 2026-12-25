@@ -1,25 +1,20 @@
 'use client';
 
 import { useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { CrudFormSheet } from '@/components/erp/crud-form-sheet';
 import { LinesSheet } from '@/components/erp/lines-sheet';
 import { Icons } from '@/components/icons';
 import { compactPayload } from '@/lib/compact-payload';
-import {
-  codeNameLabel,
-  getEntityId,
-  getEntityName,
-  mapToOptions,
-  refId
-} from '@/lib/entity';
+import { codeNameLabel, getEntityId, getEntityName, mapToOptions, refId } from '@/lib/entity';
+import { recordHref } from '@/lib/record-links';
+import { formatMoney, formatNumber } from '@/lib/format-values';
+import { mainLocationId, todayValue } from '@/lib/starting-values';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
-import salesService from '../api/service';
-import {
-  useCustomersOptionsQuery,
-  useSalesOrderDetailQuery
-} from '../api/queries';
+import { useCatalog } from '@/hooks/use-catalog';
+import { useCustomersOptionsQuery, useSalesOrderDetailQuery } from '../api/queries';
 import {
   useAddSalesOrderLineMutation,
   useCreateSalesOrderMutation,
@@ -35,8 +30,14 @@ import {
   salesOrderSchema
 } from '../constants/sales-order-form-config';
 
-function valuesFromOrder(row) {
-  if (!row) return SALES_ORDER_DEFAULTS;
+function valuesFromOrder(row, locations) {
+  if (!row) {
+    return {
+      ...SALES_ORDER_DEFAULTS,
+      orderDate: todayValue(),
+      locationId: mainLocationId(locations)
+    };
+  }
   return {
     customerId: refId(row.customerId) || refId(row.customer),
     locationId: refId(row.locationId) || refId(row.location),
@@ -48,13 +49,11 @@ function valuesFromOrder(row) {
 }
 
 export function SalesOrderFormSheet({ order, open, onOpenChange }) {
+  const router = useRouter();
   const isEdit = Boolean(order);
-  const catalog = salesService.getCatalog();
+  const catalog = useCatalog();
   const { data: customers = [] } = useCustomersOptionsQuery({ enabled: open });
-  const customerOptions = useMemo(
-    () => mapToOptions(customers, codeNameLabel),
-    [customers]
-  );
+  const customerOptions = useMemo(() => mapToOptions(customers, codeNameLabel), [customers]);
   const locationOptions = useMemo(
     () => mapToOptions(catalog.locations, codeNameLabel),
     [catalog.locations]
@@ -63,45 +62,40 @@ export function SalesOrderFormSheet({ order, open, onOpenChange }) {
     () => getSalesOrderFormSections(customerOptions, locationOptions),
     [customerOptions, locationOptions]
   );
-  const defaultValues = useMemo(() => valuesFromOrder(order), [order]);
+  const defaultValues = useMemo(
+    () => valuesFromOrder(order, catalog.locations),
+    [order, catalog.locations]
+  );
 
-  const { mutate: createRow, isPending: isCreating } =
-    useCreateSalesOrderMutation({
-      onSuccess: () => {
-        toast.success('Sales order created');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to create sales order'));
-      }
-    });
-  const { mutate: updateRow, isPending: isUpdating } =
-    useUpdateSalesOrderMutation({
-      onSuccess: () => {
-        toast.success('Sales order updated');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to update sales order'));
-      }
-    });
+  const { mutate: createRow, isPending: isCreating } = useCreateSalesOrderMutation({
+    onSuccess: (created) => {
+      toast.success('Sales order created');
+      onOpenChange(false);
+      router.push(recordHref('salesOrders', created.id));
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create sales order'));
+    }
+  });
+  const { mutate: updateRow, isPending: isUpdating } = useUpdateSalesOrderMutation({
+    onSuccess: () => {
+      toast.success('Sales order updated');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update sales order'));
+    }
+  });
 
   return (
     <CrudFormSheet
       open={open}
       onOpenChange={onOpenChange}
       title={isEdit ? 'Edit sales order' : 'New sales order'}
-      description='Add lines from the table after create, then confirm and ship.'
+      description='Who ordered, and when they need it. You add the products next.'
       schema={salesOrderSchema}
       defaultValues={defaultValues}
       sections={sections}
-      intro={{
-        eyebrow: isEdit ? 'Editing' : 'New sales order',
-        title: isEdit
-          ? 'Update this order, then save.'
-          : 'Pick the customer and where finished goods ship from.',
-        description: 'Open Lines from the row menu to add finished goods.'
-      }}
       onSubmit={(values) => {
         const payload = compactPayload(values);
         if (isEdit) {
@@ -121,18 +115,15 @@ export function SalesOrderFormSheet({ order, open, onOpenChange }) {
 
 export function SalesOrderLinesSheet({ order, open, onOpenChange }) {
   const orderId = getEntityId(order);
-  const catalog = salesService.getCatalog();
+  const catalog = useCatalog();
   const { data: detail } = useSalesOrderDetailQuery(orderId, {
     enabled: open && Boolean(orderId)
   });
   const itemOptions = useMemo(
-    () => mapToOptions(catalog.items, codeNameLabel),
-    [catalog.items]
+    () => mapToOptions(catalog.products, codeNameLabel),
+    [catalog.products]
   );
-  const sections = useMemo(
-    () => getSalesOrderLineFormSections(itemOptions),
-    [itemOptions]
-  );
+  const sections = useMemo(() => getSalesOrderLineFormSections(itemOptions), [itemOptions]);
   const lines = detail?.lines ?? order?.lines ?? [];
 
   const { mutate: addLine, isPending } = useAddSalesOrderLineMutation({
@@ -152,16 +143,11 @@ export function SalesOrderLinesSheet({ order, open, onOpenChange }) {
     <LinesSheet
       open={open}
       onOpenChange={onOpenChange}
-      title='Sales order lines'
+      title='Products on order'
       description={`Items on ${getEntityName(order, order?.code)}.`}
       schema={salesOrderLineSchema}
       defaultValues={SO_LINE_DEFAULTS}
       sections={sections}
-      intro={{
-        eyebrow: 'SO line',
-        title: 'Add one finished good at a time.',
-        description: 'Quantity is what the customer ordered.'
-      }}
       listTitle='On this order'
       listDescription='Remove a line if it should not ship with this order.'
       listIcon='salesOrder'
@@ -170,21 +156,17 @@ export function SalesOrderLinesSheet({ order, open, onOpenChange }) {
       addLabel='Add line'
       isPending={isPending}
       formId='so-line-form'
-      onAdd={(values) =>
-        addLine({ id: orderId, payload: compactPayload(values) })
-      }
+      onAdd={(values) => addLine({ id: orderId, payload: compactPayload(values) })}
       renderRow={(line) => (
-        <div
-          key={line.id}
-          className='flex items-center justify-between gap-3 px-4 py-2.5'
-        >
+        <div key={line.id} className='flex items-center justify-between gap-3 px-4 py-2.5'>
           <div className='min-w-0'>
             <p className='truncate text-sm font-medium'>
               {line.item ? codeNameLabel(line.item) : line.itemId}
             </p>
             <p className='text-muted-foreground text-xs'>
-              {line.quantity}
-              {line.unitPrice ? ` · ${line.unitPrice}/unit` : ''}
+              {[line.variant, formatNumber(line.quantity), `at ${formatMoney(line.unitPrice)}`]
+                .filter(Boolean)
+                .join(', ')}
             </p>
           </div>
           <Button

@@ -1,7 +1,7 @@
 import GatePassesPage from '@/features/production/components/gate-passes-page';
 
 export const metadata = {
-  title: 'Dashboard: Gate passes'
+  title: 'Gate passes'
 };
 
 export default function ProductionGatePassesRoute() {

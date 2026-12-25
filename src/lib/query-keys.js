@@ -9,12 +9,7 @@ export const taskKeys = {
   all: ['tasks'],
   lists: () => [...taskKeys.all, 'list'],
   list: (filters) => [...taskKeys.lists(), filters],
-  project: (projectId, filters) => [
-    ...taskKeys.all,
-    'project',
-    projectId,
-    filters
-  ],
+  project: (projectId, filters) => [...taskKeys.all, 'project', projectId, filters],
   mine: (filters) => [...taskKeys.all, 'me', filters],
   detail: (id) => [...taskKeys.all, 'detail', id]
 };
@@ -113,7 +108,8 @@ export const inventoryKeys = {
   onHand: (filters) => [...inventoryKeys.all, 'on-hand', filters],
   ledger: (filters) => [...inventoryKeys.all, 'ledger', filters],
   item: (itemId, filters) => [...inventoryKeys.all, 'item', itemId, filters],
-  batches: (itemId) => [...inventoryKeys.all, 'batches', itemId]
+  batches: (filters) => [...inventoryKeys.all, 'batches', filters],
+  trace: (batchId) => [...inventoryKeys.all, 'trace', batchId]
 };
 
 export const workCenterKeys = {
@@ -143,7 +139,9 @@ export const workOrderKeys = {
   all: ['work-orders'],
   lists: () => [...workOrderKeys.all, 'list'],
   list: (filters) => [...workOrderKeys.lists(), filters],
-  detail: (id) => [...workOrderKeys.all, 'detail', id]
+  detail: (id) => [...workOrderKeys.all, 'detail', id],
+  logs: (id) => [...workOrderKeys.all, 'logs', id],
+  board: () => [...workOrderKeys.all, 'board']
 };
 
 export const gatePassKeys = {
@@ -157,7 +155,8 @@ export const supplierKeys = {
   all: ['suppliers'],
   lists: () => [...supplierKeys.all, 'list'],
   list: (filters) => [...supplierKeys.lists(), filters],
-  options: () => [...supplierKeys.all, 'options']
+  options: () => [...supplierKeys.all, 'options'],
+  detail: (id) => [...supplierKeys.all, 'detail', id]
 };
 
 export const purchaseOrderKeys = {
@@ -171,14 +170,17 @@ export const customerKeys = {
   all: ['customers'],
   lists: () => [...customerKeys.all, 'list'],
   list: (filters) => [...customerKeys.lists(), filters],
-  options: () => [...customerKeys.all, 'options']
+  options: () => [...customerKeys.all, 'options'],
+  detail: (id) => [...customerKeys.all, 'detail', id]
 };
 
 export const salesOrderKeys = {
   all: ['sales-orders'],
   lists: () => [...salesOrderKeys.all, 'list'],
   list: (filters) => [...salesOrderKeys.lists(), filters],
-  detail: (id) => [...salesOrderKeys.all, 'detail', id]
+  detail: (id) => [...salesOrderKeys.all, 'detail', id],
+  tracking: (id) => [...salesOrderKeys.all, 'tracking', id],
+  deliveries: (filters) => [...salesOrderKeys.all, 'deliveries', filters]
 };
 
 export const posKeys = {
@@ -187,7 +189,7 @@ export const posKeys = {
   list: (filters) => [...posKeys.lists(), filters],
   detail: (id) => [...posKeys.all, 'detail', id],
   outlets: () => [...posKeys.all, 'outlets'],
-  catalog: () => [...posKeys.all, 'catalog'],
+  catalog: (locationId) => [...posKeys.all, 'catalog', locationId],
   returns: () => [...posKeys.all, 'returns'],
   returnList: (filters) => [...posKeys.returns(), 'list', filters],
   returnDetail: (id) => [...posKeys.returns(), 'detail', id]
@@ -198,4 +200,27 @@ export const warehouseDocKeys = {
   lists: (type) => [...warehouseDocKeys.all(type), 'list'],
   list: (type, filters) => [...warehouseDocKeys.lists(type), filters],
   detail: (type, id) => [...warehouseDocKeys.all(type), 'detail', id]
+};
+
+export const planningKeys = {
+  all: ['planning'],
+  materials: () => [...planningKeys.all, 'materials'],
+  orderSchedule: () => [...planningKeys.all, 'order-schedule'],
+  buildCheck: (input) => [...planningKeys.all, 'build-check', input]
+};
+
+export const financeKeys = {
+  all: ['finance'],
+  invoices: (filters) => [...financeKeys.all, 'invoices', filters],
+  invoice: (id) => [...financeKeys.all, 'invoice', id],
+  payments: (filters) => [...financeKeys.all, 'payments', filters]
+};
+
+export const insightKeys = {
+  all: ['insights'],
+  overview: () => [...insightKeys.all, 'overview'],
+  report: (key, range) => [...insightKeys.all, 'report', key, range],
+  search: (query) => [...insightKeys.all, 'search', query],
+  alerts: () => [...insightKeys.all, 'alerts'],
+  activity: (filters) => [...insightKeys.all, 'activity', filters]
 };

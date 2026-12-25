@@ -7,15 +7,10 @@ import { CrudFormSheet } from '@/components/erp/crud-form-sheet';
 import { LinesSheet } from '@/components/erp/lines-sheet';
 import { Icons } from '@/components/icons';
 import { compactPayload } from '@/lib/compact-payload';
-import {
-  codeNameLabel,
-  getEntityId,
-  getEntityName,
-  mapToOptions,
-  refId
-} from '@/lib/entity';
+import { codeNameLabel, getEntityId, getEntityName, mapToOptions, refId } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
-import warehouseService from '../api/service';
+import { todayValue } from '@/lib/starting-values';
+import { useCatalog } from '@/hooks/use-catalog';
 import { useWarehouseDocDetailQuery } from '../api/queries';
 import {
   useAddWarehouseDocLineMutation,
@@ -34,7 +29,7 @@ import {
 } from '../constants/warehouse-form-config';
 
 function valuesFromDoc(type, row) {
-  const defaults = DOC_DEFAULTS[type];
+  const defaults = { ...DOC_DEFAULTS[type], docDate: todayValue() };
   if (!row) return defaults;
   return {
     ...defaults,
@@ -54,11 +49,8 @@ function valuesFromDoc(type, row) {
 export function WarehouseDocFormSheet({ type, doc, open, onOpenChange }) {
   const meta = WAREHOUSE_DOC_TYPES[type];
   const isEdit = Boolean(doc);
-  const catalog = warehouseService.getCatalog();
-  const storeOptions = useMemo(
-    () => mapToOptions(catalog.stores, codeNameLabel),
-    [catalog.stores]
-  );
+  const catalog = useCatalog();
+  const storeOptions = useMemo(() => mapToOptions(catalog.stores, codeNameLabel), [catalog.stores]);
   const supplierOptions = useMemo(
     () => mapToOptions(catalog.suppliers, codeNameLabel),
     [catalog.suppliers]
@@ -69,26 +61,24 @@ export function WarehouseDocFormSheet({ type, doc, open, onOpenChange }) {
   );
   const defaultValues = useMemo(() => valuesFromDoc(type, doc), [type, doc]);
 
-  const { mutate: createRow, isPending: isCreating } =
-    useCreateWarehouseDocMutation(type, {
-      onSuccess: () => {
-        toast.success(`${meta.short} created`);
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, `Failed to create ${meta.short}`));
-      }
-    });
-  const { mutate: updateRow, isPending: isUpdating } =
-    useUpdateWarehouseDocMutation(type, {
-      onSuccess: () => {
-        toast.success(`${meta.short} updated`);
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, `Failed to update ${meta.short}`));
-      }
-    });
+  const { mutate: createRow, isPending: isCreating } = useCreateWarehouseDocMutation(type, {
+    onSuccess: () => {
+      toast.success(`${meta.short} created`);
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, `Failed to create ${meta.short}`));
+    }
+  });
+  const { mutate: updateRow, isPending: isUpdating } = useUpdateWarehouseDocMutation(type, {
+    onSuccess: () => {
+      toast.success(`${meta.short} updated`);
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, `Failed to update ${meta.short}`));
+    }
+  });
 
   return (
     <CrudFormSheet
@@ -99,13 +89,6 @@ export function WarehouseDocFormSheet({ type, doc, open, onOpenChange }) {
       schema={getDocSchema(type)}
       defaultValues={defaultValues}
       sections={sections}
-      intro={{
-        eyebrow: isEdit ? 'Editing' : `New ${meta.short}`,
-        title: isEdit
-          ? 'Update this document, then save.'
-          : meta.description,
-        description: 'Open Lines from the row menu to add items.'
-      }}
       onSubmit={(values) => {
         const payload = compactPayload(values);
         if (isEdit) {
@@ -126,18 +109,12 @@ export function WarehouseDocFormSheet({ type, doc, open, onOpenChange }) {
 export function WarehouseDocLinesSheet({ type, doc, open, onOpenChange }) {
   const meta = WAREHOUSE_DOC_TYPES[type];
   const docId = getEntityId(doc);
-  const catalog = warehouseService.getCatalog();
+  const catalog = useCatalog();
   const { data: detail } = useWarehouseDocDetailQuery(type, docId, {
     enabled: open && Boolean(docId)
   });
-  const itemOptions = useMemo(
-    () => mapToOptions(catalog.items, codeNameLabel),
-    [catalog.items]
-  );
-  const sections = useMemo(
-    () => getLineFormSections(itemOptions),
-    [itemOptions]
-  );
+  const itemOptions = useMemo(() => mapToOptions(catalog.items, codeNameLabel), [catalog.items]);
+  const sections = useMemo(() => getLineFormSections(itemOptions), [itemOptions]);
   const lines = detail?.lines ?? doc?.lines ?? [];
 
   const { mutate: addLine, isPending } = useAddWarehouseDocLineMutation(type, {
@@ -162,11 +139,6 @@ export function WarehouseDocLinesSheet({ type, doc, open, onOpenChange }) {
       schema={warehouseLineSchema}
       defaultValues={WAREHOUSE_LINE_DEFAULTS}
       sections={sections}
-      intro={{
-        eyebrow: `${meta.short} line`,
-        title: 'Add one item at a time.',
-        description: 'Quantity moves when you post the document.'
-      }}
       listTitle='On this document'
       listDescription='Remove a line if it should not be included.'
       listIcon={meta.icon}
@@ -175,14 +147,9 @@ export function WarehouseDocLinesSheet({ type, doc, open, onOpenChange }) {
       addLabel='Add line'
       isPending={isPending}
       formId={`${type.toLowerCase()}-line-form`}
-      onAdd={(values) =>
-        addLine({ id: docId, payload: compactPayload(values) })
-      }
+      onAdd={(values) => addLine({ id: docId, payload: compactPayload(values) })}
       renderRow={(line) => (
-        <div
-          key={line.id}
-          className='flex items-center justify-between gap-3 px-4 py-2.5'
-        >
+        <div key={line.id} className='flex items-center justify-between gap-3 px-4 py-2.5'>
           <div className='min-w-0'>
             <p className='truncate text-sm font-medium'>
               {line.item ? codeNameLabel(line.item) : line.itemId}

@@ -97,9 +97,7 @@ export function TaskDetailsSheet({ task, open, onOpenChange }) {
         task.storyPoints != null || task.story_points != null
           ? String(task.storyPoints ?? task.story_points)
           : '',
-      dueDate: (task.dueDate ?? task.due_date ?? '')
-        .toString()
-        .slice(0, 10)
+      dueDate: (task.dueDate ?? task.due_date ?? '').toString().slice(0, 10)
     });
   }, [open, task, reset]);
 
@@ -121,7 +119,7 @@ export function TaskDetailsSheet({ task, open, onOpenChange }) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className='flex w-full flex-col gap-0 border-l p-0 sm:max-w-xl'>
+      <SheetContent className='flex w-full flex-col gap-0 p-0 sm:max-w-xl'>
         <SheetHeader className='border-b px-6 py-5 text-left'>
           <div className='flex items-start justify-between gap-3 pr-8'>
             <div className='space-y-1'>
@@ -129,9 +127,7 @@ export function TaskDetailsSheet({ task, open, onOpenChange }) {
                 {isEditing ? 'Edit task' : 'Task details'}
               </SheetTitle>
               <SheetDescription>
-                {issueKey
-                  ? `${issueKey} · ${getTaskTitle(task)}`
-                  : getTaskTitle(task)}
+                {issueKey ? `${issueKey} · ${getTaskTitle(task)}` : getTaskTitle(task)}
               </SheetDescription>
             </div>
             {!isEditing ? (

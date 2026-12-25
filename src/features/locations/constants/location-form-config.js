@@ -116,9 +116,7 @@ export function getLocationUserFormSections(userOptions = []) {
 }
 
 export function getLocationFormSections() {
-  const byName = Object.fromEntries(
-    LOCATION_FIELDS.map((field) => [field.name, field])
-  );
+  const byName = Object.fromEntries(LOCATION_FIELDS.map((field) => [field.name, field]));
 
   return [
     {
@@ -126,11 +124,7 @@ export function getLocationFormSections() {
       title: 'Site',
       description: 'Code, name, and what kind of place this is.',
       icon: 'factory',
-      fields: [
-        byName.code,
-        byName.name,
-        { ...byName.type, wrapperClassName: 'sm:col-span-2' }
-      ],
+      fields: [byName.code, byName.name, { ...byName.type, wrapperClassName: 'sm:col-span-2' }],
       columns: 2
     },
     {

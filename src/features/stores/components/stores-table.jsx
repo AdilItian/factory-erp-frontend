@@ -19,52 +19,34 @@ import {
   getEntityType,
   isEntityActive
 } from '@/lib/entity';
+import { useLocationField } from '@/hooks/use-filter-fields';
+import { activeField, choiceField } from '@/lib/filter-fields';
+import { STORE_TYPE_OPTIONS } from '../constants/store-form-config';
 import { useListParams } from '@/hooks/use-list-params';
 import { useStoresListQuery } from '../api/queries';
 import { StoreCellAction } from './store-actions';
 
 function locationLabel(store) {
-  return (
-    store.location?.name ||
-    store.locationName ||
-    store.location?.code ||
-    '—'
-  );
+  return store.location?.name || store.locationName || store.location?.code || '—';
 }
 
 export function StoresTable() {
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 20
-  });
+  const fields = [
+    choiceField('type', 'Store type', STORE_TYPE_OPTIONS),
+    useLocationField(),
+    activeField
+  ];
+  const list = useListParams({ fields });
 
-  const { data, isPending, isError, error, refetch } =
-    useStoresListQuery(filters);
-  const items = (data?.items ?? []).filter((store) => {
-    const query = search.trim().toLowerCase();
-    if (!query) return true;
-    return `${codeNameLabel(store)} ${locationLabel(store)}`
-      .toLowerCase()
-      .includes(query);
-  });
-  const total = search.trim() ? items.length : (data?.total ?? items.length);
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const query = useStoresListQuery(list.filters);
+  const items = query.data?.items ?? [];
 
   return (
     <EntityList
-      search={search}
-      onSearchChange={setSearch}
+      list={list}
+      query={query}
       searchPlaceholder='Search stores…'
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
       emptyMessage='No stores found.'
-      isEmpty={items.length === 0}
     >
       <TableShell>
         <TableHeader>
@@ -89,9 +71,7 @@ export function StoresTable() {
                     </Badge>
                   ) : null}
                 </TableCell>
-                <TableCell className='text-muted-foreground'>
-                  {locationLabel(store)}
-                </TableCell>
+                <TableCell className='text-muted-foreground'>{locationLabel(store)}</TableCell>
                 <TableCell>{formatEnumLabel(getEntityType(store))}</TableCell>
                 <TableCell>
                   <StatusLabel active={active} />

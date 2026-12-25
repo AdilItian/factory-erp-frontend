@@ -116,13 +116,7 @@ export function getAttributeFormSections(groupOptions = [], uomOptions = []) {
       title: 'Attribute',
       description: 'What this property is called, and how values are stored.',
       icon: 'tags',
-      fields: [
-        byName.code,
-        byName.name,
-        byName.dataType,
-        byName.groupId,
-        byName.description
-      ],
+      fields: [byName.code, byName.name, byName.dataType, byName.groupId, byName.description],
       columns: 2
     },
     {
@@ -130,12 +124,7 @@ export function getAttributeFormSections(groupOptions = [], uomOptions = []) {
       title: 'Values',
       description: 'Optional bounds and a default, plus a unit for numbers.',
       icon: 'ruler',
-      fields: [
-        byName.uomId,
-        byName.defaultValue,
-        byName.minValue,
-        byName.maxValue
-      ],
+      fields: [byName.uomId, byName.defaultValue, byName.minValue, byName.maxValue],
       columns: 2
     },
     {
@@ -143,12 +132,7 @@ export function getAttributeFormSections(groupOptions = [], uomOptions = []) {
       title: 'Behaviour',
       description: 'How this attribute is used on items and lists.',
       icon: 'settings',
-      fields: [
-        byName.isVariantAxis,
-        byName.isRequired,
-        byName.isFilterable,
-        byName.isActive
-      ]
+      fields: [byName.isVariantAxis, byName.isRequired, byName.isFilterable, byName.isActive]
     }
   ];
 }
@@ -185,9 +169,7 @@ export const GROUP_FIELDS = [
 ];
 
 export function getGroupFormSections() {
-  const byName = Object.fromEntries(
-    GROUP_FIELDS.map((field) => [field.name, field])
-  );
+  const byName = Object.fromEntries(GROUP_FIELDS.map((field) => [field.name, field]));
 
   return [
     {
@@ -235,9 +217,7 @@ export const SET_FIELDS = [
 ];
 
 export function getSetFormSections() {
-  const byName = Object.fromEntries(
-    SET_FIELDS.map((field) => [field.name, field])
-  );
+  const byName = Object.fromEntries(SET_FIELDS.map((field) => [field.name, field]));
 
   return [
     {

@@ -19,10 +19,7 @@ import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { getAuthUser } from '@/features/auth/utils/get-auth-user';
 import { useUsersOptionsQuery } from '@/features/users/api/management-queries';
 import { mapUsersToOptions } from '@/features/users/api/live-service';
-import {
-  useCreateProjectTaskMutation,
-  useUpdateTaskMutation
-} from '../api/mutations';
+import { useCreateProjectTaskMutation, useUpdateTaskMutation } from '../api/mutations';
 import {
   TASK_FORM_DEFAULTS,
   buildTaskPayload,
@@ -67,17 +64,16 @@ export function TaskFormSheet({ projectId, task, open, onOpenChange }) {
     defaultValues: TASK_FORM_DEFAULTS
   });
 
-  const { mutate: createTask, isPending: isCreating } =
-    useCreateProjectTaskMutation({
-      onSuccess: () => {
-        toast.success('Task created');
-        reset(TASK_FORM_DEFAULTS);
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to create task'));
-      }
-    });
+  const { mutate: createTask, isPending: isCreating } = useCreateProjectTaskMutation({
+    onSuccess: () => {
+      toast.success('Task created');
+      reset(TASK_FORM_DEFAULTS);
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create task'));
+    }
+  });
 
   const { mutate: updateTask, isPending: isUpdating } = useUpdateTaskMutation({
     onSuccess: () => {
@@ -111,9 +107,7 @@ export function TaskFormSheet({ projectId, task, open, onOpenChange }) {
           task.storyPoints != null || task.story_points != null
             ? String(task.storyPoints ?? task.story_points)
             : '',
-        dueDate: (task.dueDate ?? task.due_date ?? '')
-          .toString()
-          .slice(0, 10)
+        dueDate: (task.dueDate ?? task.due_date ?? '').toString().slice(0, 10)
       });
     }
   }, [open, isEdit, task, reset]);
@@ -128,9 +122,7 @@ export function TaskFormSheet({ projectId, task, open, onOpenChange }) {
     }
 
     if (!authUser.id) {
-      toast.error(
-        'Could not resolve your user id for watchers. Please sign in again.'
-      );
+      toast.error('Could not resolve your user id for watchers. Please sign in again.');
       return;
     }
 
@@ -145,7 +137,7 @@ export function TaskFormSheet({ projectId, task, open, onOpenChange }) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className='flex w-full flex-col gap-0 border-l p-0 sm:max-w-xl'>
+      <SheetContent className='flex w-full flex-col gap-0 p-0 sm:max-w-xl'>
         <SheetHeader className='border-b px-6 py-5 text-left'>
           <SheetTitle className='text-base font-semibold tracking-tight'>
             {isEdit ? 'Edit task' : 'New task'}

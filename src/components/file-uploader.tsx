@@ -215,7 +215,7 @@ export function FileUploader(props: FileUploaderProps) {
                   <p className='text-muted-foreground font-medium'>
                     Drag {`'n'`} drop files here, or click to select files
                   </p>
-                  <p className='text-muted-foreground/70 text-sm'>
+                  <p className='text-muted-foreground text-sm'>
                     You can upload
                     {maxFiles > 1
                       ? ` ${maxFiles === Infinity ? 'multiple' : maxFiles}

@@ -20,24 +20,13 @@ import { Icons } from '@/components/icons';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useUsersOptionsQuery } from '@/features/users/api/management-queries';
 import { mapUsersToOptions } from '@/features/users/api/live-service';
-import {
-  getUserDisplayName,
-  getUserEmail,
-  getUserId
-} from '@/features/users/utils/normalize-user';
+import { getUserDisplayName, getUserEmail, getUserId } from '@/features/users/utils/normalize-user';
 import {
   useAssignProjectManagersMutation,
   useRemoveProjectManagerMutation
 } from '../api/mutations';
-import {
-  assignManagersSchema,
-  getAssignManagerFields
-} from '../constants/project-form-config';
-import {
-  getProjectId,
-  getProjectManagers,
-  getProjectName
-} from '../utils/normalize-project';
+import { assignManagersSchema, getAssignManagerFields } from '../constants/project-form-config';
+import { getProjectId, getProjectManagers, getProjectName } from '../utils/normalize-project';
 
 const DEFAULT_VALUES = { projectManagerId: '' };
 
@@ -52,10 +41,7 @@ export function ProjectManagersSheet({ project, open, onOpenChange }) {
 
   const managerOptions = useMemo(() => mapUsersToOptions(users), [users]);
 
-  const fields = useMemo(
-    () => getAssignManagerFields(managerOptions),
-    [managerOptions]
-  );
+  const fields = useMemo(() => getAssignManagerFields(managerOptions), [managerOptions]);
 
   const {
     control,
@@ -67,26 +53,24 @@ export function ProjectManagersSheet({ project, open, onOpenChange }) {
     defaultValues: DEFAULT_VALUES
   });
 
-  const { mutate: assignManagers, isPending: isAssigning } =
-    useAssignProjectManagersMutation({
-      onSuccess: () => {
-        toast.success('Manager assigned');
-        reset(DEFAULT_VALUES);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to assign manager'));
-      }
-    });
+  const { mutate: assignManagers, isPending: isAssigning } = useAssignProjectManagersMutation({
+    onSuccess: () => {
+      toast.success('Manager assigned');
+      reset(DEFAULT_VALUES);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to assign manager'));
+    }
+  });
 
-  const { mutate: removeManager, isPending: isRemoving } =
-    useRemoveProjectManagerMutation({
-      onSuccess: () => {
-        toast.success('Manager removed');
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to remove manager'));
-      }
-    });
+  const { mutate: removeManager, isPending: isRemoving } = useRemoveProjectManagerMutation({
+    onSuccess: () => {
+      toast.success('Manager removed');
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to remove manager'));
+    }
+  });
 
   useEffect(() => {
     if (!open) reset(DEFAULT_VALUES);
@@ -123,9 +107,7 @@ export function ProjectManagersSheet({ project, open, onOpenChange }) {
                     className='bg-card flex items-center justify-between gap-2 rounded-xl border p-3'
                   >
                     <div className='min-w-0'>
-                      <p className='truncate text-sm font-medium'>
-                        {getUserDisplayName(manager)}
-                      </p>
+                      <p className='truncate text-sm font-medium'>{getUserDisplayName(manager)}</p>
                       <p className='text-muted-foreground truncate text-xs'>
                         {getUserEmail(manager) || managerId}
                       </p>
@@ -137,9 +119,7 @@ export function ProjectManagersSheet({ project, open, onOpenChange }) {
                         size='sm'
                         variant='outline'
                         disabled={isRemoving}
-                        onClick={() =>
-                          removeManager({ projectId, userId: managerId })
-                        }
+                        onClick={() => removeManager({ projectId, userId: managerId })}
                       >
                         <Icons.trash className='h-3.5 w-3.5' />
                       </Button>

@@ -15,18 +15,16 @@ import {
   TableSkeleton
 } from '@/components/erp/entity-list';
 import { FormSheetTrigger } from '@/components/erp/form-sheet-trigger';
+import { RecordLink } from '@/components/erp/record-link';
 import PageContainer from '@/components/layout/page-container';
-import {
-  codeNameLabel,
-  getEntityId,
-  getEntityName,
-  isEntityActive
-} from '@/lib/entity';
+import { codeNameLabel, getEntityId, getEntityName, isEntityActive } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
+import { activeField, choiceField, choicesFrom } from '@/lib/filter-fields';
 import { useListParams } from '@/hooks/use-list-params';
-import { useSuppliersListQuery } from '../api/queries';
+import { useSuppliersListQuery, useSuppliersOptionsQuery } from '../api/queries';
 import { useDeleteSupplierMutation } from '../api/mutations';
 import { SupplierFormSheet } from './supplier-form-sheet';
+import { RecordRow } from '@/components/erp/record-row';
 
 function CellAction({ data }) {
   const [editOpen, setEditOpen] = useState(false);
@@ -39,11 +37,7 @@ function CellAction({ data }) {
   return (
     <>
       {editOpen ? (
-        <SupplierFormSheet
-          supplier={data}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-        />
+        <SupplierFormSheet supplier={data} open={editOpen} onOpenChange={setEditOpen} />
       ) : null}
       <EntityCellAction
         onEdit={() => setEditOpen(true)}
@@ -62,31 +56,22 @@ function CellAction({ data }) {
 }
 
 function SuppliersTable() {
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 20
-  });
-  const { data, isPending, isError, error, refetch } =
-    useSuppliersListQuery(filters);
-  const items = data?.items ?? [];
-  const total = data?.total ?? items.length;
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const { data: known = [] } = useSuppliersOptionsQuery();
+  const fields = [
+    activeField,
+    choiceField('city', 'City', choicesFrom(known, 'city')),
+    choiceField('paymentTerms', 'Payment terms', choicesFrom(known, 'paymentTerms'))
+  ];
+  const list = useListParams({ fields });
+  const query = useSuppliersListQuery(list.filters);
+  const items = query.data?.items ?? [];
 
   return (
     <EntityList
-      search={search}
-      onSearchChange={setSearch}
+      list={list}
+      query={query}
       searchPlaceholder='Search suppliers…'
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
       emptyMessage='No suppliers found.'
-      isEmpty={items.length === 0}
     >
       <TableShell>
         <TableHeader>
@@ -101,18 +86,16 @@ function SuppliersTable() {
         </TableHeader>
         <TableBody>
           {items.map((row) => (
-            <TableRow key={getEntityId(row)}>
+            <RecordRow key={getEntityId(row)} entity='suppliers' id={row.id}>
               <TableCell>
-                <p className='font-medium'>{codeNameLabel(row)}</p>
-                {row.email ? (
-                  <p className='text-muted-foreground text-xs'>{row.email}</p>
-                ) : null}
+                <RecordLink entity='suppliers' id={row.id}>
+                  {codeNameLabel(row)}
+                </RecordLink>
+                {row.email ? <p className='text-muted-foreground text-xs'>{row.email}</p> : null}
               </TableCell>
               <TableCell>
                 <p className='text-sm'>{row.contactName || '—'}</p>
-                <p className='text-muted-foreground text-xs'>
-                  {row.phone || ''}
-                </p>
+                <p className='text-muted-foreground text-xs'>{row.phone || ''}</p>
               </TableCell>
               <TableCell>{row.city || '—'}</TableCell>
               <TableCell>{row.paymentTerms || '—'}</TableCell>
@@ -122,7 +105,7 @@ function SuppliersTable() {
               <TableCell>
                 <CellAction data={row} />
               </TableCell>
-            </TableRow>
+            </RecordRow>
           ))}
         </TableBody>
       </TableShell>

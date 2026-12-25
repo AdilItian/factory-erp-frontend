@@ -10,13 +10,16 @@ function Progress({ className, value, ...props }: ProgressPrimitive.Root.Props) 
     <ProgressPrimitive.Root
       data-slot='progress'
       value={value}
-      className={cn('bg-primary/20 relative h-2 w-full overflow-hidden rounded-full', className)}
+      className={cn(
+        'bg-muted text-primary relative h-2 w-full overflow-hidden rounded-full',
+        className
+      )}
       {...props}
     >
       <ProgressPrimitive.Track className='h-full w-full'>
         <ProgressPrimitive.Indicator
           data-slot='progress-indicator'
-          className='bg-primary h-full transition-all'
+          className='h-full rounded-full bg-current transition-all'
         />
       </ProgressPrimitive.Track>
     </ProgressPrimitive.Root>

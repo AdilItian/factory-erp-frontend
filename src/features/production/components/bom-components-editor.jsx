@@ -16,10 +16,8 @@ import {
 import { formatBomLine } from '../utils/bom-label';
 
 function workCenterLabel(line, workCenterOptions) {
-  if (!line.workCenterId) return 'No work center';
-  const match = workCenterOptions.find(
-    (option) => option.value === String(line.workCenterId)
-  );
+  if (!line.workCenterId) return 'No station';
+  const match = workCenterOptions.find((option) => option.value === String(line.workCenterId));
   return match?.label || `Used at ${line.workCenterId}`;
 }
 
@@ -30,8 +28,8 @@ export function BomComponentsEditor({
   lines,
   onChange,
   listTitle = 'On this recipe',
-  listDescription = 'These lines save with the BoM.',
-  emptyMessage = 'No components yet — add fabric, buttons, zips, or thread above.'
+  listDescription = 'These lines save with the recipe.',
+  emptyMessage = 'No components yet — add fabric, buttons, zips or thread above.'
 }) {
   const sections = getBomLineFormSections(itemOptions, workCenterOptions);
   const section = sections[0];
@@ -49,9 +47,7 @@ export function BomComponentsEditor({
 
   function addLine(values) {
     const payload = compactPayload(values);
-    const item = catalog.items.find(
-      (row) => getEntityId(row) === String(payload.itemId)
-    );
+    const item = catalog.items.find((row) => getEntityId(row) === String(payload.itemId));
     onChange([
       ...lines,
       {
@@ -67,7 +63,11 @@ export function BomComponentsEditor({
   }
 
   return (
+    // Enter adds the line. A nested <form> is not allowed inside the recipe form.
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
+      role='group'
+      aria-label='Materials'
       className='space-y-5'
       onKeyDown={(event) => {
         if (event.key !== 'Enter') return;
@@ -76,11 +76,7 @@ export function BomComponentsEditor({
         handleSubmit(addLine)();
       }}
     >
-      <FormSection
-        section={{ ...section, fields: [] }}
-        control={control}
-        errors={errors}
-      >
+      <FormSection section={{ ...section, fields: [] }} control={control} errors={errors}>
         <div className='space-y-4 p-4'>
           <FormBuilder
             control={control}
@@ -88,13 +84,9 @@ export function BomComponentsEditor({
             fields={fields}
             className='grid gap-4 space-y-0 sm:grid-cols-2'
           />
-          <Button
-            type='button'
-            variant='outline'
-            onClick={handleSubmit(addLine)}
-          >
+          <Button type='button' variant='outline' onClick={handleSubmit(addLine)}>
             <Icons.add className='mr-2 h-4 w-4' />
-            Add component
+            Add material
           </Button>
         </div>
       </FormSection>
@@ -111,20 +103,13 @@ export function BomComponentsEditor({
         errors={errors}
       >
         {lines.length === 0 ? (
-          <p className='text-muted-foreground px-4 py-3 text-sm'>
-            {emptyMessage}
-          </p>
+          <p className='text-muted-foreground px-4 py-3 text-sm'>{emptyMessage}</p>
         ) : (
-          <div className='divide-border divide-y'>
+          <div className='space-y-1 py-1'>
             {lines.map((line) => (
-              <div
-                key={line.id}
-                className='flex items-center justify-between gap-3 px-4 py-2.5'
-              >
+              <div key={line.id} className='flex items-center justify-between gap-3 px-4 py-2.5'>
                 <div className='min-w-0'>
-                  <p className='truncate text-sm font-medium'>
-                    {formatBomLine(line)}
-                  </p>
+                  <p className='truncate text-sm font-medium'>{formatBomLine(line)}</p>
                   <p className='text-muted-foreground text-xs'>
                     {workCenterLabel(line, workCenterOptions)}
                   </p>
@@ -134,9 +119,7 @@ export function BomComponentsEditor({
                   variant='ghost'
                   size='icon'
                   className='text-muted-foreground size-8'
-                  onClick={() =>
-                    onChange(lines.filter((row) => row.id !== line.id))
-                  }
+                  onClick={() => onChange(lines.filter((row) => row.id !== line.id))}
                 >
                   <Icons.trash className='size-4' />
                 </Button>

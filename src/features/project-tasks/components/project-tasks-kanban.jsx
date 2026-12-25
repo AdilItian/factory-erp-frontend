@@ -5,10 +5,7 @@ import { toast } from 'sonner';
 import { KanbanBoard } from '@/features/kanban/components/kanban-board';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useUpdateTaskMutation } from '../api/mutations';
-import {
-  useMyTasksSuspenseQuery,
-  useProjectTasksSuspenseQuery
-} from '../api/queries';
+import { useMyTasksSuspenseQuery, useProjectTasksSuspenseQuery } from '../api/queries';
 import { getTaskId } from '../utils/normalize-task';
 import { groupApiTasksToKanbanColumns } from '../utils/map-tasks-to-kanban';
 import { TaskDetailsSheet } from './task-details-sheet';
@@ -16,9 +13,7 @@ import { TaskDetailsSheet } from './task-details-sheet';
 const BOARD_FILTERS = { page: 1, limit: 100 };
 
 function TasksKanbanBoard({ tasks }) {
-  const [columns, setColumns] = useState(() =>
-    groupApiTasksToKanbanColumns(tasks)
-  );
+  const [columns, setColumns] = useState(() => groupApiTasksToKanbanColumns(tasks));
   const [selectedTask, setSelectedTask] = useState(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const selectedTaskId = selectedTask ? getTaskId(selectedTask) : null;

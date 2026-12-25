@@ -14,8 +14,7 @@
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"],
-      "@dummy/*": ["./data/dummy/*"]
+      "@/*": ["./src/*"]
     },
     "incremental": true,
     "plugins": [

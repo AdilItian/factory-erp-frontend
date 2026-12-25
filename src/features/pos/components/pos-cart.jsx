@@ -9,7 +9,8 @@ import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { getEntityName } from '@/lib/entity';
 import { SOFT_FIELD_CLASS, SOFT_LABEL_CLASS } from '@/components/erp/form-sections';
-import { cartTotals, formatMoney } from '../utils/cart';
+import { formatMoney, formatNumber } from '@/lib/format-values';
+import { cartTotals } from '../utils/cart';
 
 const PAYMENTS = [
   { value: 'CASH', label: 'Cash', icon: Icons.billing },
@@ -38,9 +39,7 @@ export function PosCart({
   const isPercent = discountType === 'percent';
   const tenderedNum = Number(tendered);
   const change =
-    Number.isFinite(tenderedNum) && tenderedNum >= totals.total
-      ? tenderedNum - totals.total
-      : 0;
+    Number.isFinite(tenderedNum) && tenderedNum >= totals.total ? tenderedNum - totals.total : 0;
   const busy = isPending || isCharging;
 
   async function handleCheckout() {
@@ -62,7 +61,7 @@ export function PosCart({
   }
 
   return (
-    <aside className='bg-card flex h-full min-h-[28rem] flex-col overflow-hidden rounded-2xl border lg:min-h-0'>
+    <aside className='bg-card flex h-full min-h-[28rem] flex-col overflow-hidden rounded-xl border lg:min-h-0'>
       <div className='bg-muted/25 flex items-center justify-between border-b px-4 py-3'>
         <div>
           <p className='text-sm font-semibold tracking-tight'>Cart</p>
@@ -87,7 +86,7 @@ export function PosCart({
             Tap products to build the sale.
           </p>
         ) : (
-          <ul className='divide-border divide-y'>
+          <ul className='space-y-1 py-1'>
             {lines.map((line) => (
               <li key={line.itemId} className='flex gap-3 px-4 py-3'>
                 <div className='min-w-0 flex-1'>
@@ -103,27 +102,21 @@ export function PosCart({
                       variant='outline'
                       size='icon'
                       className='size-8'
-                      onClick={() =>
-                        onQtyChange(line.itemId, Number(line.quantity) - 1)
-                      }
+                      onClick={() => onQtyChange(line.itemId, Number(line.quantity) - 1)}
                     >
                       <Icons.minus className='size-3.5' />
                     </Button>
                     <Input
                       className='h-8 w-14 rounded-lg text-center tabular-nums'
                       value={line.quantity}
-                      onChange={(event) =>
-                        onQtyChange(line.itemId, event.target.value)
-                      }
+                      onChange={(event) => onQtyChange(line.itemId, event.target.value)}
                     />
                     <Button
                       type='button'
                       variant='outline'
                       size='icon'
                       className='size-8'
-                      onClick={() =>
-                        onQtyChange(line.itemId, Number(line.quantity) + 1)
-                      }
+                      onClick={() => onQtyChange(line.itemId, Number(line.quantity) + 1)}
                     >
                       <Icons.add className='size-3.5' />
                     </Button>
@@ -176,9 +169,7 @@ export function PosCart({
 
         {isCard ? (
           <div className='bg-muted/30 space-y-2 rounded-xl border px-4 py-3'>
-            <p className='text-muted-foreground text-[11px] font-medium tracking-[0.12em] uppercase'>
-              Card terminal
-            </p>
+            <p className='text-muted-foreground text-xs font-medium'>Card terminal</p>
             <p className='text-sm font-medium tracking-tight'>
               {isCharging
                 ? 'Present card… approving'
@@ -196,7 +187,7 @@ export function PosCart({
               <Label className={SOFT_LABEL_CLASS}>Discount</Label>
               <div className='flex rounded-lg border p-0.5'>
                 {[
-                  { value: 'amount', label: 'Rs' },
+                  { value: 'amount', label: 'PKR' },
                   { value: 'percent', label: '%' }
                 ].map((option) => (
                   <button
@@ -204,7 +195,7 @@ export function PosCart({
                     type='button'
                     onClick={() => onDiscountTypeChange?.(option.value)}
                     className={cn(
-                      'rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors',
+                      'rounded-md px-2 py-0.5 text-xs font-medium transition-colors',
                       discountType === option.value
                         ? 'bg-primary text-primary-foreground'
                         : 'text-muted-foreground hover:text-foreground'
@@ -253,7 +244,7 @@ export function PosCart({
             <dt className='text-muted-foreground'>
               Discount
               {isPercent && totals.discountPercent != null
-                ? ` (${formatMoney(totals.discountPercent)}%)`
+                ? ` (${formatNumber(totals.discountPercent)}%)`
                 : ''}
             </dt>
             <dd className='tabular-nums'>-{formatMoney(totals.discount)}</dd>

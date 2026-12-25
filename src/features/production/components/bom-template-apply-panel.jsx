@@ -22,11 +22,7 @@ import { cn } from '@/lib/utils';
 import { codeNameLabel, getEntityId, getEntityName } from '@/lib/entity';
 import { valuesFromTemplateApply } from '../utils/bom-template';
 
-export function BomTemplateApplyPanel({
-  templates = [],
-  setValue,
-  onLinesChange
-}) {
+export function BomTemplateApplyPanel({ templates = [], setValue, onLinesChange }) {
   const [templateId, setTemplateId] = useState('');
   const [qty, setQty] = useState('1');
   const [appliedName, setAppliedName] = useState('');
@@ -35,15 +31,13 @@ export function BomTemplateApplyPanel({
     () =>
       templates.map((row) => ({
         value: getEntityId(row),
-        label: `${codeNameLabel(row)}${row.item ? ` · ${getEntityName(row.item)}` : ''}`
+        label: `${codeNameLabel(row)}${row.item ? ` for ${getEntityName(row.item)}` : ''}`
       })),
     [templates]
   );
 
   function apply() {
-    const template = templates.find(
-      (row) => getEntityId(row) === String(templateId)
-    );
+    const template = templates.find((row) => getEntityId(row) === String(templateId));
     if (!template) return;
     const applied = valuesFromTemplateApply(template, qty);
     if (!applied) return;
@@ -77,13 +71,9 @@ export function BomTemplateApplyPanel({
         <div className='grid gap-4 sm:grid-cols-2'>
           <div className='space-y-2 sm:col-span-2'>
             <Label className={SOFT_LABEL_CLASS}>Template</Label>
-            <Select
-              items={options}
-              value={templateId || null}
-              onValueChange={setTemplateId}
-            >
+            <Select items={options} value={templateId || null} onValueChange={setTemplateId}>
               <SelectTrigger className={cn(SOFT_SELECT_CLASS, 'w-full')}>
-                <SelectValue placeholder='Select a BoM template' />
+                <SelectValue placeholder='Select a recipe template' />
               </SelectTrigger>
               <SelectContent>
                 {options.map((option) => (

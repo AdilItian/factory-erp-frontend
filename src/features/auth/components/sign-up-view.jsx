@@ -89,7 +89,7 @@ export default function SignUpViewPage() {
   }
 
   return (
-    <div className='bg-card w-full max-w-md rounded-2xl border p-8 shadow-sm'>
+    <div className='bg-card w-full max-w-md rounded-xl border p-8 shadow-sm'>
       <div className='mb-6 text-center'>
         <h1 className='text-foreground text-2xl font-bold'>Create an account</h1>
         <p className='text-muted-foreground mt-1 text-sm'>Fill in your details to get started</p>

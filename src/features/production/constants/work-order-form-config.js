@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const workOrderSchema = z.object({
   itemId: z.string().min(1, 'Select an item'),
-  bomId: z.string().min(1, 'Select a BoM'),
+  bomId: z.string().min(1, 'Select a recipe'),
   locationId: z.string().min(1, 'Select a location'),
   quantity: z.string().trim().min(1, 'Quantity is required'),
   dueDate: z.string().optional(),
@@ -40,9 +40,9 @@ export function getWorkOrderFormSections({
         },
         {
           name: 'bomId',
-          label: 'Bill of materials',
+          label: 'Recipe',
           type: 'select',
-          placeholder: 'Select BoM',
+          placeholder: 'Select recipe',
           options: bomOptions
         },
         {
@@ -86,6 +86,13 @@ export function getWorkOrderFormSections({
 export function nextWorkOrderStatus(status) {
   if (status === 'DRAFT') return { label: 'Release', status: 'RELEASED' };
   if (status === 'RELEASED') return { label: 'Start', status: 'IN_PROGRESS' };
-  if (status === 'IN_PROGRESS') return { label: 'Complete', status: 'COMPLETED' };
   return null;
 }
+
+export const WORK_ORDER_STATUS_OPTIONS = [
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'RELEASED', label: 'Ready to start' },
+  { value: 'IN_PROGRESS', label: 'In progress' },
+  { value: 'COMPLETED', label: 'Completed' },
+  { value: 'CANCELLED', label: 'Cancelled' }
+];

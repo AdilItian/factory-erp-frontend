@@ -11,10 +11,7 @@ import {
   getProjectName,
   getProjectStatus
 } from '../../utils/normalize-project';
-import {
-  getUserDisplayName,
-  getUserId
-} from '@/features/users/utils/normalize-user';
+import { getUserDisplayName, getUserId } from '@/features/users/utils/normalize-user';
 import { CellAction } from './cell-action';
 
 export const columns = [
@@ -28,9 +25,7 @@ export const columns = [
         <span className='text-muted-foreground line-clamp-1 text-xs'>
           {getProjectDescription(row.original) || 'No description'}
         </span>
-        <span className='text-muted-foreground font-mono text-[10px]'>
-          {getProjectId(row.original) || '—'}
-        </span>
+        <span className='text-muted-foreground text-xs'>{getProjectId(row.original) || '—'}</span>
       </div>
     ),
     meta: {
@@ -72,9 +67,7 @@ export const columns = [
               {getUserDisplayName(manager)}
             </Badge>
           ))}
-          {managers.length > 3 ? (
-            <Badge variant='secondary'>+{managers.length - 3}</Badge>
-          ) : null}
+          {managers.length > 3 ? <Badge variant='secondary'>+{managers.length - 3}</Badge> : null}
         </div>
       );
     },

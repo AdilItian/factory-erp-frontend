@@ -14,12 +14,7 @@ import {
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Icons } from '@/components/icons';
 
-export function EntityCellAction({
-  onEdit,
-  onDelete,
-  deletePending = false,
-  extraItems = []
-}) {
+export function EntityCellAction({ onEdit, onDelete, deletePending = false, extraItems = [] }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const hasDelete = typeof onDelete === 'function';
   const hasMenu = onEdit || hasDelete || extraItems.length > 0;

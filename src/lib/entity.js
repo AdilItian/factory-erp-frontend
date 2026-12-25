@@ -1,3 +1,4 @@
+import { formatDay } from '@/lib/format-values';
 import { normalizeArray } from '@/lib/normalize-list';
 
 export function getEntityId(entity) {
@@ -35,6 +36,7 @@ export function formatEntityDate(value) {
   if (!value) return '—';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '—';
+  if (String(value).length === 10) return formatDay(value);
   return date.toLocaleString(undefined, {
     day: '2-digit',
     month: 'short',
@@ -47,7 +49,7 @@ export function formatEntityDate(value) {
 export function codeNameLabel(entity) {
   const code = getEntityCode(entity);
   const name = getEntityName(entity, '');
-  if (code && name) return `${code} — ${name}`;
+  if (code && name) return `${name} (${code})`;
   return name || code || '—';
 }
 
@@ -69,5 +71,5 @@ export function formatEnumLabel(value) {
   return String(value)
     .replaceAll('_', ' ')
     .toLowerCase()
-    .replace(/\b\w/g, (char) => char.toUpperCase());
+    .replace(/^\w/, (char) => char.toUpperCase());
 }

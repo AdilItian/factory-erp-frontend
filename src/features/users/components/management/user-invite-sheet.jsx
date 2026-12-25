@@ -19,10 +19,7 @@ import { Icons } from '@/components/icons';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useRolesQuery, mapRolesToOptions } from '@/features/roles/api/queries';
 import { useInviteUserMutation } from '../../api/management-mutations';
-import {
-  getInviteUserFields,
-  inviteUserSchema
-} from '../../constants/user-form-config';
+import { getInviteUserFields, inviteUserSchema } from '../../constants/user-form-config';
 
 const DEFAULT_VALUES = {
   email: '',
@@ -79,8 +76,8 @@ export function UserInviteSheet({ open, onOpenChange }) {
         <SheetHeader>
           <SheetTitle>Invite user</SheetTitle>
           <SheetDescription>
-            Send an invite by email. The default <span className='text-foreground font-medium'>user</span> role
-            is always included.
+            Send an invite by email. The default{' '}
+            <span className='text-foreground font-medium'>user</span> role is always included.
           </SheetDescription>
         </SheetHeader>
 

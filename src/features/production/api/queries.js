@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
 import {
   bomKeys,
   bomTemplateKeys,
@@ -11,32 +11,35 @@ import productionService from './service';
 export const workCentersListQueryOptions = (filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: workCenterKeys.list(filters),
+    placeholderData: keepPreviousData,
     queryFn: () => productionService.getWorkCenters(filters)
   });
 
-export const bomTemplatesListQueryOptions = (
-  filters = { page: 1, limit: 20 }
-) =>
+export const bomTemplatesListQueryOptions = (filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: bomTemplateKeys.list(filters),
+    placeholderData: keepPreviousData,
     queryFn: () => productionService.getBomTemplates(filters)
   });
 
 export const bomsListQueryOptions = (filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: bomKeys.list(filters),
+    placeholderData: keepPreviousData,
     queryFn: () => productionService.getBoms(filters)
   });
 
 export const workOrdersListQueryOptions = (filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: workOrderKeys.list(filters),
+    placeholderData: keepPreviousData,
     queryFn: () => productionService.getWorkOrders(filters)
   });
 
 export const gatePassesListQueryOptions = (filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: gatePassKeys.list(filters),
+    placeholderData: keepPreviousData,
     queryFn: () => productionService.getGatePasses(filters)
   });
 
@@ -126,6 +129,23 @@ export function useGatePassDetailQuery(id, options) {
   });
 }
 
-export function useProductionCatalog() {
-  return productionService.getCatalog();
+export function useWorkOrderQuery(id) {
+  return useQuery({
+    queryKey: workOrderKeys.detail(id),
+    queryFn: () => productionService.getWorkOrder(id)
+  });
+}
+
+export function useWorkOrderLogsQuery(id) {
+  return useQuery({
+    queryKey: workOrderKeys.logs(id),
+    queryFn: () => productionService.getWorkOrderLogs(id)
+  });
+}
+
+export function useProductionBoardQuery() {
+  return useQuery({
+    queryKey: workOrderKeys.board(),
+    queryFn: () => productionService.getBoard()
+  });
 }

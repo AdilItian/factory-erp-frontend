@@ -36,7 +36,7 @@ export function getBomFormSections(itemOptions = []) {
   return [
     {
       id: 'identity',
-      title: 'Bill of materials',
+      title: 'Recipe',
       description: 'The recipe for one finished item.',
       icon: 'bom',
       columns: 2,
@@ -84,7 +84,7 @@ export function getBomFormSections(itemOptions = []) {
           name: 'isActive',
           label: 'Active',
           type: 'checkbox',
-          checkboxLabel: 'BoM is active'
+          checkboxLabel: 'Recipe is active'
         }
       ]
     }
@@ -114,7 +114,7 @@ export function getBomLineFields(itemOptions = [], workCenterOptions = []) {
     },
     {
       name: 'workCenterId',
-      label: 'Work center',
+      label: 'Station',
       type: 'select',
       placeholder: 'Optional',
       options: [{ label: 'None', value: '__none__' }, ...workCenterOptions]

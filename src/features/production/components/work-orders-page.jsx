@@ -16,22 +16,24 @@ import {
 import { FormSheetTrigger } from '@/components/erp/form-sheet-trigger';
 import PageContainer from '@/components/layout/page-container';
 import { Icons } from '@/components/icons';
-import {
-  codeNameLabel,
-  formatEnumLabel,
-  getEntityId,
-  getEntityName
-} from '@/lib/entity';
+import { formatEnumLabel, getEntityId, getEntityName } from '@/lib/entity';
+import { formatDay, formatNumber } from '@/lib/format-values';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
+import { useLocationField, useProductField } from '@/hooks/use-filter-fields';
+import { choiceField, dueDateField, numberField, yesField } from '@/lib/filter-fields';
 import { useListParams } from '@/hooks/use-list-params';
 import { useWorkOrdersListQuery } from '../api/queries';
+import { useDeleteWorkOrderMutation, useSetWorkOrderStatusMutation } from '../api/mutations';
 import {
-  useDeleteWorkOrderMutation,
-  useSetWorkOrderStatusMutation
-} from '../api/mutations';
-import { nextWorkOrderStatus } from '../constants/work-order-form-config';
+  WORK_ORDER_STATUS_OPTIONS,
+  nextWorkOrderStatus
+} from '../constants/work-order-form-config';
 import { WorkOrderFormSheet } from './work-order-form-sheet';
+import { ProgressMeter } from '@/components/erp/progress-meter';
+import { RecordLink } from '@/components/erp/record-link';
 import { StatusBadge } from './status-badge';
+import { RecordRow } from '@/components/erp/record-row';
+import { WorkOrdersBoard } from './work-orders-board';
 
 function CellAction({ data }) {
   const [editOpen, setEditOpen] = useState(false);
@@ -53,11 +55,7 @@ function CellAction({ data }) {
   return (
     <>
       {editOpen ? (
-        <WorkOrderFormSheet
-          workOrder={data}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-        />
+        <WorkOrderFormSheet workOrder={data} open={editOpen} onOpenChange={setEditOpen} />
       ) : null}
       <EntityCellAction
         extraItems={
@@ -66,8 +64,7 @@ function CellAction({ data }) {
                 {
                   label: next.label,
                   icon: Icons.check,
-                  onClick: () =>
-                    setStatus({ id: getEntityId(data), status: next.status })
+                  onClick: () => setStatus({ id: getEntityId(data), status: next.status })
                 }
               ]
             : []
@@ -88,67 +85,76 @@ function CellAction({ data }) {
 }
 
 function WorkOrdersTable() {
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 20
-  });
-  const { data, isPending, isError, error, refetch } =
-    useWorkOrdersListQuery(filters);
-  const items = data?.items ?? [];
-  const total = data?.total ?? items.length;
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const fields = [
+    choiceField('status', 'Work order status', WORK_ORDER_STATUS_OPTIONS),
+    yesField('isLate', 'Only late work orders'),
+    useProductField(),
+    useLocationField(),
+    dueDateField('dueDate', 'Due date'),
+    numberField('quantity', 'Pieces')
+  ];
+  const list = useListParams({ fields });
+  const query = useWorkOrdersListQuery(list.filters);
+  const items = query.data?.items ?? [];
 
   return (
     <EntityList
-      search={search}
-      onSearchChange={setSearch}
+      list={list}
+      query={query}
+      board={<WorkOrdersBoard list={list} />}
       searchPlaceholder='Search work orders…'
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
       emptyMessage='No work orders found.'
-      isEmpty={items.length === 0}
     >
       <TableShell>
         <TableHeader>
           <TableRow>
-            <TableHead>Order</TableHead>
-            <TableHead>Item</TableHead>
-            <TableHead>BoM</TableHead>
-            <TableHead className='text-right'>Qty</TableHead>
+            <TableHead>Work order</TableHead>
+            <TableHead>Product</TableHead>
+            <TableHead>For</TableHead>
+            <TableHead className='text-right'>Quantity</TableHead>
             <TableHead>Due</TableHead>
+            <TableHead>Progress</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className='w-12' />
           </TableRow>
         </TableHeader>
         <TableBody>
           {items.map((row) => (
-            <TableRow key={getEntityId(row)}>
-              <TableCell className='font-medium'>
-                {row.code || getEntityName(row)}
+            <RecordRow key={getEntityId(row)} entity='workOrders' id={row.id}>
+              <TableCell>
+                <RecordLink entity='workOrders' id={row.id}>
+                  {row.code}
+                </RecordLink>
               </TableCell>
-              <TableCell className='text-muted-foreground'>
-                {row.item ? codeNameLabel(row.item) : '—'}
+              <TableCell>
+                {row.item?.name ?? '—'}
+                {row.notes ? (
+                  <span className='text-muted-foreground block text-xs'>{row.notes}</span>
+                ) : null}
               </TableCell>
-              <TableCell className='text-muted-foreground'>
-                {row.bom?.code || '—'}
+              <TableCell>
+                {row.salesOrder ? (
+                  <RecordLink entity='salesOrders' id={row.salesOrder.id}>
+                    {row.salesOrder.code}
+                  </RecordLink>
+                ) : (
+                  <span className='text-muted-foreground'>Stock</span>
+                )}
               </TableCell>
               <TableCell className='text-right tabular-nums'>
-                {row.completedQty || 0}/{row.quantity}
+                {formatNumber(row.quantity)}
               </TableCell>
-              <TableCell>{row.dueDate || '—'}</TableCell>
+              <TableCell>{formatDay(row.dueDate)}</TableCell>
+              <TableCell>
+                <ProgressMeter value={row.progress} label={`${row.code} progress`} />
+              </TableCell>
               <TableCell>
                 <StatusBadge status={row.status} />
               </TableCell>
               <TableCell>
                 <CellAction data={row} />
               </TableCell>
-            </TableRow>
+            </RecordRow>
           ))}
         </TableBody>
       </TableShell>
@@ -160,7 +166,7 @@ export default function WorkOrdersPage() {
   return (
     <PageContainer
       pageTitle='Work orders'
-      pageDescription='Jobs to make finished goods from a bill of materials.'
+      pageDescription='Every job on the factory floor. Open one to start it or record what each station finished.'
       pageHeaderAction={
         <FormSheetTrigger label='Add work order'>
           {({ open, onOpenChange }) => (

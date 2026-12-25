@@ -6,10 +6,7 @@ import { CrudFormSheet } from '@/components/erp/crud-form-sheet';
 import { compactPayload } from '@/lib/compact-payload';
 import { getEntityId, getEntityName, isEntityActive } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
-import {
-  useCreateLocationMutation,
-  useUpdateLocationMutation
-} from '../api/mutations';
+import { useCreateLocationMutation, useUpdateLocationMutation } from '../api/mutations';
 import {
   LOCATION_DEFAULTS,
   getLocationFormSections,
@@ -35,32 +32,27 @@ function valuesFromLocation(location) {
 
 export function LocationFormSheet({ location, open, onOpenChange }) {
   const isEdit = Boolean(location);
-  const defaultValues = useMemo(
-    () => valuesFromLocation(location),
-    [location]
-  );
+  const defaultValues = useMemo(() => valuesFromLocation(location), [location]);
 
-  const { mutate: createLocation, isPending: isCreating } =
-    useCreateLocationMutation({
-      onSuccess: () => {
-        toast.success('Location created');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to create location'));
-      }
-    });
+  const { mutate: createLocation, isPending: isCreating } = useCreateLocationMutation({
+    onSuccess: () => {
+      toast.success('Location created');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create location'));
+    }
+  });
 
-  const { mutate: updateLocation, isPending: isUpdating } =
-    useUpdateLocationMutation({
-      onSuccess: () => {
-        toast.success('Location updated');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to update location'));
-      }
-    });
+  const { mutate: updateLocation, isPending: isUpdating } = useUpdateLocationMutation({
+    onSuccess: () => {
+      toast.success('Location updated');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update location'));
+    }
+  });
 
   function onSubmit(values) {
     const payload = compactPayload(values);
@@ -84,15 +76,6 @@ export function LocationFormSheet({ location, open, onOpenChange }) {
       schema={locationSchema}
       defaultValues={defaultValues}
       sections={getLocationFormSections()}
-      intro={{
-        eyebrow: isEdit ? 'Editing' : 'New location',
-        title: isEdit
-          ? 'Update this site, then save.'
-          : 'Start with the site type, then fill the address you know.',
-        description: isEdit
-          ? 'Soft changes only — save when the details feel right.'
-          : 'Factories default to requiring a gate pass on dispatch.'
-      }}
       onSubmit={onSubmit}
       isPending={isCreating || isUpdating}
       isEdit={isEdit}

@@ -56,6 +56,7 @@ import {
   IconItalic,
   IconLayoutDashboard,
   IconLayoutKanban,
+  IconList,
   IconLayoutSidebar,
   IconListTree,
   IconTemplate,
@@ -158,6 +159,7 @@ export const Icons = {
   // Layout
   dashboard: IconLayoutDashboard,
   kanban: IconLayoutKanban,
+  list: IconList,
   panelLeft: IconLayoutSidebar,
   location: IconMapPin,
   warehouse: IconBuildingWarehouse,

@@ -6,7 +6,6 @@ import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Kbd } from '@/components/ui/kbd';
 
 export function ThemeModeToggle() {
   const { setTheme, resolvedTheme } = useTheme();
@@ -16,7 +15,7 @@ export function ThemeModeToggle() {
       const newMode = resolvedTheme === 'dark' ? 'light' : 'dark';
       const root = document.documentElement;
 
-      if (!document.startViewTransition) {
+      if (!document.startViewTransition || document.hidden) {
         setTheme(newMode);
         return;
       }
@@ -39,7 +38,7 @@ export function ThemeModeToggle() {
       <TooltipTrigger
         render={
           <Button
-            variant='secondary'
+            variant='ghost'
             size='icon'
             className='group/toggle size-8'
             onClick={handleThemeToggle}
@@ -47,11 +46,9 @@ export function ThemeModeToggle() {
         }
       >
         <Icons.brightness />
-        <span className='sr-only'>Toggle theme</span>
+        <span className='sr-only'>Switch between light and dark</span>
       </TooltipTrigger>
-      <TooltipContent>
-        Toggle theme <Kbd>D D</Kbd>
-      </TooltipContent>
+      <TooltipContent>Light or dark</TooltipContent>
     </Tooltip>
   );
 }

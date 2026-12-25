@@ -1,13 +1,12 @@
 # CLAUDE.md
 
-This is a Next.js 16 + shadcn/ui admin dashboard starter kit.
+This is the Factory ERP front end: Next.js 16 + shadcn/ui, running on mock data until a backend is connected.
 
 ## Key References
 
-- **[AGENTS.md](./AGENTS.md)** — Full project overview, tech stack, structure, conventions, data fetching patterns, deployment
-- **[docs/forms.md](./docs/forms.md)** — Form system: TanStack Form + Zod, composable fields, validation, multi-step, sheet/dialog forms
-- **[docs/themes.md](./docs/themes.md)** — Theme system: OKLCH colors, adding themes, font config
-- **[docs/nav-rbac.md](./docs/nav-rbac.md)** — Navigation RBAC: access control
+- **[AGENTS.md](./AGENTS.md)** — Stack, folder structure, common changes and conventions
+- **[docs/erp-architecture.md](./docs/erp-architecture.md)** — Layers, mock server, business rules, connecting a real backend
+- **[docs/table-filters.md](./docs/table-filters.md)** — Search, filters and paging for every list
 
 ## File Convention
 
@@ -16,23 +15,20 @@ This is a Next.js 16 + shadcn/ui admin dashboard starter kit.
 
 ## TanStack Query Feature Structure
 
-Every feature's API layer lives under `src/tanstack/<feature-name>/` with exactly three files:
+Every feature's API layer lives in `src/features/<feature-name>/api/`:
 
 ```
-src/tanstack/
-└── <feature-name>/
-    ├── endpoints.js   ← API endpoint strings for this feature
-    ├── queries.js     ← useQuery / useSuspenseQuery hooks
-    └── mutations.js   ← useMutation hooks
+src/features/<feature-name>/api/
+├── service.js     ← HTTP calls
+├── queries.js     ← useQuery hooks
+└── mutations.js   ← useMutation hooks
 ```
 
 **Rules:**
-- One folder per feature (e.g. `auth`, `users`, `products`)
-- `endpoints.js` holds all URL constants — never hardcode URLs inside queries or mutations. All endpoints live in the **global** `src/lib/api-endpoints.js` — import from there, never create a local endpoints file per feature
-- Query keys for every feature live in the **global** `src/lib/query-keys.js` — add a `featureKeys` object there, never create a local `query-keys.js` per feature
-- `queries.js` imports from `endpoints.js` and the appropriate axios client (`userServiceClient` or `coreServiceClient`)
-- `mutations.js` imports from `endpoints.js` and the appropriate axios client
-- Components import hooks from `queries.js` / `mutations.js` only — never call axios directly from a component
+- All endpoints live in the **global** `src/lib/api-endpoints.js`, never hardcoded or in a local endpoints file
+- All query keys live in the **global** `src/lib/query-keys.js`, never in a local file
+- Only `service.js` uses the API client; `queries.js` and `mutations.js` call `service.js`
+- Components import hooks from `queries.js` / `mutations.js` only — never call axios, a service or mock data directly
 
 ## Form Rules (enforced before every PR)
 
@@ -57,10 +53,9 @@ src/tanstack/
 
 ## Critical Conventions
 
-- **React Query** for all data fetching — `void prefetchQuery()` on server + `useSuspenseQuery` on client (standard TanStack pattern), `useMutation` for forms, `HydrationBoundary` + `dehydrate` for hydration, `<Suspense fallback>` for streaming
-- **API layer** per feature — `api/types.ts` → `api/service.ts` → `api/queries.ts`; queries use key factories (`entityKeys.all/list/detail`); components import from service and queries, never from mock APIs directly
+- **React Query** for all data fetching — `useQuery` hooks for reading, `useMutation` for changes. Pages render in the browser, because sample data lives there
 - **nuqs** for URL search params — `searchParamsCache` on server, `useQueryStates` on client, use `getSortingStateParser` for sort (same parser as `useDataTable`)
 - **Icons** — only import from `@/components/icons`, never from `@tabler/icons-react` directly
-- **Forms** — use `useAppForm` + `useFormFields<T>()` from `@/components/ui/tanstack-form`
+- **Forms** — follow the Form Rules above; for create and edit panels use `CrudFormSheet`
 - **Page headers** — use `PageContainer` props (`pageTitle`, `pageDescription`, `pageHeaderAction`), never import `<Heading>` manually
 - **Formatting** — single quotes, JSX single quotes, no trailing comma, 2-space indent

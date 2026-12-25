@@ -1,134 +1,54 @@
-import { productionDummy } from '../../../../data/dummy/production-store';
+import { API_ENDPOINTS } from '@/lib/api-endpoints';
+import { getList, getOne, patch, post, remove } from '@/lib/api-request';
 
-// In-memory dummy data. Swap method bodies to apiClient + API_ENDPOINTS when the backend is ready.
+const { BOM_TEMPLATES, BOMS, GATE_PASSES, PRODUCTION, WORK_CENTERS, WORK_ORDERS } = API_ENDPOINTS;
 
-class ProductionService {
-  getCatalog() {
-    return productionDummy.catalog;
-  }
+const WORK_ORDER_STEPS = {
+  RELEASED: WORK_ORDERS.RELEASE,
+  IN_PROGRESS: WORK_ORDERS.START,
+  COMPLETED: WORK_ORDERS.COMPLETE,
+  CANCELLED: WORK_ORDERS.CANCEL
+};
 
-  getWorkCenters(params = { page: 1, limit: 20 }) {
-    return productionDummy.workCenters.list(params);
-  }
+const productionService = {
+  getWorkCenters: (params) => getList(WORK_CENTERS.ALL, params),
+  createWorkCenter: (payload) => post(WORK_CENTERS.ALL, payload),
+  updateWorkCenter: (id, payload) => patch(WORK_CENTERS.BY_ID(id), payload),
+  deleteWorkCenter: (id) => remove(WORK_CENTERS.BY_ID(id)),
 
-  createWorkCenter(payload) {
-    return productionDummy.createWorkCenter(payload);
-  }
+  getBomTemplates: (params) => getList(BOM_TEMPLATES.ALL, params),
+  getBomTemplate: (id) => getOne(BOM_TEMPLATES.BY_ID(id)),
+  createBomTemplate: (payload) => post(BOM_TEMPLATES.ALL, payload),
+  updateBomTemplate: (id, payload) => patch(BOM_TEMPLATES.BY_ID(id), payload),
+  deleteBomTemplate: (id) => remove(BOM_TEMPLATES.BY_ID(id)),
 
-  updateWorkCenter(id, payload) {
-    return productionDummy.updateWorkCenter(id, payload);
-  }
+  getBoms: (params) => getList(BOMS.ALL, params),
+  getBom: (id) => getOne(BOMS.BY_ID(id)),
+  createBom: (payload) => post(BOMS.ALL, payload),
+  updateBom: (id, payload) => patch(BOMS.BY_ID(id), payload),
+  deleteBom: (id) => remove(BOMS.BY_ID(id)),
+  addBomLine: (id, payload) => post(BOMS.LINES(id), payload),
+  removeBomLine: (id, lineId) => remove(BOMS.LINE(id, lineId)),
 
-  deleteWorkCenter(id) {
-    return productionDummy.workCenters.remove(id);
-  }
+  getWorkOrders: (params) => getList(WORK_ORDERS.ALL, params),
+  getWorkOrder: (id) => getOne(WORK_ORDERS.BY_ID(id)),
+  createWorkOrder: (payload) => post(WORK_ORDERS.ALL, payload),
+  updateWorkOrder: (id, payload) => patch(WORK_ORDERS.BY_ID(id), payload),
+  deleteWorkOrder: (id) => remove(WORK_ORDERS.BY_ID(id)),
+  setWorkOrderStatus: (id, status) => post(WORK_ORDER_STEPS[status](id)),
+  getWorkOrderLogs: (id) => getList(WORK_ORDERS.LOGS(id)),
+  recordOutput: (id, payload) => post(WORK_ORDERS.LOGS(id), payload),
+  getBoard: () => getOne(PRODUCTION.BOARD),
 
-  getBomTemplates(params = { page: 1, limit: 20 }) {
-    return productionDummy.bomTemplates.list(params);
-  }
+  getGatePasses: (params) => getList(GATE_PASSES.ALL, params),
+  getGatePass: (id) => getOne(GATE_PASSES.BY_ID(id)),
+  createGatePass: (payload) => post(GATE_PASSES.ALL, payload),
+  updateGatePass: (id, payload) => patch(GATE_PASSES.BY_ID(id), payload),
+  deleteGatePass: (id) => remove(GATE_PASSES.BY_ID(id)),
+  addGatePassLine: (id, payload) => post(GATE_PASSES.LINES(id), payload),
+  removeGatePassLine: (id, lineId) => remove(GATE_PASSES.LINE(id, lineId)),
+  setGatePassStatus: (id, status) =>
+    post(status === 'ISSUED' ? GATE_PASSES.ISSUE(id) : GATE_PASSES.CLOSE(id))
+};
 
-  getBomTemplate(id) {
-    return productionDummy.bomTemplates.get(id);
-  }
-
-  createBomTemplate(payload) {
-    return productionDummy.createBomTemplate(payload);
-  }
-
-  updateBomTemplate(id, payload) {
-    return productionDummy.updateBomTemplate(id, payload);
-  }
-
-  deleteBomTemplate(id) {
-    return productionDummy.bomTemplates.remove(id);
-  }
-
-  getBoms(params = { page: 1, limit: 20 }) {
-    return productionDummy.boms.list(params);
-  }
-
-  getBom(id) {
-    return productionDummy.boms.get(id);
-  }
-
-  createBom(payload) {
-    return productionDummy.createBom(payload);
-  }
-
-  updateBom(id, payload) {
-    return productionDummy.updateBom(id, payload);
-  }
-
-  deleteBom(id) {
-    return productionDummy.boms.remove(id);
-  }
-
-  addBomLine(id, payload) {
-    return productionDummy.addBomLine(id, payload);
-  }
-
-  removeBomLine(id, lineId) {
-    return productionDummy.removeBomLine(id, lineId);
-  }
-
-  getWorkOrders(params = { page: 1, limit: 20 }) {
-    return productionDummy.workOrders.list(params);
-  }
-
-  createWorkOrder(payload) {
-    return productionDummy.createWorkOrder(payload);
-  }
-
-  updateWorkOrder(id, payload) {
-    return productionDummy.workOrders.update(id, payload);
-  }
-
-  deleteWorkOrder(id) {
-    return productionDummy.workOrders.remove(id);
-  }
-
-  setWorkOrderStatus(id, status) {
-    const extra =
-      status === 'COMPLETED'
-        ? { completedAt: new Date().toISOString() }
-        : {};
-    return productionDummy.workOrders.update(id, { status, ...extra });
-  }
-
-  getGatePasses(params = { page: 1, limit: 20 }) {
-    return productionDummy.gatePasses.list(params);
-  }
-
-  getGatePass(id) {
-    return productionDummy.gatePasses.get(id);
-  }
-
-  createGatePass(payload) {
-    return productionDummy.createGatePass(payload);
-  }
-
-  updateGatePass(id, payload) {
-    return productionDummy.gatePasses.update(id, payload);
-  }
-
-  deleteGatePass(id) {
-    return productionDummy.gatePasses.remove(id);
-  }
-
-  addGatePassLine(id, payload) {
-    return productionDummy.addGatePassLine(id, payload);
-  }
-
-  removeGatePassLine(id, lineId) {
-    return productionDummy.removeGatePassLine(id, lineId);
-  }
-
-  setGatePassStatus(id, status) {
-    const extra =
-      status === 'ISSUED' ? { issuedAt: new Date().toISOString() } : {};
-    return productionDummy.gatePasses.update(id, { status, ...extra });
-  }
-}
-
-const productionService = new ProductionService();
 export default productionService;

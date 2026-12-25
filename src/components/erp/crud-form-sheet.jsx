@@ -25,7 +25,6 @@ export function CrudFormSheet({
   defaultValues,
   fields,
   sections,
-  intro,
   onSubmit,
   isPending,
   isEdit = false,
@@ -52,7 +51,16 @@ export function CrudFormSheet({
   });
 
   const defaultValuesRef = useRef(defaultValues);
-  defaultValuesRef.current = defaultValues;
+
+  // Defaults can arrive after the sheet opens, once lists have loaded.
+  // They fill only the fields nobody has changed yet.
+  useEffect(() => {
+    const previous = defaultValuesRef.current;
+    defaultValuesRef.current = defaultValues;
+    for (const [name, value] of Object.entries(defaultValues)) {
+      if (previous[name] !== value && getValues(name) === previous[name]) setValue(name, value);
+    }
+  }, [defaultValues, getValues, setValue]);
 
   useEffect(() => {
     reset(defaultValuesRef.current);
@@ -72,31 +80,15 @@ export function CrudFormSheet({
         ]
       : []);
 
-  const resolvedIntro = intro ?? {
-    eyebrow: isEdit ? 'Editing' : 'New',
-    title: isEdit
-      ? 'Update these details, then save.'
-      : 'Start with the essentials, then fill what you know.',
-    description: isEdit
-      ? 'Soft changes only — save when the details feel right.'
-      : 'This matches the edit layout, so nothing is hidden on create.'
-  };
-
   const resolvedExtra =
-    typeof extra === 'function'
-      ? extra({ control, setValue, watch, getValues, errors })
-      : extra;
+    typeof extra === 'function' ? extra({ control, setValue, watch, getValues, errors }) : extra;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className='flex w-full flex-col gap-0 border-l p-0 sm:max-w-xl'>
+      <SheetContent className='flex w-full flex-col gap-0 p-0 sm:max-w-xl'>
         <SheetHeader className='border-b px-6 py-5 text-left'>
-          <SheetTitle className='text-base font-semibold tracking-tight'>
-            {title}
-          </SheetTitle>
-          {description ? (
-            <SheetDescription>{description}</SheetDescription>
-          ) : null}
+          <SheetTitle className='text-base font-semibold tracking-tight'>{title}</SheetTitle>
+          {description ? <SheetDescription>{description}</SheetDescription> : null}
         </SheetHeader>
 
         <div className='min-h-0 flex-1 overflow-y-auto px-6 py-5'>
@@ -106,7 +98,6 @@ export function CrudFormSheet({
               onSubmit(values);
               if (resetAfterSubmit) reset(defaultValuesRef.current);
             })}
-            intro={resolvedIntro}
             sections={resolvedSections}
             control={control}
             errors={errors}
@@ -128,9 +119,7 @@ export function CrudFormSheet({
             type='submit'
             form={formId}
             isLoading={isPending}
-            loadingText={
-              loadingText || (isEdit ? 'Saving...' : 'Creating...')
-            }
+            loadingText={loadingText || (isEdit ? 'Saving...' : 'Creating...')}
           >
             {isEdit ? (
               <>

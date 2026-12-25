@@ -1,25 +1,14 @@
-import { InfoButton } from '@/components/ui/info-button';
-import type { InfobarContent } from '@/components/ui/infobar';
-
 interface HeadingProps {
   title: string;
-  description: string;
-  infoContent?: InfobarContent;
+  description?: string;
 }
 
-export function Heading({ title, description, infoContent }: HeadingProps) {
+export function Heading({ title, description }: HeadingProps) {
   return (
     <div>
-      <div className='flex items-center gap-2'>
-        <h2 className='text-xl font-medium tracking-tight'>{title}</h2>
-        {infoContent && (
-          <div className='pt-1'>
-            <InfoButton content={infoContent} />
-          </div>
-        )}
-      </div>
+      <h1 className='text-2xl font-bold tracking-tight text-balance'>{title}</h1>
       {description ? (
-        <p className='text-muted-foreground mt-0.5 text-sm leading-relaxed'>
+        <p className='text-muted-foreground mt-1 max-w-prose text-sm leading-relaxed'>
           {description}
         </p>
       ) : null}

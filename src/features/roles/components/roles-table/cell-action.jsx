@@ -45,18 +45,8 @@ export function CellAction({ data }) {
         onConfirm={() => deleteRole(roleId)}
         loading={isPending}
       />
-      <RoleAssignSheet
-        role={data}
-        mode='assign'
-        open={assignOpen}
-        onOpenChange={setAssignOpen}
-      />
-      <RoleAssignSheet
-        role={data}
-        mode='revoke'
-        open={revokeOpen}
-        onOpenChange={setRevokeOpen}
-      />
+      <RoleAssignSheet role={data} mode='assign' open={assignOpen} onOpenChange={setAssignOpen} />
+      <RoleAssignSheet role={data} mode='revoke' open={revokeOpen} onOpenChange={setRevokeOpen} />
 
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger render={<Button variant='ghost' className='h-8 w-8 p-0' />}>

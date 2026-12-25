@@ -1,7 +1,7 @@
 import InventoryLedgerPage from '@/features/inventory/components/inventory-ledger-page';
 
 export const metadata = {
-  title: 'Dashboard: Stock movements'
+  title: 'Stock movements'
 };
 
 export default function InventoryLedgerRoute() {

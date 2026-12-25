@@ -18,42 +18,36 @@ import {
   formatEnumLabel,
   getEntityId,
   getEntityName,
-  isEntityActive
+  isEntityActive,
+  mapToOptions
 } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
+import { activeField, choiceField } from '@/lib/filter-fields';
+import { ATTRIBUTE_DATA_TYPE_OPTIONS } from '../constants/attribute-form-config';
 import { useListParams } from '@/hooks/use-list-params';
 import { Icons } from '@/components/icons';
-import { useAttributesListQuery } from '../api/queries';
+import { useAttributeGroupsQuery, useAttributesListQuery } from '../api/queries';
 import { useDeleteAttributeMutation } from '../api/mutations';
 import { AttributeFormSheet } from './attribute-form-sheets';
 import { AttributeOptionsSheet } from './attribute-nested-sheets';
 
 export function AttributesPanel() {
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 20
-  });
-  const { data, isPending, isError, error, refetch } =
-    useAttributesListQuery(filters);
-  const items = data?.items ?? [];
-  const total = data?.total ?? items.length;
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const { data: groups = [] } = useAttributeGroupsQuery();
+  const fields = [
+    choiceField('dataType', 'Type', ATTRIBUTE_DATA_TYPE_OPTIONS),
+    choiceField('groupId', 'Group', mapToOptions(groups, getEntityName)),
+    activeField
+  ];
+  const list = useListParams({ fields });
+  const query = useAttributesListQuery(list.filters);
+  const items = query.data?.items ?? [];
 
   return (
     <EntityList
-      search={search}
-      onSearchChange={setSearch}
+      list={list}
+      query={query}
       searchPlaceholder='Search attributes…'
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
       emptyMessage='No attributes found.'
-      isEmpty={items.length === 0}
     >
       <TableShell>
         <TableHeader>
@@ -101,11 +95,7 @@ function AttributeRow({ attribute }) {
       </TableCell>
       <TableCell>
         {editOpen ? (
-          <AttributeFormSheet
-            attribute={attribute}
-            open={editOpen}
-            onOpenChange={setEditOpen}
-          />
+          <AttributeFormSheet attribute={attribute} open={editOpen} onOpenChange={setEditOpen} />
         ) : null}
         {optionsOpen ? (
           <AttributeOptionsSheet

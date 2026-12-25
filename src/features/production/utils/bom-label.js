@@ -9,12 +9,11 @@ export function formatBomLine(line) {
   const unit = lineUnit(line);
   const name = getEntityName(line.item, line.item?.code || 'Component');
   const scrap = Number(line.scrapPercent);
-  const scrapBit =
-    Number.isFinite(scrap) && scrap > 0 ? ` (+${scrap}% scrap)` : '';
+  const scrapBit = Number.isFinite(scrap) && scrap > 0 ? ` (+${scrap}% scrap)` : '';
   return [qty, unit, name].filter(Boolean).join(' ') + scrapBit;
 }
 
 export function formatRecipeLines(lines = []) {
   if (!lines.length) return 'No components yet';
-  return lines.map(formatBomLine).join(' · ');
+  return lines.map(formatBomLine).join(', ');
 }

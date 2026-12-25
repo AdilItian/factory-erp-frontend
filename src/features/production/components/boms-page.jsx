@@ -15,42 +15,37 @@ import {
   TableSkeleton
 } from '@/components/erp/entity-list';
 import { FormSheetTrigger } from '@/components/erp/form-sheet-trigger';
+import { RecordLink } from '@/components/erp/record-link';
 import PageContainer from '@/components/layout/page-container';
 import { Icons } from '@/components/icons';
-import {
-  codeNameLabel,
-  getEntityId,
-  getEntityName,
-  isEntityActive
-} from '@/lib/entity';
+import { getEntityId, getEntityName, isEntityActive } from '@/lib/entity';
+import { formatMoney } from '@/lib/format-values';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
+import { useProductField } from '@/hooks/use-filter-fields';
+import { activeField, moneyField } from '@/lib/filter-fields';
 import { useListParams } from '@/hooks/use-list-params';
 import { useBomsListQuery } from '../api/queries';
 import { useDeleteBomMutation } from '../api/mutations';
-import { formatBomLine } from '../utils/bom-label';
 import { BomFormSheet, BomLinesSheet } from './bom-form-sheets';
+import { RecordRow } from '@/components/erp/record-row';
 
 function CellAction({ data }) {
   const [editOpen, setEditOpen] = useState(false);
   const [linesOpen, setLinesOpen] = useState(false);
   const { mutate: remove, isPending } = useDeleteBomMutation({
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, 'Failed to delete BoM'));
+      toast.error(getApiErrorMessage(error, 'Failed to delete recipe'));
     }
   });
 
   return (
     <>
-      {editOpen ? (
-        <BomFormSheet bom={data} open={editOpen} onOpenChange={setEditOpen} />
-      ) : null}
-      {linesOpen ? (
-        <BomLinesSheet bom={data} open={linesOpen} onOpenChange={setLinesOpen} />
-      ) : null}
+      {editOpen ? <BomFormSheet bom={data} open={editOpen} onOpenChange={setEditOpen} /> : null}
+      {linesOpen ? <BomLinesSheet bom={data} open={linesOpen} onOpenChange={setLinesOpen} /> : null}
       <EntityCellAction
         extraItems={[
           {
-            label: 'Components',
+            label: 'Materials',
             icon: Icons.bom,
             onClick: () => setLinesOpen(true)
           }
@@ -71,66 +66,48 @@ function CellAction({ data }) {
 }
 
 function BomsTable() {
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 20
-  });
-  const { data, isPending, isError, error, refetch } =
-    useBomsListQuery(filters);
-  const items = data?.items ?? [];
-  const total = data?.total ?? items.length;
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const fields = [useProductField(), moneyField('unitCost', 'Cost to make one'), activeField];
+  const list = useListParams({ fields });
+  const query = useBomsListQuery(list.filters);
+  const items = query.data?.items ?? [];
 
   return (
     <EntityList
-      search={search}
-      onSearchChange={setSearch}
-      searchPlaceholder='Search bills of materials…'
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
-      emptyMessage='No bills of materials found.'
-      isEmpty={items.length === 0}
+      list={list}
+      query={query}
+      searchPlaceholder='Search recipes…'
+      emptyMessage='No recipes found.'
     >
       <TableShell>
         <TableHeader>
           <TableRow>
-            <TableHead>Finished good</TableHead>
-            <TableHead>Makes</TableHead>
-            <TableHead>Raw materials / components</TableHead>
+            <TableHead>Product</TableHead>
+            <TableHead>Materials for one piece</TableHead>
+            <TableHead className='text-right'>Cost to make</TableHead>
+            <TableHead className='text-right'>Sells for</TableHead>
+            <TableHead className='text-right'>Profit</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className='w-12' />
           </TableRow>
         </TableHeader>
         <TableBody>
           {items.map((row) => (
-            <TableRow key={getEntityId(row)}>
+            <RecordRow key={getEntityId(row)} entity='boms' id={row.id}>
               <TableCell>
-                <p className='font-medium'>
-                  {row.item ? codeNameLabel(row.item) : codeNameLabel(row)}
-                </p>
-                <p className='text-muted-foreground text-xs'>{row.code}</p>
+                <RecordLink entity='boms' id={row.id}>
+                  {row.item?.name ?? row.name}
+                </RecordLink>
+                <span className='text-muted-foreground block text-xs'>{row.code}</span>
               </TableCell>
-              <TableCell className='tabular-nums'>
-                {row.outputQty || '1'} pc
+              <TableCell className='max-w-[280px] truncate'>
+                {(row.lines ?? []).map((line) => line.item?.name).join(', ') || 'No materials yet'}
               </TableCell>
-              <TableCell>
-                {(row.lines ?? []).length === 0 ? (
-                  <span className='text-muted-foreground text-sm'>
-                    No recipe yet — add components
-                  </span>
-                ) : (
-                  <ul className='space-y-0.5 text-sm'>
-                    {(row.lines ?? []).map((line) => (
-                      <li key={line.id}>{formatBomLine(line)}</li>
-                    ))}
-                  </ul>
-                )}
+              <TableCell className='text-right tabular-nums'>{formatMoney(row.unitCost)}</TableCell>
+              <TableCell className='text-right tabular-nums'>
+                {formatMoney(row.salesPrice)}
+              </TableCell>
+              <TableCell className='text-right tabular-nums'>
+                {formatMoney(row.salesPrice - row.unitCost)}
               </TableCell>
               <TableCell>
                 <StatusLabel active={isEntityActive(row)} />
@@ -138,7 +115,7 @@ function BomsTable() {
               <TableCell>
                 <CellAction data={row} />
               </TableCell>
-            </TableRow>
+            </RecordRow>
           ))}
         </TableBody>
       </TableShell>
@@ -149,13 +126,11 @@ function BomsTable() {
 export default function BomsPage() {
   return (
     <PageContainer
-      pageTitle='Bills of materials'
-      pageDescription='The recipe for a finished good. Start from a BoM template to prefill scaled components, or build by hand.'
+      pageTitle='Recipes'
+      pageDescription='What each product is made of, what it costs to make and what it earns.'
       pageHeaderAction={
-        <FormSheetTrigger label='Add BoM'>
-          {({ open, onOpenChange }) => (
-            <BomFormSheet open={open} onOpenChange={onOpenChange} />
-          )}
+        <FormSheetTrigger label='Add recipe'>
+          {({ open, onOpenChange }) => <BomFormSheet open={open} onOpenChange={onOpenChange} />}
         </FormSheetTrigger>
       }
     >

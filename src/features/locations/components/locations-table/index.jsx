@@ -18,37 +18,26 @@ import {
   getEntityType,
   isEntityActive
 } from '@/lib/entity';
+import { activeField, choiceField } from '@/lib/filter-fields';
+import { LOCATION_TYPE_OPTIONS } from '../../constants/location-form-config';
 import { useListParams } from '@/hooks/use-list-params';
 import { useLocationsListQuery } from '../../api/queries';
 import { CellAction } from './cell-action';
 
-export function LocationsTable() {
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 20
-  });
+const FIELDS = [choiceField('type', 'Location type', LOCATION_TYPE_OPTIONS), activeField];
 
-  const { data, isPending, isError, error, refetch } =
-    useLocationsListQuery(filters);
-  const items = data?.items ?? [];
-  const total = data?.total ?? items.length;
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
+export function LocationsTable() {
+  const list = useListParams({ fields: FIELDS });
+
+  const query = useLocationsListQuery(list.filters);
+  const items = query.data?.items ?? [];
 
   return (
     <EntityList
-      search={search}
-      onSearchChange={setSearch}
+      list={list}
+      query={query}
       searchPlaceholder='Search locations…'
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
       emptyMessage='No locations found.'
-      isEmpty={items.length === 0}
     >
       <TableShell>
         <TableHeader>
@@ -63,9 +52,7 @@ export function LocationsTable() {
         <TableBody>
           {items.map((location) => (
             <TableRow key={getEntityId(location)}>
-              <TableCell className='font-medium'>
-                {codeNameLabel(location)}
-              </TableCell>
+              <TableCell className='font-medium'>{codeNameLabel(location)}</TableCell>
               <TableCell>{formatEnumLabel(getEntityType(location))}</TableCell>
               <TableCell className='text-muted-foreground'>
                 {location.city || location.addressLine || '—'}

@@ -30,7 +30,7 @@ export function getBomTemplateFormSections(itemOptions = []) {
   return [
     {
       id: 'identity',
-      title: 'BoM template',
+      title: 'Recipe template',
       description: 'Reusable per-piece recipe for a finished good.',
       icon: 'bomTemplate',
       columns: 2,
@@ -71,7 +71,7 @@ export function getBomTemplateFormSections(itemOptions = []) {
     {
       id: 'rules',
       title: 'Status',
-      description: 'Inactive templates are hidden when creating a BoM.',
+      description: 'Inactive templates are hidden when creating a recipe.',
       icon: 'settings',
       fields: [
         {

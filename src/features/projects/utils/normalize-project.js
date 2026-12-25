@@ -15,11 +15,7 @@ export function getProjectStatus(project) {
 }
 
 export function getProjectManagers(project) {
-  const managers =
-    project?.managers ??
-    project?.projectManagers ??
-    project?.project_managers ??
-    [];
+  const managers = project?.managers ?? project?.projectManagers ?? project?.project_managers ?? [];
 
   return Array.isArray(managers) ? managers : [];
 }

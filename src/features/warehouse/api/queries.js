@@ -1,13 +1,11 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
 import { warehouseDocKeys } from '@/lib/query-keys';
 import warehouseService from './service';
 
-export const warehouseDocsListQueryOptions = (
-  type,
-  filters = { page: 1, limit: 20 }
-) =>
+export const warehouseDocsListQueryOptions = (type, filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: warehouseDocKeys.list(type, filters),
+    placeholderData: keepPreviousData,
     queryFn: () => warehouseService.list(type, filters)
   });
 

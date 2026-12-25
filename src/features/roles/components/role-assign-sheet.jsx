@@ -19,14 +19,8 @@ import { Icons } from '@/components/icons';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useUsersOptionsQuery } from '@/features/users/api/options-queries';
 import { mapUsersToOptions } from '@/features/users/api/live-service';
-import {
-  useAssignRoleMutation,
-  useRevokeRoleMutation
-} from '../api/mutations';
-import {
-  assignRoleSchema,
-  getAssignRoleFields
-} from '../constants/role-form-config';
+import { useAssignRoleMutation, useRevokeRoleMutation } from '../api/mutations';
+import { assignRoleSchema, getAssignRoleFields } from '../constants/role-form-config';
 import { getRoleId, getRoleName } from '../utils/normalize-role';
 
 const DEFAULT_VALUES = { userId: '' };
@@ -100,9 +94,7 @@ export function RoleAssignSheet({ role, mode = 'assign', open, onOpenChange }) {
         <SheetHeader>
           <SheetTitle>{isAssign ? 'Assign role' : 'Revoke role'}</SheetTitle>
           <SheetDescription>
-            {isAssign
-              ? `Assign “${roleName}” to a user.`
-              : `Revoke “${roleName}” from a user.`}
+            {isAssign ? `Assign “${roleName}” to a user.` : `Revoke “${roleName}” from a user.`}
           </SheetDescription>
         </SheetHeader>
 

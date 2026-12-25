@@ -17,37 +17,23 @@ import { FormSheetTrigger } from '@/components/erp/form-sheet-trigger';
 import { StatusBadge } from '@/components/erp/status-badge';
 import PageContainer from '@/components/layout/page-container';
 import { Icons } from '@/components/icons';
-import {
-  codeNameLabel,
-  formatEntityDate,
-  formatEnumLabel,
-  getEntityId,
-  getEntityName
-} from '@/lib/entity';
+import { formatEntityDate, formatEnumLabel, getEntityId, getEntityName } from '@/lib/entity';
+import { formatQuantity } from '@/lib/format-values';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
+import { useDocFields } from '../utils/use-doc-fields';
 import { useListParams } from '@/hooks/use-list-params';
 import { useWarehouseDocsListQuery } from '../api/queries';
-import {
-  useDeleteWarehouseDocMutation,
-  useSetWarehouseDocStatusMutation
-} from '../api/mutations';
-import {
-  WAREHOUSE_DOC_TYPES,
-  nextWarehouseDocStatus
-} from '../constants/doc-types';
-import {
-  WarehouseDocFormSheet,
-  WarehouseDocLinesSheet
-} from './warehouse-doc-form-sheets';
+import { useDeleteWarehouseDocMutation, useSetWarehouseDocStatusMutation } from '../api/mutations';
+import { WAREHOUSE_DOC_TYPES, nextWarehouseDocStatus } from '../constants/doc-types';
+import { WarehouseDocFormSheet, WarehouseDocLinesSheet } from './warehouse-doc-form-sheets';
 
 function lineSummary(lines = []) {
   if (!lines.length) return 'No lines yet';
   return lines
     .map((line) => {
-      const name = line.item ? codeNameLabel(line.item) : line.itemId;
-      return `${line.quantity} ${name}`;
+      return `${formatQuantity(line.quantity, line.item?.uom)} ${line.item?.name ?? ''}`;
     })
-    .join(' · ');
+    .join(', ');
 }
 
 function CellAction({ type, data }) {
@@ -71,12 +57,7 @@ function CellAction({ type, data }) {
   return (
     <>
       {editOpen ? (
-        <WarehouseDocFormSheet
-          type={type}
-          doc={data}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-        />
+        <WarehouseDocFormSheet type={type} doc={data} open={editOpen} onOpenChange={setEditOpen} />
       ) : null}
       {linesOpen ? (
         <WarehouseDocLinesSheet
@@ -89,7 +70,7 @@ function CellAction({ type, data }) {
       <EntityCellAction
         extraItems={[
           {
-            label: 'Lines',
+            label: 'Items on this note',
             icon: Icons.package,
             onClick: () => setLinesOpen(true)
           },
@@ -98,8 +79,7 @@ function CellAction({ type, data }) {
                 {
                   label: next.label,
                   icon: Icons.check,
-                  onClick: () =>
-                    setStatus({ id: getEntityId(data), status: next.status })
+                  onClick: () => setStatus({ id: getEntityId(data), status: next.status })
                 }
               ]
             : [])
@@ -121,31 +101,16 @@ function CellAction({ type, data }) {
 
 function DocsTable({ type }) {
   const meta = WAREHOUSE_DOC_TYPES[type];
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 20
-  });
-  const { data, isPending, isError, error, refetch } =
-    useWarehouseDocsListQuery(type, filters);
-  const items = data?.items ?? [];
-  const total = data?.total ?? items.length;
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const list = useListParams({ fields: useDocFields(type) });
+  const query = useWarehouseDocsListQuery(type, list.filters);
+  const items = query.data?.items ?? [];
 
   return (
     <EntityList
-      search={search}
-      onSearchChange={setSearch}
+      list={list}
+      query={query}
       searchPlaceholder={meta.searchPlaceholder}
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
       emptyMessage={meta.emptyMessage}
-      isEmpty={items.length === 0}
     >
       <TableShell>
         <TableHeader>
@@ -159,9 +124,7 @@ function DocsTable({ type }) {
             ) : (
               <TableHead>Store</TableHead>
             )}
-            {type === 'MRN' || type === 'MRR' ? (
-              <TableHead>Supplier</TableHead>
-            ) : null}
+            {type === 'MRN' || type === 'MRR' ? <TableHead>Supplier</TableHead> : null}
             {type === 'MIN' ? <TableHead>Issued to</TableHead> : null}
             {type === 'MRR' ? <TableHead>Reason</TableHead> : null}
             <TableHead>Lines</TableHead>
@@ -176,29 +139,19 @@ function DocsTable({ type }) {
               <TableCell className='font-medium'>{row.code}</TableCell>
               {type === 'MTN' ? (
                 <>
-                  <TableCell>
-                    {row.fromStore ? codeNameLabel(row.fromStore) : '—'}
-                  </TableCell>
-                  <TableCell>
-                    {row.toStore ? codeNameLabel(row.toStore) : '—'}
-                  </TableCell>
+                  <TableCell>{row.fromStore ? row.fromStore.name : '—'}</TableCell>
+                  <TableCell>{row.toStore ? row.toStore.name : '—'}</TableCell>
                 </>
               ) : (
                 <TableCell className='text-muted-foreground'>
-                  {row.store ? codeNameLabel(row.store) : '—'}
+                  {row.store ? row.store.name : '—'}
                 </TableCell>
               )}
               {type === 'MRN' || type === 'MRR' ? (
-                <TableCell>
-                  {row.supplier ? codeNameLabel(row.supplier) : '—'}
-                </TableCell>
+                <TableCell>{row.supplier ? row.supplier.name : '—'}</TableCell>
               ) : null}
-              {type === 'MIN' ? (
-                <TableCell>{row.issuedTo || '—'}</TableCell>
-              ) : null}
-              {type === 'MRR' ? (
-                <TableCell>{formatEnumLabel(row.reason)}</TableCell>
-              ) : null}
+              {type === 'MIN' ? <TableCell>{row.issuedTo || '—'}</TableCell> : null}
+              {type === 'MRR' ? <TableCell>{formatEnumLabel(row.reason)}</TableCell> : null}
               <TableCell className='max-w-[220px] truncate text-sm'>
                 {lineSummary(row.lines)}
               </TableCell>
@@ -227,11 +180,7 @@ export default function WarehouseDocsPage({ type }) {
       pageHeaderAction={
         <FormSheetTrigger label={meta.addLabel}>
           {({ open, onOpenChange }) => (
-            <WarehouseDocFormSheet
-              type={type}
-              open={open}
-              onOpenChange={onOpenChange}
-            />
+            <WarehouseDocFormSheet type={type} open={open} onOpenChange={onOpenChange} />
           )}
         </FormSheetTrigger>
       }

@@ -1,12 +1,11 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
 import { departmentKeys } from '@/lib/query-keys';
 import departmentsService from './service';
 
-export const departmentsListQueryOptions = (
-  filters = { page: 1, limit: 20 }
-) =>
+export const departmentsListQueryOptions = (filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: departmentKeys.list(filters),
+    placeholderData: keepPreviousData,
     queryFn: () => departmentsService.getDepartments(filters)
   });
 

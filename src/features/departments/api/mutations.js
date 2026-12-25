@@ -20,8 +20,7 @@ export function useUpdateDepartmentMutation(options = {}) {
 
   return useMutation({
     ...options,
-    mutationFn: ({ id, payload }) =>
-      departmentsService.updateDepartment(id, payload),
+    mutationFn: ({ id, payload }) => departmentsService.updateDepartment(id, payload),
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: departmentKeys.all });
       options.onSuccess?.(data, variables, context);

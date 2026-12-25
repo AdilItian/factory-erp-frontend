@@ -46,9 +46,7 @@ export function CellAction({ data }) {
         onConfirm={() => deleteUser(userId)}
         loading={isPending}
       />
-      {editOpen ? (
-        <UserEditSheet user={data} open={editOpen} onOpenChange={setEditOpen} />
-      ) : null}
+      {editOpen ? <UserEditSheet user={data} open={editOpen} onOpenChange={setEditOpen} /> : null}
       {rolesOpen ? (
         <UserRolesSheet user={data} open={rolesOpen} onOpenChange={setRolesOpen} />
       ) : null}

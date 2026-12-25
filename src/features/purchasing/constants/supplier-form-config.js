@@ -8,6 +8,7 @@ export const supplierSchema = z.object({
   email: z.string().optional(),
   city: z.string().optional(),
   paymentTerms: z.string().optional(),
+  creditDays: z.string().optional(),
   isActive: z.boolean()
 });
 
@@ -19,6 +20,7 @@ export const SUPPLIER_DEFAULTS = {
   email: '',
   city: '',
   paymentTerms: 'Net 30',
+  creditDays: '30',
   isActive: true
 };
 
@@ -62,6 +64,12 @@ export function getSupplierFormSections() {
           label: 'Payment terms',
           type: 'text',
           placeholder: 'Net 30'
+        },
+        {
+          name: 'creditDays',
+          label: 'Days to pay',
+          type: 'text',
+          placeholder: '30'
         }
       ]
     },

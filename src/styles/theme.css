@@ -1,14 +1,4 @@
-/* Import individual theme files */
-@import './themes/claude.css';
-@import './themes/neobrutualism.css';
-@import './themes/supabase.css';
-@import './themes/vercel.css';
-@import './themes/mono.css';
-@import './themes/notebook.css';
-@import './themes/light-green.css';
-@import './themes/zen.css';
-@import './themes/astro-vista.css';
-@import './themes/whatsapp.css';
+@import './themes/factory.css';
 
 body {
   @apply overscroll-none;
@@ -18,16 +8,65 @@ body {
   --header-height: calc(var(--spacing, 0.25rem) * 12 + 1px);
 }
 
-/* Apply theme fonts to body for all themes */
-/* This ensures theme-specific fonts override Next.js font variables */
-/* Font variables are defined on [data-theme] (html element) */
-/* We need to override Next.js font variables on body to use html's values */
-/* Using initial removes the property, allowing parent (html) values to cascade */
-[data-theme] body {
-  /* Remove Next.js font variables to allow theme variables from html to cascade */
-  --font-sans: initial;
-  --font-mono: initial;
-  --font-serif: initial;
-  /* Apply font-family - will now resolve from html's [data-theme] variables */
-  font-family: var(--font-sans);
+/* Status colours, shared by every theme. Always shown with an icon or a label. */
+:root {
+  --success: #17723a;
+  --warning: #8a5300;
+  --info: #1d5fa8;
+  --edge: rgb(30 24 20 / 11%);
+}
+
+.dark {
+  --success: #4cc583;
+  --warning: #edb23f;
+  --info: #7db4f2;
+  --edge: rgb(0 0 0 / 45%);
+}
+
+/* A soft shadow cast on the rows by a bar that is held in place. Hidden until the bar sets it to
+   `opacity-100`, so it fades in as rows start to slide under. */
+@utility edge-below {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 0.75rem;
+    background: linear-gradient(to bottom, var(--edge), transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease-out;
+  }
+}
+
+@utility edge-above {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 0.75rem;
+    background: linear-gradient(to top, var(--edge), transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease-out;
+  }
+}
+
+@theme inline {
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+}
+
+/* Reading sizes, a step larger than Tailwind's. Nothing on screen is smaller than text-xs. */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
 }

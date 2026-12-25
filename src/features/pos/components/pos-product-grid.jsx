@@ -3,21 +3,13 @@
 import { useRef } from 'react';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
+import { formatMoney } from '@/lib/format-values';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { getEntityName } from '@/lib/entity';
-import {
-  findByBarcode,
-  formatMoney,
-  matchesPosSearch
-} from '../utils/cart';
+import { findByBarcode, matchesPosSearch } from '../utils/cart';
 
-export function PosProductGrid({
-  items = [],
-  search,
-  onSearchChange,
-  onAdd
-}) {
+export function PosProductGrid({ items = [], search, onSearchChange, onAdd }) {
   const inputRef = useRef(null);
   const filtered = items.filter((item) => matchesPosSearch(item, search));
 
@@ -85,14 +77,12 @@ export function PosProductGrid({
             >
               <div className='flex items-start justify-between gap-2'>
                 <div className='min-w-0'>
-                  <p className='text-muted-foreground truncate font-mono text-[10px] tracking-wide uppercase'>
-                    {item.code}
-                  </p>
+                  <p className='text-muted-foreground truncate text-xs'>{item.code}</p>
                   <p className='mt-0.5 line-clamp-2 text-sm leading-snug font-medium tracking-tight'>
                     {item.name}
                   </p>
                   {item.barcode ? (
-                    <p className='text-muted-foreground mt-1 truncate font-mono text-[10px] tabular-nums'>
+                    <p className='text-muted-foreground mt-1 truncate text-xs tabular-nums'>
                       {item.barcode}
                     </p>
                   ) : null}

@@ -10,14 +10,7 @@ export const taskFormSchema = z.object({
   title: z.string().trim().min(2, 'Title must be at least 2 characters'),
   description: z.string().max(2000).optional(),
   issueType: z.enum(['EPIC', 'STORY', 'TASK', 'BUG', 'SUBTASK']),
-  status: z.enum([
-    'TODO',
-    'IN_PROGRESS',
-    'IN_REVIEW',
-    'BLOCKED',
-    'DONE',
-    'CANCELLED'
-  ]),
+  status: z.enum(['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'BLOCKED', 'DONE', 'CANCELLED']),
   priority: z.enum(['LOWEST', 'LOW', 'MEDIUM', 'HIGH', 'HIGHEST', 'URGENT']),
   severity: z.string().optional(),
   assigneeId: z.string().optional(),
@@ -39,12 +32,10 @@ export const TASK_FORM_DEFAULTS = {
 
 const softFieldClass =
   'h-10 rounded-xl border-border/70 bg-background/80 shadow-none focus-visible:ring-primary/20';
-const softSelectClass =
-  'h-10 w-full rounded-xl border-border/70 bg-background/80 shadow-none';
+const softSelectClass = 'h-10 w-full rounded-xl border-border/70 bg-background/80 shadow-none';
 const softTextareaClass =
   'min-h-28 rounded-xl border-border/70 bg-background/80 shadow-none focus-visible:ring-primary/20';
-const softLabelClass =
-  'text-muted-foreground text-[11px] font-medium tracking-[0.12em] uppercase';
+const softLabelClass = 'text-muted-foreground text-[11px] font-medium tracking-[0.12em] uppercase';
 
 function styleField(field) {
   const isSelect = field.type === 'select' || field.type === 'date';
@@ -53,11 +44,7 @@ function styleField(field) {
   return {
     ...field,
     labelClassName: softLabelClass,
-    className: isTextarea
-      ? softTextareaClass
-      : isSelect
-        ? softSelectClass
-        : softFieldClass
+    className: isTextarea ? softTextareaClass : isSelect ? softSelectClass : softFieldClass
   };
 }
 
@@ -169,11 +156,7 @@ export function mergeAssigneeOptions(assigneeOptions = [], task) {
   if (!task) return assigneeOptions;
 
   const assigneeId = String(
-    task?.assigneeId ??
-      task?.assignee_id ??
-      task?.assignee?.id ??
-      task?.assignee?.['_id'] ??
-      ''
+    task?.assigneeId ?? task?.assignee_id ?? task?.assignee?.id ?? task?.assignee?.['_id'] ?? ''
   );
 
   if (!assigneeId) return assigneeOptions;
@@ -195,17 +178,12 @@ export function mergeAssigneeOptions(assigneeOptions = [], task) {
 
 export function buildTaskPayload(values, options = {}) {
   const { creatorId, forCreate = false } = options;
-  const severity =
-    values.severity && values.severity !== '__none__' ? values.severity : null;
+  const severity = values.severity && values.severity !== '__none__' ? values.severity : null;
   const assigneeId =
-    values.assigneeId && values.assigneeId !== '__none__'
-      ? values.assigneeId
-      : null;
+    values.assigneeId && values.assigneeId !== '__none__' ? values.assigneeId : null;
   const storyPointsRaw = values.storyPoints?.toString().trim();
   const storyPoints =
-    storyPointsRaw === '' || storyPointsRaw == null
-      ? null
-      : Number(storyPointsRaw);
+    storyPointsRaw === '' || storyPointsRaw == null ? null : Number(storyPointsRaw);
   const dueDateRaw = values.dueDate?.toString().trim();
   const dueDate = dueDateRaw
     ? dueDateRaw.length === 10
@@ -232,9 +210,7 @@ export function buildTaskPayload(values, options = {}) {
       : { description: '' }),
     ...(severity ? { severity } : {}),
     ...(assigneeId ? { assigneeId } : { assigneeId: null }),
-    ...(storyPoints == null || Number.isNaN(storyPoints)
-      ? {}
-      : { storyPoints }),
+    ...(storyPoints == null || Number.isNaN(storyPoints) ? {} : { storyPoints }),
     ...(dueDate ? { dueDate } : { dueDate: null }),
     ...(forCreate && creatorUserId ? { reporterId: creatorUserId } : {}),
     ...(forCreate && watcherIds.length > 0 ? { watcherIds } : {})

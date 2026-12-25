@@ -1,66 +1,33 @@
-import { posDummy } from '../../../../data/dummy/pos-store';
+import { API_ENDPOINTS } from '@/lib/api-endpoints';
+import { getList, getOne, patch, post, remove } from '@/lib/api-request';
 
-class PosService {
-  getOutlets() {
-    return Promise.resolve(posDummy.getOutlets());
-  }
+const { POS } = API_ENDPOINTS;
 
-  getSellableItems() {
-    return Promise.resolve(posDummy.getSellableItems());
-  }
+const posService = {
+  getOutlets: () => getOne(POS.OUTLETS),
+  getSellableItems: (locationId) => getOne(POS.CATALOG, { locationId }),
 
-  getSales(params = { page: 1, limit: 20 }) {
-    return posDummy.sales.list(params);
-  }
+  getSales: (params) => getList(POS.SALES, params),
+  getSale: (id) => getOne(POS.SALE(id)),
+  createSale: (payload) => post(POS.SALES, payload),
+  voidSale: (id) => post(POS.VOID(id)),
+  async findSaleByCode(code) {
+    const wanted = String(code ?? '')
+      .trim()
+      .toUpperCase();
+    if (!wanted) return null;
+    const { items } = await getList(POS.SALES, { code: wanted, status: 'COMPLETED', limit: 1 });
+    return items[0] ?? null;
+  },
 
-  getSale(id) {
-    return posDummy.sales.get(id);
-  }
+  getReturns: (params) => getList(POS.RETURNS, params),
+  getReturn: (id) => getOne(POS.RETURN(id)),
+  createReturn: (payload) => post(POS.RETURNS, payload),
+  updateReturn: (id, payload) => patch(POS.RETURN(id), payload),
+  deleteReturn: (id) => remove(POS.RETURN(id)),
+  addReturnLine: (id, payload) => post(POS.RETURN_LINES(id), payload),
+  removeReturnLine: (id, lineId) => remove(POS.RETURN_LINE(id, lineId)),
+  completeReturn: (id) => post(POS.RETURN_REFUND(id))
+};
 
-  createSale(payload) {
-    return posDummy.createSale(payload);
-  }
-
-  voidSale(id) {
-    return posDummy.voidSale(id);
-  }
-
-  findSaleByCode(code) {
-    return posDummy.findSaleByCode(code);
-  }
-
-  getReturns(params = { page: 1, limit: 20 }) {
-    return posDummy.returns.list(params);
-  }
-
-  getReturn(id) {
-    return posDummy.returns.get(id);
-  }
-
-  createReturn(payload) {
-    return posDummy.createReturn(payload);
-  }
-
-  updateReturn(id, payload) {
-    return posDummy.updateReturn(id, payload);
-  }
-
-  deleteReturn(id) {
-    return posDummy.removeReturn(id);
-  }
-
-  addReturnLine(id, payload) {
-    return posDummy.addReturnLine(id, payload);
-  }
-
-  removeReturnLine(id, lineId) {
-    return posDummy.removeReturnLine(id, lineId);
-  }
-
-  completeReturn(id) {
-    return posDummy.completeReturn(id);
-  }
-}
-
-const posService = new PosService();
 export default posService;

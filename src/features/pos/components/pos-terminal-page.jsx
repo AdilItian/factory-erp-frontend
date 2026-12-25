@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { toast } from 'sonner';
+import { LinkButton } from '@/components/ui/link-button';
 import PageContainer from '@/components/layout/page-container';
-import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
@@ -19,11 +18,7 @@ import { SOFT_SELECT_CLASS } from '@/components/erp/form-sections';
 import { cn } from '@/lib/utils';
 import { usePosCatalogQuery, usePosOutletsQuery } from '../api/queries';
 import { useCreatePosSaleMutation } from '../api/mutations';
-import {
-  cartTotals,
-  setCartLineQty,
-  upsertCartLine
-} from '../utils/cart';
+import { cartTotals, setCartLineQty, upsertCartLine } from '../utils/cart';
 import { PosProductGrid } from './pos-product-grid';
 import { PosCart } from './pos-cart';
 import { PosSaleCompleteDialog } from './pos-sale-complete-dialog';
@@ -32,8 +27,10 @@ const OUTLET_STORAGE_KEY = 'pos:outletId:v1';
 
 export default function PosTerminalPage() {
   const { data: outlets = [], isPending: outletsLoading } = usePosOutletsQuery();
-  const { data: items = [], isPending: catalogLoading } = usePosCatalogQuery();
   const [outletId, setOutletId] = useState('');
+  const { data: items = [], isPending: catalogLoading } = usePosCatalogQuery(outletId, {
+    enabled: Boolean(outletId)
+  });
   const [search, setSearch] = useState('');
   const [lines, setLines] = useState([]);
   const [paymentMethod, setPaymentMethod] = useState('CASH');
@@ -86,7 +83,7 @@ export default function PosTerminalPage() {
     onSuccess: (sale) => {
       toast.success(
         sale.paymentMethod === 'CARD'
-          ? `Card charged · ${sale.code}`
+          ? `Card charged for ${sale.code}`
           : `Sale ${sale.code} recorded`
       );
       setLines([]);
@@ -111,9 +108,7 @@ export default function PosTerminalPage() {
       return;
     }
     const tenderedValue =
-      paymentMethod === 'CARD'
-        ? totals.total
-        : Number(tendered || totals.total);
+      paymentMethod === 'CARD' ? totals.total : Number(tendered || totals.total);
     if (tenderedValue < totals.total) {
       toast.error('Tendered amount is less than total');
       return;
@@ -135,13 +130,13 @@ export default function PosTerminalPage() {
 
   return (
     <PageContainer
-      pageTitle='Outlet POS'
-      pageDescription='Ring up finished goods at an outlet — scan a barcode or search by name.'
+      pageTitle='Outlet counter'
+      pageDescription='Sell finished goods at an outlet. Scan a barcode or search by name.'
       pageHeaderAction={
-        <Button variant='outline' render={<Link href='/dashboard/sales/pos/history' />}>
+        <LinkButton variant='outline' href='/dashboard/sales/pos/history'>
           <Icons.inventory className='mr-2 size-4' />
           Sale history
-        </Button>
+        </LinkButton>
       }
     >
       <PosSaleCompleteDialog
@@ -153,16 +148,10 @@ export default function PosTerminalPage() {
       />
 
       <div className='flex flex-col gap-4'>
-        <div className='bg-card flex flex-wrap items-end gap-3 rounded-2xl border p-4'>
+        <div className='bg-card flex flex-wrap items-end gap-3 rounded-xl border p-4'>
           <div className='min-w-[14rem] flex-1 space-y-1.5'>
-            <p className='text-muted-foreground text-[11px] font-medium tracking-[0.12em] uppercase'>
-              Outlet
-            </p>
-            <Select
-              items={outletOptions}
-              value={outletId || null}
-              onValueChange={setOutletId}
-            >
+            <p className='text-sm font-medium'>Outlet</p>
+            <Select items={outletOptions} value={outletId || null} onValueChange={setOutletId}>
               <SelectTrigger className={cn(SOFT_SELECT_CLASS, 'w-full')}>
                 <SelectValue placeholder='Select outlet' />
               </SelectTrigger>
@@ -178,7 +167,7 @@ export default function PosTerminalPage() {
           <p className='text-muted-foreground pb-2 text-xs'>
             {outletsLoading || catalogLoading
               ? 'Loading catalog…'
-              : `${items.length} sellable SKUs`}
+              : `${items.length} products on sale`}
           </p>
         </div>
 
@@ -206,9 +195,7 @@ export default function PosTerminalPage() {
             onQtyChange={(itemId, quantity) =>
               setLines((curr) => setCartLineQty(curr, itemId, quantity))
             }
-            onRemove={(itemId) =>
-              setLines((curr) => curr.filter((line) => line.itemId !== itemId))
-            }
+            onRemove={(itemId) => setLines((curr) => curr.filter((line) => line.itemId !== itemId))}
             onClear={() => {
               setLines([]);
               setDiscount('0');

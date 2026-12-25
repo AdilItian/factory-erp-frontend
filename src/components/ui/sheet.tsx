@@ -27,7 +27,7 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
     <SheetPrimitive.Backdrop
       data-slot='sheet-overlay'
       className={cn(
-        'data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 fixed inset-0 z-50 bg-black/50',
+        'data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 fixed inset-0 z-50 bg-black/45 backdrop-blur-[3px]',
         className
       )}
       {...props}
@@ -49,9 +49,9 @@ function SheetContent({
       <SheetPrimitive.Popup
         data-slot='sheet-content'
         className={cn(
-          'bg-background fixed z-50 flex flex-col gap-4 px-6 py-6 shadow-lg transition ease-in-out data-closed:duration-300 data-open:duration-500',
+          'bg-card fixed z-50 flex flex-col gap-4 px-6 py-6 shadow-lg transition ease-in-out data-closed:duration-200 data-open:duration-300 motion-reduce:transition-none',
           side === 'right' &&
-            'data-starting-style:translate-x-full data-ending-style:translate-x-full inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm',
+            'data-starting-style:translate-x-[calc(100%+1rem)] data-ending-style:translate-x-[calc(100%+1rem)] inset-y-0 right-0 h-full w-3/4 overflow-hidden sm:inset-y-3 sm:right-3 sm:h-auto sm:max-w-sm sm:rounded-xl sm:border',
           side === 'left' &&
             'data-starting-style:-translate-x-full data-ending-style:-translate-x-full inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm',
           side === 'top' &&

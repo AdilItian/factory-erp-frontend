@@ -6,10 +6,7 @@ import { z } from 'zod';
 import { CrudFormSheet } from '@/components/erp/crud-form-sheet';
 import { getEntityId, getEntityName } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
-import {
-  mapUsersToOptions,
-  useUsersOptionsQuery
-} from '@/features/users/api/management-queries';
+import { mapUsersToOptions, useUsersOptionsQuery } from '@/features/users/api/management-queries';
 import { useAssignLocationUsersMutation } from '../api/mutations';
 import { getLocationUserFormSections } from '../constants/location-form-config';
 
@@ -24,10 +21,7 @@ export function LocationUsersSheet({ location, open, onOpenChange }) {
     retry: false
   });
   const userOptions = useMemo(() => mapUsersToOptions(users), [users]);
-  const sections = useMemo(
-    () => getLocationUserFormSections(userOptions),
-    [userOptions]
-  );
+  const sections = useMemo(() => getLocationUserFormSections(userOptions), [userOptions]);
 
   const { mutate: assignUsers, isPending } = useAssignLocationUsersMutation({
     onSuccess: () => {
@@ -47,11 +41,6 @@ export function LocationUsersSheet({ location, open, onOpenChange }) {
       schema={schema}
       defaultValues={{ userId: '', isPrimary: false }}
       sections={sections}
-      intro={{
-        eyebrow: 'Assignment',
-        title: 'Pick who belongs on this site.',
-        description: 'Primary means this is the location they work from first.'
-      }}
       onSubmit={(values) => {
         assignUsers({
           id: getEntityId(location),

@@ -1,7 +1,7 @@
 import BomTemplatesPage from '@/features/production/components/bom-templates-page';
 
 export const metadata = {
-  title: 'Dashboard: BoM templates'
+  title: 'BoM templates'
 };
 
 export default function ProductionBomTemplatesRoute() {

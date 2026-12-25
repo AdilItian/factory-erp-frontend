@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { toast } from 'sonner';
 import { EntityCellAction } from '@/components/erp/entity-cell-action';
 import {
@@ -11,35 +11,44 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  TableShell
+  TableShell,
+  TableSkeleton
 } from '@/components/erp/entity-list';
 import { FormSheetTrigger } from '@/components/erp/form-sheet-trigger';
 import PageContainer from '@/components/layout/page-container';
+import { useListParams } from '@/hooks/use-list-params';
+import { useLocalList } from '@/hooks/use-local-list';
 import {
   codeNameLabel,
   getEntityId,
   getEntityName,
-  isEntityActive
+  isEntityActive,
+  mapToOptions
 } from '@/lib/entity';
+import { activeField, choiceField } from '@/lib/filter-fields';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useItemCategoriesQuery } from '../api/queries';
 import { useDeleteItemCategoryMutation } from '../api/mutations';
 import { CategoryFormSheet } from './item-form-sheets';
 
 function CategoriesTable() {
-  const { data: categories = [], isPending, isError, error, refetch } =
-    useItemCategoriesQuery();
+  const all = useItemCategoriesQuery();
+  const parentIds = new Set((all.data ?? []).map((category) => category.parentId));
+  const parents = (all.data ?? []).filter((category) => parentIds.has(category.id));
+  const fields = [
+    choiceField('parentId', 'Belongs to', mapToOptions(parents, getEntityName)),
+    activeField
+  ];
+  const list = useListParams({ fields });
+  const query = useLocalList(all, list);
+  const categories = query.data?.items ?? [];
 
   return (
     <EntityList
-      hideSearch
-      total={categories.length}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
+      list={list}
+      query={query}
+      searchPlaceholder='Search categories…'
       emptyMessage='No categories yet.'
-      isEmpty={categories.length === 0}
     >
       <TableShell>
         <TableHeader>
@@ -79,11 +88,7 @@ function CategoryRow({ category }) {
       </TableCell>
       <TableCell>
         {editOpen ? (
-          <CategoryFormSheet
-            category={category}
-            open={editOpen}
-            onOpenChange={setEditOpen}
-          />
+          <CategoryFormSheet category={category} open={editOpen} onOpenChange={setEditOpen} />
         ) : null}
         <EntityCellAction
           onEdit={() => setEditOpen(true)}
@@ -115,7 +120,9 @@ export default function ItemCategoriesManagementPage() {
         </FormSheetTrigger>
       }
     >
-      <CategoriesTable />
+      <Suspense fallback={<TableSkeleton />}>
+        <CategoriesTable />
+      </Suspense>
     </PageContainer>
   );
 }

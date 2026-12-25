@@ -1,7 +1,19 @@
-import { QueryClient, defaultShouldDehydrateQuery, isServer } from '@tanstack/react-query';
+import {
+  MutationCache,
+  QueryClient,
+  defaultShouldDehydrateQuery,
+  isServer
+} from '@tanstack/react-query';
 
 function makeQueryClient() {
-  return new QueryClient({
+  const client: QueryClient = new QueryClient({
+    // Records are linked: receiving goods changes stock, orders, alerts and reports.
+    // Refreshing whatever is on screen after any change keeps every page in step.
+    mutationCache: new MutationCache({
+      onSuccess: () => {
+        void client.invalidateQueries();
+      }
+    }),
     defaultOptions: {
       queries: {
         staleTime: 60 * 1000
@@ -12,6 +24,7 @@ function makeQueryClient() {
       }
     }
   });
+  return client;
 }
 
 let browserQueryClient: QueryClient | undefined = undefined;

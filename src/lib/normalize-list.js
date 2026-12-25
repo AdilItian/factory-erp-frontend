@@ -53,14 +53,7 @@ export function collectList(payload) {
 }
 
 export function readTotal(payload, data, fallback) {
-  const sources = [
-    payload,
-    payload?.meta,
-    payload?.pagination,
-    data,
-    data?.meta,
-    data?.data
-  ];
+  const sources = [payload, payload?.meta, payload?.pagination, data, data?.meta, data?.data];
 
   for (const source of sources) {
     if (!source || typeof source !== 'object') continue;

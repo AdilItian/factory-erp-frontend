@@ -19,9 +19,7 @@ export const columns = [
     cell: ({ row }) => (
       <div className='flex min-w-40 flex-col gap-0.5'>
         <span className='text-foreground font-medium'>{getRoleName(row.original)}</span>
-        <span className='text-muted-foreground font-mono text-xs'>
-          {getRoleId(row.original) || '—'}
-        </span>
+        <span className='text-muted-foreground text-xs'>{getRoleId(row.original) || '—'}</span>
       </div>
     ),
     meta: {
@@ -39,9 +37,7 @@ export const columns = [
     cell: ({ row }) => {
       const description = getRoleDescription(row.original);
       return (
-        <span className='text-muted-foreground block max-w-80 truncate'>
-          {description || '—'}
-        </span>
+        <span className='text-muted-foreground block max-w-80 truncate'>{description || '—'}</span>
       );
     },
     enableSorting: false
@@ -49,9 +45,7 @@ export const columns = [
   {
     id: 'createdAt',
     accessorFn: (row) => row.createdAt ?? row.created_at ?? row.createdDate ?? '',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Created' />
-    ),
+    header: ({ column }) => <DataTableColumnHeader column={column} title='Created' />,
     cell: ({ row }) => (
       <span className='text-muted-foreground text-sm whitespace-nowrap'>
         {formatRoleDate(
@@ -67,9 +61,7 @@ export const columns = [
     cell: ({ row }) => {
       const isSystem = Boolean(row.original.isSystem ?? row.original.system);
       return (
-        <Badge variant={isSystem ? 'secondary' : 'outline'}>
-          {isSystem ? 'System' : 'Custom'}
-        </Badge>
+        <Badge variant={isSystem ? 'secondary' : 'outline'}>{isSystem ? 'System' : 'Custom'}</Badge>
       );
     },
     enableSorting: false

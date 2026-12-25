@@ -8,10 +8,7 @@ import { codeNameLabel, mapToOptions } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useStoresOptionsQuery } from '@/features/stores/api/queries';
 import { useItemsOptionsQuery } from '@/features/items/api/queries';
-import {
-  useAdjustStockMutation,
-  useRecordOpeningMutation
-} from '../api/mutations';
+import { useAdjustStockMutation, useRecordOpeningMutation } from '../api/mutations';
 import {
   adjustmentSchema,
   getAdjustmentFormSections,
@@ -22,14 +19,8 @@ import {
 function useStoreItemOptions(open) {
   const { data: stores = [] } = useStoresOptionsQuery({ enabled: open });
   const { data: items = [] } = useItemsOptionsQuery({ enabled: open });
-  const storeOptions = useMemo(
-    () => mapToOptions(stores, codeNameLabel),
-    [stores]
-  );
-  const itemOptions = useMemo(
-    () => mapToOptions(items, codeNameLabel),
-    [items]
-  );
+  const storeOptions = useMemo(() => mapToOptions(stores, codeNameLabel), [stores]);
+  const itemOptions = useMemo(() => mapToOptions(items, codeNameLabel), [items]);
   return { storeOptions, itemOptions };
 }
 
@@ -77,11 +68,6 @@ export function OpeningStockSheet({ open, onOpenChange }) {
         serialNo: ''
       }}
       sections={sections}
-      intro={{
-        eyebrow: 'Opening stock',
-        title: 'Post a starting balance for one item in one store.',
-        description: 'Allowed only while an item has no movements in that store.'
-      }}
       onSubmit={(values) =>
         recordOpening({
           storeId: values.storeId,
@@ -132,11 +118,6 @@ export function AdjustmentSheet({ open, onOpenChange }) {
         serialNo: ''
       }}
       sections={sections}
-      intro={{
-        eyebrow: 'Stock adjustment',
-        title: 'Write stock on or off with a signed quantity.',
-        description: 'Positive quantity writes stock on; negative writes it off.'
-      }}
       onSubmit={(values) =>
         adjustStock({
           storeId: values.storeId,

@@ -17,7 +17,7 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn('p-3', className)}
+      className={cn('relative p-3', className)}
       classNames={{
         months: 'flex flex-col sm:flex-row gap-2',
         month: 'flex flex-col gap-4',
@@ -26,15 +26,15 @@ function Calendar({
         nav: 'flex items-center gap-1',
         button_previous: cn(
           buttonVariants({ variant: 'outline' }),
-          'absolute left-1 size-7 bg-transparent p-0 opacity-50 hover:opacity-100'
+          'absolute top-3 left-3 z-10 size-7 p-0'
         ),
         button_next: cn(
           buttonVariants({ variant: 'outline' }),
-          'absolute right-1 size-7 bg-transparent p-0 opacity-50 hover:opacity-100'
+          'absolute top-3 right-3 z-10 size-7 p-0'
         ),
         month_grid: 'w-full border-collapse space-x-1',
         weekdays: 'flex',
-        weekday: 'text-muted-foreground rounded-md w-8 font-normal text-[0.8rem]',
+        weekday: 'text-muted-foreground rounded-md w-8 font-medium text-xs',
         week: 'flex w-full mt-2',
         day: 'relative p-0 text-center text-sm focus-within:relative focus-within:z-20',
         day_button: cn(

@@ -1,23 +1,11 @@
 import apiClient from '@/lib/axios/api-client';
+import { getList } from '@/lib/api-request';
 import { API_ENDPOINTS } from '@/lib/api-endpoints';
-import {
-  normalizeArray,
-  normalizePagedList,
-  unwrapPayload
-} from '@/lib/normalize-list';
+import { normalizeArray, unwrapPayload } from '@/lib/normalize-list';
 
 class ItemsService {
-  async getItems(params = { page: 1, limit: 20 }) {
-    const res = await apiClient.get(API_ENDPOINTS.ITEMS.ALL, {
-      params: {
-        page: params.page ?? 1,
-        limit: params.limit ?? 20,
-        ...(params.search ? { search: params.search } : {}),
-        ...(params.type ? { type: params.type } : {}),
-        ...(params.categoryId ? { categoryId: params.categoryId } : {})
-      }
-    });
-    return normalizePagedList(res.data, params);
+  getItems(params) {
+    return getList(API_ENDPOINTS.ITEMS.ALL, params);
   }
 
   async getItem(id) {
@@ -51,18 +39,12 @@ class ItemsService {
   }
 
   async createCategory(payload) {
-    const res = await apiClient.post(
-      API_ENDPOINTS.ITEM_CATEGORIES.ALL,
-      payload
-    );
+    const res = await apiClient.post(API_ENDPOINTS.ITEM_CATEGORIES.ALL, payload);
     return res.data;
   }
 
   async updateCategory(id, payload) {
-    const res = await apiClient.patch(
-      API_ENDPOINTS.ITEM_CATEGORIES.BY_ID(id),
-      payload
-    );
+    const res = await apiClient.patch(API_ENDPOINTS.ITEM_CATEGORIES.BY_ID(id), payload);
     return res.data;
   }
 

@@ -1,42 +1,22 @@
-import { warehouseDummy } from '../../../../data/dummy/warehouse-store';
+import { API_ENDPOINTS } from '@/lib/api-endpoints';
+import { getList, getOne, patch, post, remove } from '@/lib/api-request';
 
-class WarehouseService {
-  getCatalog() {
-    return warehouseDummy.getCatalog();
-  }
+const ENDPOINTS = {
+  MRN: API_ENDPOINTS.MRNS,
+  MIN: API_ENDPOINTS.MINS,
+  MTN: API_ENDPOINTS.MATERIAL_TRANSFERS,
+  MRR: API_ENDPOINTS.MATERIAL_RETURNS
+};
 
-  list(type, params = { page: 1, limit: 20 }) {
-    return warehouseDummy.list(type, params);
-  }
+const warehouseService = {
+  list: (type, params) => getList(ENDPOINTS[type].ALL, params),
+  get: (type, id) => getOne(ENDPOINTS[type].BY_ID(id)),
+  create: (type, payload) => post(ENDPOINTS[type].ALL, payload),
+  update: (type, id, payload) => patch(ENDPOINTS[type].BY_ID(id), payload),
+  remove: (type, id) => remove(ENDPOINTS[type].BY_ID(id)),
+  addLine: (type, id, payload) => post(ENDPOINTS[type].LINES(id), payload),
+  removeLine: (type, id, lineId) => remove(ENDPOINTS[type].LINE(id, lineId)),
+  setStatus: (type, id, status) => patch(ENDPOINTS[type].BY_ID(id), { status })
+};
 
-  get(type, id) {
-    return warehouseDummy.get(type, id);
-  }
-
-  create(type, payload) {
-    return warehouseDummy.create(type, payload);
-  }
-
-  update(type, id, payload) {
-    return warehouseDummy.update(type, id, payload);
-  }
-
-  remove(type, id) {
-    return warehouseDummy.remove(type, id);
-  }
-
-  addLine(type, id, payload) {
-    return warehouseDummy.addLine(type, id, payload);
-  }
-
-  removeLine(type, id, lineId) {
-    return warehouseDummy.removeLine(type, id, lineId);
-  }
-
-  setStatus(type, id, status) {
-    return warehouseDummy.setStatus(type, id, status);
-  }
-}
-
-const warehouseService = new WarehouseService();
 export default warehouseService;

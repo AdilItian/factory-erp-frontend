@@ -1,7 +1,7 @@
 import StoresManagementPage from '@/features/stores/components/stores-management-page';
 
 export const metadata = {
-  title: 'Dashboard: Stores'
+  title: 'Stores'
 };
 
 export default function StoresPage() {

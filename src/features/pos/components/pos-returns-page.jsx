@@ -1,9 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import Link from 'next/link';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { EntityCellAction } from '@/components/erp/entity-cell-action';
 import {
   EntityList,
@@ -17,34 +15,29 @@ import {
 } from '@/components/erp/entity-list';
 import { FormSheetTrigger } from '@/components/erp/form-sheet-trigger';
 import { StatusBadge } from '@/components/erp/status-badge';
+import { LinkButton } from '@/components/ui/link-button';
 import PageContainer from '@/components/layout/page-container';
 import { Icons } from '@/components/icons';
-import {
-  codeNameLabel,
-  formatEntityDate,
-  formatEnumLabel,
-  getEntityId,
-  getEntityName
-} from '@/lib/entity';
+import { codeNameLabel, formatEnumLabel, getEntityId, getEntityName } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
+import { useLocationField } from '@/hooks/use-filter-fields';
+import { choiceField, dateField, moneyField } from '@/lib/filter-fields';
 import { useListParams } from '@/hooks/use-list-params';
 import { usePosReturnsListQuery } from '../api/queries';
+import { useCompletePosReturnMutation, useDeletePosReturnMutation } from '../api/mutations';
 import {
-  useCompletePosReturnMutation,
-  useDeletePosReturnMutation
-} from '../api/mutations';
-import { nextPosReturnStatus } from '../constants/pos-return-form-config';
-import { formatMoney } from '../utils/cart';
-import {
-  PosReturnFormSheet,
-  PosReturnLinesSheet
-} from './pos-return-form-sheets';
+  REFUND_METHOD_OPTIONS,
+  RETURN_REASON_OPTIONS,
+  nextPosReturnStatus
+} from '../constants/pos-return-form-config';
+import { formatMoney } from '@/lib/format-values';
+import { PosReturnFormSheet, PosReturnLinesSheet } from './pos-return-form-sheets';
 
 function lineSummary(lines = []) {
   if (!lines.length) return 'No lines yet';
   return lines
     .map((line) => `${line.quantity}× ${getEntityName(line.item, line.itemId)}`)
-    .join(' · ');
+    .join(', ');
 }
 
 function CellAction({ data }) {
@@ -69,18 +62,10 @@ function CellAction({ data }) {
   return (
     <>
       {editOpen ? (
-        <PosReturnFormSheet
-          doc={data}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-        />
+        <PosReturnFormSheet doc={data} open={editOpen} onOpenChange={setEditOpen} />
       ) : null}
       {linesOpen ? (
-        <PosReturnLinesSheet
-          doc={data}
-          open={linesOpen}
-          onOpenChange={setLinesOpen}
-        />
+        <PosReturnLinesSheet doc={data} open={linesOpen} onOpenChange={setLinesOpen} />
       ) : null}
       <EntityCellAction
         extraItems={[
@@ -117,32 +102,30 @@ function CellAction({ data }) {
   );
 }
 
+const RETURN_STATUS_OPTIONS = [
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'REFUNDED', label: 'Refunded' }
+];
+
 function ReturnsTable() {
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 20
-  });
-  const { data, isPending, isError, error, refetch } =
-    usePosReturnsListQuery(filters);
-  const items = data?.items ?? [];
-  const total = data?.total ?? items.length;
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const fields = [
+    choiceField('status', 'Return status', RETURN_STATUS_OPTIONS),
+    useLocationField('Outlet'),
+    choiceField('reason', 'Reason', RETURN_REASON_OPTIONS),
+    choiceField('refundMethod', 'Refund method', REFUND_METHOD_OPTIONS),
+    dateField('returnedAt', 'Return date'),
+    moneyField('refundTotal', 'Refund')
+  ];
+  const list = useListParams({ fields });
+  const query = usePosReturnsListQuery(list.filters);
+  const items = query.data?.items ?? [];
 
   return (
     <EntityList
-      search={search}
-      onSearchChange={setSearch}
+      list={list}
+      query={query}
       searchPlaceholder='Search returns…'
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
       emptyMessage='No customer returns yet.'
-      isEmpty={items.length === 0}
     >
       <TableShell>
         <TableHeader>
@@ -192,14 +175,14 @@ function ReturnsTable() {
 export default function PosReturnsPage() {
   return (
     <PageContainer
-      pageTitle='Customer returns & refunds'
+      pageTitle='Outlet returns'
       pageDescription='When a customer brings a product back, refund the paid amount against the original sale.'
       pageHeaderAction={
         <div className='flex flex-wrap gap-2'>
-          <Button variant='outline' render={<Link href='/dashboard/sales/pos/history' />}>
+          <LinkButton variant='outline' href='/dashboard/sales/pos/history'>
             <Icons.inventory className='mr-2 size-4' />
-            POS sales
-          </Button>
+            Outlet sales
+          </LinkButton>
           <FormSheetTrigger label='New return'>
             {({ open, onOpenChange }) => (
               <PosReturnFormSheet open={open} onOpenChange={onOpenChange} />

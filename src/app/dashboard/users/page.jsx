@@ -1,7 +1,7 @@
 import UsersManagementPage from '@/features/users/components/management/users-management-page';
 
 export const metadata = {
-  title: 'Dashboard: Users'
+  title: 'Users'
 };
 
 export default function UsersPage() {

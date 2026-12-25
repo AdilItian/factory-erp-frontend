@@ -1,17 +1,11 @@
 import apiClient from '@/lib/axios/api-client';
+import { getList } from '@/lib/api-request';
 import { API_ENDPOINTS } from '@/lib/api-endpoints';
-import { normalizePagedList, pageLimit, unwrapPayload } from '@/lib/normalize-list';
+import { unwrapPayload } from '@/lib/normalize-list';
 
 class DepartmentsService {
-  async getDepartments(params = { page: 1, limit: 20 }) {
-    const res = await apiClient.get(API_ENDPOINTS.DEPARTMENTS.ALL, {
-      params: {
-        page: params.page ?? 1,
-        limit: pageLimit(params.limit),
-        ...(params.locationId ? { locationId: params.locationId } : {})
-      }
-    });
-    return normalizePagedList(res.data, params);
+  getDepartments(params) {
+    return getList(API_ENDPOINTS.DEPARTMENTS.ALL, params);
   }
 
   async getDepartment(id) {
@@ -25,10 +19,7 @@ class DepartmentsService {
   }
 
   async updateDepartment(id, payload) {
-    const res = await apiClient.patch(
-      API_ENDPOINTS.DEPARTMENTS.BY_ID(id),
-      payload
-    );
+    const res = await apiClient.patch(API_ENDPOINTS.DEPARTMENTS.BY_ID(id), payload);
     return res.data;
   }
 

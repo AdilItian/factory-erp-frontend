@@ -1,18 +1,18 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
 import { purchaseOrderKeys, supplierKeys } from '@/lib/query-keys';
 import purchasingService from './service';
 
 export const suppliersListQueryOptions = (filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: supplierKeys.list(filters),
+    placeholderData: keepPreviousData,
     queryFn: () => purchasingService.getSuppliers(filters)
   });
 
-export const purchaseOrdersListQueryOptions = (
-  filters = { page: 1, limit: 20 }
-) =>
+export const purchaseOrdersListQueryOptions = (filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: purchaseOrderKeys.list(filters),
+    placeholderData: keepPreviousData,
     queryFn: () => purchasingService.getPurchaseOrders(filters)
   });
 
@@ -44,5 +44,12 @@ export function usePurchaseOrderDetailQuery(id, options) {
     queryFn: () => purchasingService.getPurchaseOrder(id),
     enabled: Boolean(id),
     ...options
+  });
+}
+
+export function useSupplierQuery(id) {
+  return useQuery({
+    queryKey: supplierKeys.detail(id),
+    queryFn: () => purchasingService.getSupplier(id)
   });
 }

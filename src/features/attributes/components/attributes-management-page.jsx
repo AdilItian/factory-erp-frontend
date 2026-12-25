@@ -12,7 +12,7 @@ import { AttributesPanel } from './attribute-panels';
 export default function AttributesManagementPage() {
   return (
     <PageContainer
-      pageTitle='Attributes'
+      pageTitle='Sizes, colours and more'
       pageDescription='Define attributes, groups, and sets used by items.'
       pageHeaderAction={
         <FormSheetTrigger label='Add attribute'>
@@ -46,9 +46,7 @@ export default function AttributesManagementPage() {
         <TabsContent value='sets'>
           <div className='mb-3 flex justify-end'>
             <FormSheetTrigger label='Add set'>
-              {({ open, onOpenChange }) => (
-                <SetFormSheet open={open} onOpenChange={onOpenChange} />
-              )}
+              {({ open, onOpenChange }) => <SetFormSheet open={open} onOpenChange={onOpenChange} />}
             </FormSheetTrigger>
           </div>
           <SetsPanel />

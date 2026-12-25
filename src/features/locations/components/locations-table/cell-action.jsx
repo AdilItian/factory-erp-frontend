@@ -23,18 +23,10 @@ export function CellAction({ data }) {
   return (
     <>
       {editOpen ? (
-        <LocationFormSheet
-          location={data}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-        />
+        <LocationFormSheet location={data} open={editOpen} onOpenChange={setEditOpen} />
       ) : null}
       {usersOpen ? (
-        <LocationUsersSheet
-          location={data}
-          open={usersOpen}
-          onOpenChange={setUsersOpen}
-        />
+        <LocationUsersSheet location={data} open={usersOpen} onOpenChange={setUsersOpen} />
       ) : null}
       <EntityCellAction
         onEdit={() => setEditOpen(true)}

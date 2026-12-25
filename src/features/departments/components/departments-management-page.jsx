@@ -28,6 +28,8 @@ import {
   mapToOptions
 } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
+import { useLocationField } from '@/hooks/use-filter-fields';
+import { activeField } from '@/lib/filter-fields';
 import { useListParams } from '@/hooks/use-list-params';
 import { useLocationsOptionsQuery } from '@/features/locations/api/queries';
 import { useDepartmentsListQuery } from '../api/queries';
@@ -48,10 +50,7 @@ function valuesFromDepartment(department) {
     code: department.code ?? '',
     name: getEntityName(department, ''),
     description: getEntityDescription(department),
-    locationId:
-      department.locationId ??
-      department.location?.id ??
-      '__none__',
+    locationId: department.locationId ?? department.location?.id ?? '__none__',
     isActive: isEntityActive(department)
   };
 }
@@ -59,40 +58,29 @@ function valuesFromDepartment(department) {
 function DepartmentFormSheet({ department, open, onOpenChange }) {
   const isEdit = Boolean(department);
   const { data: locations = [] } = useLocationsOptionsQuery({ enabled: open });
-  const locationOptions = useMemo(
-    () => mapToOptions(locations, codeNameLabel),
-    [locations]
-  );
-  const sections = useMemo(
-    () => getDepartmentFormSections(locationOptions),
-    [locationOptions]
-  );
-  const defaultValues = useMemo(
-    () => valuesFromDepartment(department),
-    [department]
-  );
+  const locationOptions = useMemo(() => mapToOptions(locations, codeNameLabel), [locations]);
+  const sections = useMemo(() => getDepartmentFormSections(locationOptions), [locationOptions]);
+  const defaultValues = useMemo(() => valuesFromDepartment(department), [department]);
 
-  const { mutate: createDepartment, isPending: isCreating } =
-    useCreateDepartmentMutation({
-      onSuccess: () => {
-        toast.success('Department created');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to create department'));
-      }
-    });
+  const { mutate: createDepartment, isPending: isCreating } = useCreateDepartmentMutation({
+    onSuccess: () => {
+      toast.success('Department created');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create department'));
+    }
+  });
 
-  const { mutate: updateDepartment, isPending: isUpdating } =
-    useUpdateDepartmentMutation({
-      onSuccess: () => {
-        toast.success('Department updated');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to update department'));
-      }
-    });
+  const { mutate: updateDepartment, isPending: isUpdating } = useUpdateDepartmentMutation({
+    onSuccess: () => {
+      toast.success('Department updated');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update department'));
+    }
+  });
 
   function onSubmit(values) {
     const payload = compactPayload(values);
@@ -112,13 +100,6 @@ function DepartmentFormSheet({ department, open, onOpenChange }) {
       schema={departmentSchema}
       defaultValues={defaultValues}
       sections={sections}
-      intro={{
-        eyebrow: isEdit ? 'Editing' : 'New department',
-        title: isEdit
-          ? 'Update this department, then save.'
-          : 'Start with a code and name, then attach a site if needed.',
-        description: 'Omit location for a company-wide department.'
-      }}
       onSubmit={onSubmit}
       isPending={isCreating || isUpdating}
       isEdit={isEdit}
@@ -140,11 +121,7 @@ function CellAction({ data }) {
   return (
     <>
       {editOpen ? (
-        <DepartmentFormSheet
-          department={data}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-        />
+        <DepartmentFormSheet department={data} open={editOpen} onOpenChange={setEditOpen} />
       ) : null}
       <EntityCellAction
         onEdit={() => setEditOpen(true)}
@@ -163,37 +140,17 @@ function CellAction({ data }) {
 }
 
 function DepartmentsTable() {
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 20
-  });
-  const { data, isPending, isError, error, refetch } =
-    useDepartmentsListQuery(filters);
-  const items = (data?.items ?? []).filter((department) => {
-    const query = search.trim().toLowerCase();
-    if (!query) return true;
-    return `${codeNameLabel(department)} ${getEntityDescription(department)}`
-      .toLowerCase()
-      .includes(query);
-  });
-  const total = search.trim() ? items.length : (data?.total ?? items.length);
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const fields = [useLocationField(), activeField];
+  const list = useListParams({ fields });
+  const query = useDepartmentsListQuery(list.filters);
+  const items = query.data?.items ?? [];
 
   return (
     <EntityList
-      search={search}
-      onSearchChange={setSearch}
+      list={list}
+      query={query}
       searchPlaceholder='Search departments…'
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
       emptyMessage='No departments found.'
-      isEmpty={items.length === 0}
     >
       <TableShell>
         <TableHeader>
@@ -207,9 +164,7 @@ function DepartmentsTable() {
         <TableBody>
           {items.map((department) => (
             <TableRow key={getEntityId(department)}>
-              <TableCell className='font-medium'>
-                {codeNameLabel(department)}
-              </TableCell>
+              <TableCell className='font-medium'>{codeNameLabel(department)}</TableCell>
               <TableCell className='text-muted-foreground'>
                 {department.location?.name || 'Company-wide'}
               </TableCell>

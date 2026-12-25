@@ -23,7 +23,11 @@ import {
   getEntityName,
   isEntityActive
 } from '@/lib/entity';
+import { formatMoney, formatNumber } from '@/lib/format-values';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
+import { useLocationField } from '@/hooks/use-filter-fields';
+import { activeField, choiceField, numberField } from '@/lib/filter-fields';
+import { WORK_CENTER_TYPE_OPTIONS } from '../constants/work-center-form-config';
 import { useListParams } from '@/hooks/use-list-params';
 import { useWorkCentersListQuery } from '../api/queries';
 import { useDeleteWorkCenterMutation } from '../api/mutations';
@@ -33,18 +37,14 @@ function CellAction({ data }) {
   const [editOpen, setEditOpen] = useState(false);
   const { mutate: remove, isPending } = useDeleteWorkCenterMutation({
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, 'Failed to delete work center'));
+      toast.error(getApiErrorMessage(error, 'Failed to delete station'));
     }
   });
 
   return (
     <>
       {editOpen ? (
-        <WorkCenterFormSheet
-          workCenter={data}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-        />
+        <WorkCenterFormSheet workCenter={data} open={editOpen} onOpenChange={setEditOpen} />
       ) : null}
       <EntityCellAction
         onEdit={() => setEditOpen(true)}
@@ -63,31 +63,22 @@ function CellAction({ data }) {
 }
 
 function WorkCentersTable() {
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 20
-  });
-  const { data, isPending, isError, error, refetch } =
-    useWorkCentersListQuery(filters);
-  const items = data?.items ?? [];
-  const total = data?.total ?? items.length;
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const fields = [
+    choiceField('type', 'Kind of work', WORK_CENTER_TYPE_OPTIONS),
+    useLocationField(),
+    numberField('capacityPerDay', 'Pieces per day'),
+    activeField
+  ];
+  const list = useListParams({ fields });
+  const query = useWorkCentersListQuery(list.filters);
+  const items = query.data?.items ?? [];
 
   return (
     <EntityList
-      search={search}
-      onSearchChange={setSearch}
-      searchPlaceholder='Search work centers…'
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
-      emptyMessage='No work centers found.'
-      isEmpty={items.length === 0}
+      list={list}
+      query={query}
+      searchPlaceholder='Search stations…'
+      emptyMessage='No stations found.'
     >
       <TableShell>
         <TableHeader>
@@ -95,7 +86,8 @@ function WorkCentersTable() {
             <TableHead>Code / name</TableHead>
             <TableHead>Type</TableHead>
             <TableHead>Location</TableHead>
-            <TableHead className='text-right'>Capacity / day</TableHead>
+            <TableHead className='text-right'>Pieces per day</TableHead>
+            <TableHead className='text-right'>Labour cost per piece</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className='w-12' />
           </TableRow>
@@ -109,7 +101,10 @@ function WorkCentersTable() {
                 {row.location ? codeNameLabel(row.location) : '—'}
               </TableCell>
               <TableCell className='text-right tabular-nums'>
-                {row.capacityPerDay || '—'}
+                {formatNumber(row.capacityPerDay)}
+              </TableCell>
+              <TableCell className='text-right tabular-nums'>
+                {formatMoney(row.costPerUnit)}
               </TableCell>
               <TableCell>
                 <StatusLabel active={isEntityActive(row)} />
@@ -128,10 +123,10 @@ function WorkCentersTable() {
 export default function WorkCentersPage() {
   return (
     <PageContainer
-      pageTitle='Work centers'
-      pageDescription='Cutting, sewing, finishing, and other shop-floor stations.'
+      pageTitle='Stations'
+      pageDescription='The places on the floor that products pass through, with daily capacity and labour cost.'
       pageHeaderAction={
-        <FormSheetTrigger label='Add work center'>
+        <FormSheetTrigger label='Add station'>
           {({ open, onOpenChange }) => (
             <WorkCenterFormSheet open={open} onOpenChange={onOpenChange} />
           )}

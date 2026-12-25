@@ -21,7 +21,6 @@ export function LinesSheet({
   onOpenChange,
   title,
   description,
-  intro,
   schema,
   defaultValues,
   fields,
@@ -69,22 +68,12 @@ export function LinesSheet({
         ]
       : []);
 
-  const resolvedIntro = intro ?? {
-    eyebrow: 'New line',
-    title: 'Add one row at a time.',
-    description: description || 'Save each line before starting the next.'
-  };
-
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className='flex w-full flex-col gap-0 border-l p-0 sm:max-w-xl'>
+      <SheetContent className='flex w-full flex-col gap-0 p-0 sm:max-w-xl'>
         <SheetHeader className='border-b px-6 py-5 text-left'>
-          <SheetTitle className='text-base font-semibold tracking-tight'>
-            {title}
-          </SheetTitle>
-          {description ? (
-            <SheetDescription>{description}</SheetDescription>
-          ) : null}
+          <SheetTitle className='text-base font-semibold tracking-tight'>{title}</SheetTitle>
+          {description ? <SheetDescription>{description}</SheetDescription> : null}
         </SheetHeader>
 
         <div className='min-h-0 flex-1 overflow-y-auto px-6 py-5'>
@@ -94,7 +83,6 @@ export function LinesSheet({
               onAdd(values);
               reset(defaultValuesRef.current);
             })}
-            intro={resolvedIntro}
             sections={resolvedSections}
             control={control}
             errors={errors}
@@ -111,11 +99,9 @@ export function LinesSheet({
                 errors={errors}
               >
                 {rows.length === 0 ? (
-                  <p className='text-muted-foreground px-4 py-3 text-sm'>
-                    {emptyMessage}
-                  </p>
+                  <p className='text-muted-foreground px-4 py-3 text-sm'>{emptyMessage}</p>
                 ) : (
-                  <div className='divide-border divide-y'>{rows.map(renderRow)}</div>
+                  <div className='space-y-1 py-1'>{rows.map(renderRow)}</div>
                 )}
               </FormSection>
             }
@@ -131,12 +117,7 @@ export function LinesSheet({
           >
             Done
           </Button>
-          <LoadingButton
-            type='submit'
-            form={formId}
-            isLoading={isPending}
-            loadingText='Adding...'
-          >
+          <LoadingButton type='submit' form={formId} isLoading={isPending} loadingText='Adding...'>
             <Icons.add className='mr-2 h-4 w-4' />
             {addLabel}
           </LoadingButton>

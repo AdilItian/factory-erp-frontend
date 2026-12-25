@@ -21,8 +21,7 @@ export function useUpdateTaskMutation(options = {}) {
 
   return useMutation({
     ...options,
-    mutationFn: ({ taskId, payload }) =>
-      projectTasksService.updateTask(taskId, payload),
+    mutationFn: ({ taskId, payload }) => projectTasksService.updateTask(taskId, payload),
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: taskKeys.all });
       options.onSuccess?.(data, variables, context);

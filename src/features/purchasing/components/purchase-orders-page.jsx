@@ -14,37 +14,29 @@ import {
   TableSkeleton
 } from '@/components/erp/entity-list';
 import { FormSheetTrigger } from '@/components/erp/form-sheet-trigger';
+import { RecordLink } from '@/components/erp/record-link';
 import { StatusBadge } from '@/components/erp/status-badge';
 import PageContainer from '@/components/layout/page-container';
 import { Icons } from '@/components/icons';
-import {
-  codeNameLabel,
-  formatEntityDate,
-  getEntityId,
-  getEntityName
-} from '@/lib/entity';
+import { formatDay, formatMoney } from '@/lib/format-values';
+import { getEntityId, getEntityName } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
+import { useSupplierField } from '@/hooks/use-filter-fields';
+import { choiceField, dateField, dueDateField, moneyField } from '@/lib/filter-fields';
 import { useListParams } from '@/hooks/use-list-params';
 import { usePurchaseOrdersListQuery } from '../api/queries';
 import {
   useDeletePurchaseOrderMutation,
   useSetPurchaseOrderStatusMutation
 } from '../api/mutations';
-import { nextPurchaseOrderStatus } from '../constants/purchase-order-form-config';
 import {
-  PurchaseOrderFormSheet,
-  PurchaseOrderLinesSheet
-} from './purchase-order-form-sheets';
-
-function lineSummary(lines = []) {
-  if (!lines.length) return 'No lines yet';
-  return lines
-    .map((line) => {
-      const name = line.item ? codeNameLabel(line.item) : line.itemId;
-      return `${line.quantity} ${name}`;
-    })
-    .join(' · ');
-}
+  PURCHASE_ORDER_STATUS_OPTIONS,
+  nextPurchaseOrderStatus
+} from '../constants/purchase-order-form-config';
+import { PurchaseOrderFormSheet, PurchaseOrderLinesSheet } from './purchase-order-form-sheets';
+import { RecordRow } from '@/components/erp/record-row';
+import { PurchaseOrdersBoard } from './purchase-orders-board';
+import { lineSummary } from '@/lib/line-summary';
 
 function CellAction({ data }) {
   const [editOpen, setEditOpen] = useState(false);
@@ -67,23 +59,15 @@ function CellAction({ data }) {
   return (
     <>
       {editOpen ? (
-        <PurchaseOrderFormSheet
-          order={data}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-        />
+        <PurchaseOrderFormSheet order={data} open={editOpen} onOpenChange={setEditOpen} />
       ) : null}
       {linesOpen ? (
-        <PurchaseOrderLinesSheet
-          order={data}
-          open={linesOpen}
-          onOpenChange={setLinesOpen}
-        />
+        <PurchaseOrderLinesSheet order={data} open={linesOpen} onOpenChange={setLinesOpen} />
       ) : null}
       <EntityCellAction
         extraItems={[
           {
-            label: 'Lines',
+            label: 'Materials on order',
             icon: Icons.package,
             onClick: () => setLinesOpen(true)
           },
@@ -92,8 +76,7 @@ function CellAction({ data }) {
                 {
                   label: next.label,
                   icon: Icons.check,
-                  onClick: () =>
-                    setStatus({ id: getEntityId(data), status: next.status })
+                  onClick: () => setStatus({ id: getEntityId(data), status: next.status })
                 }
               ]
             : [])
@@ -114,65 +97,60 @@ function CellAction({ data }) {
 }
 
 function PurchaseOrdersTable() {
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 20
-  });
-  const { data, isPending, isError, error, refetch } =
-    usePurchaseOrdersListQuery(filters);
-  const items = data?.items ?? [];
-  const total = data?.total ?? items.length;
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const fields = [
+    choiceField('status', 'Order status', PURCHASE_ORDER_STATUS_OPTIONS),
+    useSupplierField(),
+    dueDateField('expectedDate', 'Expected date'),
+    dateField('orderDate', 'Order date'),
+    moneyField('total', 'Order value')
+  ];
+  const list = useListParams({ fields });
+  const query = usePurchaseOrdersListQuery(list.filters);
+  const items = query.data?.items ?? [];
 
   return (
     <EntityList
-      search={search}
-      onSearchChange={setSearch}
+      list={list}
+      query={query}
+      board={<PurchaseOrdersBoard list={list} />}
       searchPlaceholder='Search purchase orders…'
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
       emptyMessage='No purchase orders found.'
-      isEmpty={items.length === 0}
     >
       <TableShell>
         <TableHeader>
           <TableRow>
-            <TableHead>PO</TableHead>
+            <TableHead>Order</TableHead>
             <TableHead>Supplier</TableHead>
-            <TableHead>Receive at</TableHead>
-            <TableHead>Lines</TableHead>
+            <TableHead>Materials</TableHead>
             <TableHead>Expected</TableHead>
+            <TableHead className='text-right'>Value</TableHead>
+            <TableHead className='text-right'>Still to pay</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className='w-12' />
           </TableRow>
         </TableHeader>
         <TableBody>
           {items.map((row) => (
-            <TableRow key={getEntityId(row)}>
-              <TableCell className='font-medium'>{row.code}</TableCell>
+            <RecordRow key={getEntityId(row)} entity='purchaseOrders' id={row.id}>
               <TableCell>
-                {row.supplier ? codeNameLabel(row.supplier) : '—'}
+                <RecordLink entity='purchaseOrders' id={row.id}>
+                  {row.code}
+                </RecordLink>
               </TableCell>
-              <TableCell className='text-muted-foreground'>
-                {row.location ? codeNameLabel(row.location) : '—'}
+              <TableCell>{row.supplier?.name ?? '—'}</TableCell>
+              <TableCell className='max-w-[260px] truncate'>{lineSummary(row.lines)}</TableCell>
+              <TableCell>{formatDay(row.expectedDate)}</TableCell>
+              <TableCell className='text-right tabular-nums'>{formatMoney(row.total)}</TableCell>
+              <TableCell className='text-right tabular-nums'>
+                {formatMoney(Math.max(0, row.due))}
               </TableCell>
-              <TableCell className='max-w-[240px] truncate text-sm'>
-                {lineSummary(row.lines)}
-              </TableCell>
-              <TableCell>{formatEntityDate(row.expectedDate)}</TableCell>
               <TableCell>
                 <StatusBadge status={row.status} />
               </TableCell>
               <TableCell>
                 <CellAction data={row} />
               </TableCell>
-            </TableRow>
+            </RecordRow>
           ))}
         </TableBody>
       </TableShell>
@@ -184,7 +162,7 @@ export default function PurchaseOrdersPage() {
   return (
     <PageContainer
       pageTitle='Purchase orders'
-      pageDescription='Buy fabric and trims from suppliers — confirm, receive, then close.'
+      pageDescription='Materials bought from suppliers. Open an order to receive goods or record a payment.'
       pageHeaderAction={
         <FormSheetTrigger label='Add PO'>
           {({ open, onOpenChange }) => (

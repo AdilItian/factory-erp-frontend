@@ -6,18 +6,10 @@ import { Button } from '@/components/ui/button';
 import { EntityCellAction } from '@/components/erp/entity-cell-action';
 import { FormSheetTrigger } from '@/components/erp/form-sheet-trigger';
 import { Icons } from '@/components/icons';
-import {
-  codeNameLabel,
-  getEntityId,
-  getEntityName,
-  mapToOptions
-} from '@/lib/entity';
+import { codeNameLabel, getEntityId, getEntityName, mapToOptions } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useLocationsOptionsQuery } from '@/features/locations/api/queries';
-import {
-  useDeleteStoreMutation,
-  useProvisionStoresMutation
-} from '../api/mutations';
+import { useDeleteStoreMutation, useProvisionStoresMutation } from '../api/mutations';
 import { StoreFormSheet } from './store-form-sheet';
 import {
   Select,
@@ -30,9 +22,7 @@ import {
 export function StoreFormSheetTrigger() {
   return (
     <FormSheetTrigger label='Add store'>
-      {({ open, onOpenChange }) => (
-        <StoreFormSheet open={open} onOpenChange={onOpenChange} />
-      )}
+      {({ open, onOpenChange }) => <StoreFormSheet open={open} onOpenChange={onOpenChange} />}
     </FormSheetTrigger>
   );
 }
@@ -40,10 +30,7 @@ export function StoreFormSheetTrigger() {
 export function ProvisionStoresButton() {
   const [locationId, setLocationId] = useState('');
   const { data: locations = [] } = useLocationsOptionsQuery();
-  const options = useMemo(
-    () => mapToOptions(locations, codeNameLabel),
-    [locations]
-  );
+  const options = useMemo(() => mapToOptions(locations, codeNameLabel), [locations]);
 
   const { mutate: provision, isPending } = useProvisionStoresMutation({
     onSuccess: () => {
@@ -56,14 +43,10 @@ export function ProvisionStoresButton() {
   });
 
   return (
-    <div className='flex items-center gap-2'>
-      <Select
-        items={options}
-        value={locationId || null}
-        onValueChange={setLocationId}
-      >
+    <div className='flex flex-wrap items-center gap-2'>
+      <Select items={options} value={locationId || null} onValueChange={setLocationId}>
         <SelectTrigger className='h-8 w-44'>
-          <SelectValue placeholder='Provision at…' />
+          <SelectValue placeholder='Choose a location' />
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
@@ -96,13 +79,7 @@ export function StoreCellAction({ data }) {
 
   return (
     <>
-      {editOpen ? (
-        <StoreFormSheet
-          store={data}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-        />
-      ) : null}
+      {editOpen ? <StoreFormSheet store={data} open={editOpen} onOpenChange={setEditOpen} /> : null}
       <EntityCellAction
         onEdit={() => setEditOpen(true)}
         deletePending={isPending}

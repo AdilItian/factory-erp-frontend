@@ -7,10 +7,7 @@ import { DataTableToolbar } from '@/components/ui/table/data-table-toolbar';
 import { DataTableSkeleton } from '@/components/ui/table/data-table-skeleton';
 import { useDataTable } from '@/hooks/use-data-table';
 import { getPinningState } from '@/lib/column-pinning';
-import {
-  useMyTasksSuspenseQuery,
-  useProjectTasksSuspenseQuery
-} from '../../api/queries';
+import { useMyTasksSuspenseQuery, useProjectTasksSuspenseQuery } from '../../api/queries';
 import { getTaskTitle } from '../../utils/normalize-task';
 import { createTaskColumns } from './columns';
 
@@ -29,18 +26,14 @@ function TasksTableView({ tasks, total, params, columns }) {
     const query = params.title?.trim().toLowerCase();
     if (!query) return list;
 
-    return list.filter((task) =>
-      getTaskTitle(task).toLowerCase().includes(query)
-    );
+    return list.filter((task) => getTaskTitle(task).toLowerCase().includes(query));
   }, [tasks, params.title]);
 
   const pageCount = params.title?.trim()
     ? Math.max(1, Math.ceil(filteredTasks.length / params.perPage))
     : Math.max(1, Math.ceil((total ?? filteredTasks.length) / params.perPage));
 
-  const tableRows = params.title?.trim()
-    ? filteredTasks.slice(0, params.perPage)
-    : filteredTasks;
+  const tableRows = params.title?.trim() ? filteredTasks.slice(0, params.perPage) : filteredTasks;
 
   const { table } = useDataTable({
     data: tableRows,
@@ -69,18 +62,10 @@ export function ProjectTasksTable({ projectId }) {
   };
 
   const { data } = useProjectTasksSuspenseQuery(projectId, filters);
-  const columns = useMemo(
-    () => createTaskColumns({ projectId }),
-    [projectId]
-  );
+  const columns = useMemo(() => createTaskColumns({ projectId }), [projectId]);
 
   return (
-    <TasksTableView
-      tasks={data?.tasks}
-      total={data?.total}
-      params={params}
-      columns={columns}
-    />
+    <TasksTableView tasks={data?.tasks} total={data?.total} params={params} columns={columns} />
   );
 }
 
@@ -93,18 +78,10 @@ export function MyTasksTable() {
   };
 
   const { data } = useMyTasksSuspenseQuery(filters);
-  const columns = useMemo(
-    () => createTaskColumns({ showProject: true }),
-    []
-  );
+  const columns = useMemo(() => createTaskColumns({ showProject: true }), []);
 
   return (
-    <TasksTableView
-      tasks={data?.tasks}
-      total={data?.total}
-      params={params}
-      columns={columns}
-    />
+    <TasksTableView tasks={data?.tasks} total={data?.total} params={params} columns={columns} />
   );
 }
 

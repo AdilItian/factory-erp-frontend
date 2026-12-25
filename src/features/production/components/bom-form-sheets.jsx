@@ -16,7 +16,7 @@ import {
   refId
 } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
-import productionService from '../api/service';
+import { useCatalog } from '@/hooks/use-catalog';
 import {
   useBomDetailQuery,
   useBomTemplatesOptionsQuery,
@@ -37,10 +37,8 @@ import {
   getBomLineFormSections
 } from '../constants/bom-form-config';
 import { formatBomLine } from '../utils/bom-label';
-import {
-  BomComponentsEditor,
-  toBomLinesPayload
-} from './bom-components-editor';
+import { BomComponentsEditor, toBomLinesPayload } from './bom-components-editor';
+import { BomRoutingEditor } from './bom-routing-editor';
 import { BomTemplateApplyPanel } from './bom-template-apply-panel';
 
 function valuesFromBom(row) {
@@ -57,51 +55,42 @@ function valuesFromBom(row) {
 
 export function BomFormSheet({ bom, open, onOpenChange }) {
   const isEdit = Boolean(bom);
-  const catalog = productionService.getCatalog();
+  const catalog = useCatalog();
   const [lines, setLines] = useState([]);
+  const [route, setRoute] = useState([]);
   const { data: workCenters = [] } = useWorkCentersOptionsQuery({
     enabled: open
   });
   const { data: templates = [] } = useBomTemplatesOptionsQuery({
     enabled: open && !isEdit
   });
-  const itemOptions = useMemo(
-    () => mapToOptions(catalog.items, codeNameLabel),
-    [catalog.items]
-  );
-  const workCenterOptions = useMemo(
-    () => mapToOptions(workCenters, codeNameLabel),
-    [workCenters]
-  );
-  const sections = useMemo(
-    () => getBomFormSections(itemOptions),
-    [itemOptions]
-  );
+  const itemOptions = useMemo(() => mapToOptions(catalog.items, codeNameLabel), [catalog.items]);
+  const workCenterOptions = useMemo(() => mapToOptions(workCenters, codeNameLabel), [workCenters]);
+  const sections = useMemo(() => getBomFormSections(itemOptions), [itemOptions]);
   const defaultValues = useMemo(() => valuesFromBom(bom), [bom]);
 
   useEffect(() => {
     if (!open) return;
-    setLines(
-      Array.isArray(bom?.lines) ? bom.lines.map((line) => ({ ...line })) : []
-    );
+    setRoute((bom?.routing ?? []).map((step) => step.workCenterId));
+    setLines(Array.isArray(bom?.lines) ? bom.lines.map((line) => ({ ...line })) : []);
   }, [open, bom]);
 
   const { mutate: createRow, isPending: isCreating } = useCreateBomMutation({
     onSuccess: () => {
-      toast.success('BoM created');
+      toast.success('Recipe created');
       onOpenChange(false);
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, 'Failed to create BoM'));
+      toast.error(getApiErrorMessage(error, 'Failed to create recipe'));
     }
   });
   const { mutate: updateRow, isPending: isUpdating } = useUpdateBomMutation({
     onSuccess: () => {
-      toast.success('BoM updated');
+      toast.success('Recipe updated');
       onOpenChange(false);
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, 'Failed to update BoM'));
+      toast.error(getApiErrorMessage(error, 'Failed to update recipe'));
     }
   });
 
@@ -109,19 +98,11 @@ export function BomFormSheet({ bom, open, onOpenChange }) {
     <CrudFormSheet
       open={open}
       onOpenChange={onOpenChange}
-      title={isEdit ? 'Edit BoM' : 'New BoM'}
-      description='Add the finished good, then each raw material this recipe consumes — or start from a template.'
+      title={isEdit ? 'Edit recipe' : 'New recipe'}
+      description='Choose the product, add the materials for one batch, then set its route through the factory.'
       schema={bomSchema}
       defaultValues={defaultValues}
       sections={sections}
-      intro={{
-        eyebrow: isEdit ? 'Editing' : 'New bill of materials',
-        title: isEdit
-          ? 'Update this recipe, then save.'
-          : 'Start from a template for speed, or build the recipe by hand.',
-        description:
-          'Output qty is how many finished pieces this BoM covers. Template lines scale to that qty.'
-      }}
       extra={({ setValue }) => (
         <>
           {!isEdit ? (
@@ -138,12 +119,14 @@ export function BomFormSheet({ bom, open, onOpenChange }) {
             lines={lines}
             onChange={setLines}
           />
+          <BomRoutingEditor stationOptions={workCenterOptions} route={route} onChange={setRoute} />
         </>
       )}
       onSubmit={(values) => {
         const payload = {
           ...compactPayload(values),
-          lines: toBomLinesPayload(lines)
+          lines: toBomLinesPayload(lines),
+          routing: route.map((workCenterId) => ({ workCenterId }))
         };
         if (isEdit) {
           updateRow({ id: getEntityId(bom), payload });
@@ -154,7 +137,7 @@ export function BomFormSheet({ bom, open, onOpenChange }) {
       isPending={isCreating || isUpdating}
       isEdit={isEdit}
       formId='bom-form'
-      createLabel='Create BoM'
+      createLabel='Create recipe'
       resetKey={getEntityId(bom) || 'new'}
     />
   );
@@ -162,21 +145,15 @@ export function BomFormSheet({ bom, open, onOpenChange }) {
 
 export function BomLinesSheet({ bom, open, onOpenChange }) {
   const bomId = getEntityId(bom);
-  const catalog = productionService.getCatalog();
+  const catalog = useCatalog();
   const { data: detail } = useBomDetailQuery(bomId, {
     enabled: open && Boolean(bomId)
   });
   const { data: workCenters = [] } = useWorkCentersOptionsQuery({
     enabled: open
   });
-  const itemOptions = useMemo(
-    () => mapToOptions(catalog.items, codeNameLabel),
-    [catalog.items]
-  );
-  const workCenterOptions = useMemo(
-    () => mapToOptions(workCenters, codeNameLabel),
-    [workCenters]
-  );
+  const itemOptions = useMemo(() => mapToOptions(catalog.items, codeNameLabel), [catalog.items]);
+  const workCenterOptions = useMemo(() => mapToOptions(workCenters, codeNameLabel), [workCenters]);
   const sections = useMemo(
     () => getBomLineFormSections(itemOptions, workCenterOptions),
     [itemOptions, workCenterOptions]
@@ -200,16 +177,11 @@ export function BomLinesSheet({ bom, open, onOpenChange }) {
     <LinesSheet
       open={open}
       onOpenChange={onOpenChange}
-      title='BoM components'
+      title='Recipe materials'
       description={`How much of each raw material one ${getEntityName(bom)} needs.`}
       schema={bomLineSchema}
       defaultValues={BOM_LINE_DEFAULTS}
       sections={sections}
-      intro={{
-        eyebrow: 'Recipe line',
-        title: 'Add one component at a time.',
-        description: 'Fabric, buttons, zips, thread — each is a line on this BoM.'
-      }}
       listTitle='On this recipe'
       listDescription='Remove a line if this finished piece no longer needs it.'
       listIcon='bom'
@@ -218,20 +190,14 @@ export function BomLinesSheet({ bom, open, onOpenChange }) {
       addLabel='Add component'
       isPending={isPending}
       formId='bom-line-form'
-      onAdd={(values) =>
-        addLine({ id: bomId, payload: compactPayload(values) })
-      }
+      onAdd={(values) => addLine({ id: bomId, payload: compactPayload(values) })}
       renderRow={(line) => (
-        <div
-          key={line.id}
-          className='flex items-center justify-between gap-3 px-4 py-2.5'
-        >
+        <div key={line.id} className='flex items-center justify-between gap-3 px-4 py-2.5'>
           <div className='min-w-0'>
-            <p className='truncate text-sm font-medium'>
-              {formatBomLine(line)}
-            </p>
+            <p className='truncate text-sm font-medium'>{formatBomLine(line)}</p>
             <p className='text-muted-foreground text-xs'>
-              {line.workCenterId ? `Used at ${line.workCenterId}` : 'No work center'}
+              {workCenterOptions.find((option) => option.value === line.workCenterId)?.label ??
+                'No station'}
             </p>
           </div>
           <Button

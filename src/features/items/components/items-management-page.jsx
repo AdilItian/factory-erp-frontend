@@ -14,74 +14,80 @@ import {
 } from '@/components/erp/entity-list';
 import { FormSheetTrigger } from '@/components/erp/form-sheet-trigger';
 import PageContainer from '@/components/layout/page-container';
-import { Badge } from '@/components/ui/badge';
+import { RecordLink } from '@/components/erp/record-link';
+import { formatMoney, formatQuantity } from '@/lib/format-values';
 import {
-  codeNameLabel,
   formatEnumLabel,
   getEntityId,
-  isEntityActive
+  getEntityName,
+  isEntityActive,
+  mapToOptions
 } from '@/lib/entity';
+import { useSupplierField } from '@/hooks/use-filter-fields';
+import { activeField, choiceField, moneyField, yesField } from '@/lib/filter-fields';
 import { useListParams } from '@/hooks/use-list-params';
-import { useItemsListQuery } from '../api/queries';
+import { useItemCategoriesQuery, useItemsListQuery } from '../api/queries';
+import { ITEM_TYPE_OPTIONS, TRACKING_OPTIONS } from '../constants/item-form-config';
 import { ItemCellAction, ItemFormSheet } from './item-form-sheets';
+import { RecordRow } from '@/components/erp/record-row';
 
 function ItemsTable() {
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 20
-  });
-  const { data, isPending, isError, error, refetch } =
-    useItemsListQuery(filters);
-  const items = data?.items ?? [];
-  const total = data?.total ?? items.length;
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const { data: categories = [] } = useItemCategoriesQuery({});
+  const fields = [
+    choiceField('type', 'Item type', ITEM_TYPE_OPTIONS),
+    choiceField('categoryId', 'Category', mapToOptions(categories, getEntityName)),
+    useSupplierField(),
+    yesField('isLow', 'Only items running low'),
+    moneyField('stockValue', 'Stock value'),
+    choiceField('tracking', 'Tracked by', TRACKING_OPTIONS),
+    activeField
+  ];
+  const list = useListParams({ fields });
+  const query = useItemsListQuery(list.filters);
+  const items = query.data?.items ?? [];
 
   return (
     <EntityList
-      search={search}
-      onSearchChange={setSearch}
+      list={list}
+      query={query}
       searchPlaceholder='Search SKU, name, or barcode…'
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
       emptyMessage='No items found.'
-      isEmpty={items.length === 0}
     >
       <TableShell>
         <TableHeader>
           <TableRow>
-            <TableHead>Code / name</TableHead>
+            <TableHead>Item</TableHead>
             <TableHead>Category</TableHead>
             <TableHead>Type</TableHead>
-            <TableHead>Tracking</TableHead>
+            <TableHead className='text-right'>In stock</TableHead>
+            <TableHead className='text-right'>Stock value</TableHead>
+            <TableHead className='text-right'>Price</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className='w-12' />
           </TableRow>
         </TableHeader>
         <TableBody>
           {items.map((item) => (
-            <TableRow key={getEntityId(item)}>
-              <TableCell className='font-medium'>
-                {codeNameLabel(item)}
-                {item.isTemplate ? (
-                  <Badge variant='secondary' className='ml-2'>
-                    Template
-                  </Badge>
+            <RecordRow key={getEntityId(item)} entity='items' id={item.id}>
+              <TableCell>
+                <RecordLink entity='items' id={item.id}>
+                  {item.name}
+                </RecordLink>
+                <span className='text-muted-foreground block text-xs'>{item.code}</span>
+              </TableCell>
+              <TableCell>{item.category?.name ?? '—'}</TableCell>
+              <TableCell>{formatEnumLabel(item.type)}</TableCell>
+              <TableCell className='text-right tabular-nums'>
+                {formatQuantity(item.onHand, item.uom)}
+                {item.isLow ? (
+                  <span className='text-warning block text-xs font-medium'>Running low</span>
                 ) : null}
               </TableCell>
-              <TableCell className='text-muted-foreground'>
-                {item.category?.name || item.baseUom?.code || '—'}
+              <TableCell className='text-right tabular-nums'>
+                {formatMoney(item.stockValue)}
               </TableCell>
-              <TableCell>{formatEnumLabel(item.type)}</TableCell>
-              <TableCell className='text-muted-foreground'>
-                {item.tracking && item.tracking !== 'NONE'
-                  ? formatEnumLabel(item.tracking)
-                  : '—'}
+              <TableCell className='text-right tabular-nums'>
+                {formatMoney(item.salesPrice || item.purchasePrice)}
               </TableCell>
               <TableCell>
                 <StatusLabel active={isEntityActive(item)} />
@@ -89,7 +95,7 @@ function ItemsTable() {
               <TableCell>
                 <ItemCellAction data={item} />
               </TableCell>
-            </TableRow>
+            </RecordRow>
           ))}
         </TableBody>
       </TableShell>
@@ -101,12 +107,10 @@ export default function ItemsManagementPage() {
   return (
     <PageContainer
       pageTitle='Items'
-      pageDescription='SKUs, templates, and sellable or stockable items.'
+      pageDescription='Everything the factory buys, makes and sells: fabric, trims, packaging and finished products of any kind.'
       pageHeaderAction={
         <FormSheetTrigger label='Add item'>
-          {({ open, onOpenChange }) => (
-            <ItemFormSheet open={open} onOpenChange={onOpenChange} />
-          )}
+          {({ open, onOpenChange }) => <ItemFormSheet open={open} onOpenChange={onOpenChange} />}
         </FormSheetTrigger>
       }
     >

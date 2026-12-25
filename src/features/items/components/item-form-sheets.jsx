@@ -16,6 +16,7 @@ import {
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useUomsOptionsQuery } from '@/features/uoms/api/queries';
 import { useAttributeSetsQuery } from '@/features/attributes/api/queries';
+import { useSuppliersOptionsQuery } from '@/features/purchasing/api/queries';
 import { useItemCategoriesQuery } from '../api/queries';
 import {
   useCreateItemCategoryMutation,
@@ -47,8 +48,13 @@ function valuesFromItem(item) {
     attributeSetId: item.attributeSetId ?? item.attributeSet?.id ?? '__none__',
     tracking: item.tracking ?? 'NONE',
     barcode: item.barcode ?? '',
-    purchasePrice: item.purchasePrice ?? '',
-    salesPrice: item.salesPrice ?? '',
+    purchasePrice: String(item.purchasePrice ?? ''),
+    salesPrice: String(item.salesPrice ?? ''),
+    retailPrice: String(item.retailPrice ?? ''),
+    supplierId: item.supplierId ?? '__none__',
+    reorderLevel: String(item.reorderLevel ?? ''),
+    reorderQty: String(item.reorderQty ?? ''),
+    leadTimeDays: String(item.leadTimeDays ?? ''),
     isTemplate: Boolean(item.isTemplate),
     isActive: isEntityActive(item)
   };
@@ -59,14 +65,16 @@ export function ItemFormSheet({ item, open, onOpenChange }) {
   const { data: categories = [] } = useItemCategoriesQuery({}, { enabled: open });
   const { data: uoms = [] } = useUomsOptionsQuery({ enabled: open });
   const { data: sets = [] } = useAttributeSetsQuery({ enabled: open });
+  const { data: suppliers = [] } = useSuppliersOptionsQuery({ enabled: open });
   const sections = useMemo(
     () =>
       getItemFormSections({
         categoryOptions: mapToOptions(categories, codeNameLabel),
         uomOptions: mapToOptions(uoms, codeNameLabel),
-        setOptions: mapToOptions(sets, codeNameLabel)
+        setOptions: mapToOptions(sets, codeNameLabel),
+        supplierOptions: mapToOptions(suppliers, codeNameLabel)
       }),
-    [categories, uoms, sets]
+    [categories, uoms, sets, suppliers]
   );
   const defaultValues = useMemo(() => valuesFromItem(item), [item]);
   const { mutate: createItem, isPending: isCreating } = useCreateItemMutation({
@@ -103,18 +111,10 @@ export function ItemFormSheet({ item, open, onOpenChange }) {
       open={open}
       onOpenChange={onOpenChange}
       title={isEdit ? 'Edit item' : 'New item'}
-      description='Flags default from the item type. A service item cannot be stockable.'
+      description='A material you buy, or a product you make and sell.'
       schema={itemSchema}
       defaultValues={defaultValues}
       sections={sections}
-      intro={{
-        eyebrow: isEdit ? 'Editing' : 'New item',
-        title: isEdit
-          ? 'Update this item, then save.'
-          : 'Start with SKU and type, then fill units and prices you know.',
-        description:
-          'Flags default from the item type. A service item cannot be stockable.'
-      }}
       onSubmit={onSubmit}
       isPending={isCreating || isUpdating}
       isEdit={isEdit}
@@ -153,33 +153,30 @@ export function CategoryFormSheet({ category, open, onOpenChange }) {
             name: getEntityName(category, ''),
             description: getEntityDescription(category),
             parentId: category.parentId ?? category.parent?.id ?? '__none__',
-            attributeSetId:
-              category.attributeSetId ?? category.attributeSet?.id ?? '__none__',
+            attributeSetId: category.attributeSetId ?? category.attributeSet?.id ?? '__none__',
             isActive: isEntityActive(category)
           }
         : CATEGORY_DEFAULTS,
     [category]
   );
-  const { mutate: createCategory, isPending: isCreating } =
-    useCreateItemCategoryMutation({
-      onSuccess: () => {
-        toast.success('Category created');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to create category'));
-      }
-    });
-  const { mutate: updateCategory, isPending: isUpdating } =
-    useUpdateItemCategoryMutation({
-      onSuccess: () => {
-        toast.success('Category updated');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to update category'));
-      }
-    });
+  const { mutate: createCategory, isPending: isCreating } = useCreateItemCategoryMutation({
+    onSuccess: () => {
+      toast.success('Category created');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create category'));
+    }
+  });
+  const { mutate: updateCategory, isPending: isUpdating } = useUpdateItemCategoryMutation({
+    onSuccess: () => {
+      toast.success('Category updated');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update category'));
+    }
+  });
 
   return (
     <CrudFormSheet
@@ -190,14 +187,6 @@ export function CategoryFormSheet({ category, open, onOpenChange }) {
       schema={categorySchema}
       defaultValues={defaultValues}
       sections={sections}
-      intro={{
-        eyebrow: isEdit ? 'Editing' : 'New category',
-        title: isEdit
-          ? 'Update this category, then save.'
-          : 'Start with a code and name, then nest it if needed.',
-        description:
-          'Attribute set is prefilled on items created under this category.'
-      }}
       onSubmit={(values) => {
         const payload = compactPayload(values);
         if (isEdit) updateCategory({ id: getEntityId(category), payload });
@@ -222,9 +211,7 @@ export function ItemCellAction({ data }) {
 
   return (
     <>
-      {editOpen ? (
-        <ItemFormSheet item={data} open={editOpen} onOpenChange={setEditOpen} />
-      ) : null}
+      {editOpen ? <ItemFormSheet item={data} open={editOpen} onOpenChange={setEditOpen} /> : null}
       <EntityCellAction
         onEdit={() => setEditOpen(true)}
         deletePending={isPending}

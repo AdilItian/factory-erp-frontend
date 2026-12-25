@@ -1,7 +1,7 @@
 import LocationsManagementPage from '@/features/locations/components/locations-management-page';
 
 export const metadata = {
-  title: 'Dashboard: Locations'
+  title: 'Locations'
 };
 
 export default function LocationsPage() {

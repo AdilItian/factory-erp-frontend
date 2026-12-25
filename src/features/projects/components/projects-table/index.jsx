@@ -25,8 +25,7 @@ export function ProjectsManagementTable() {
   });
 
   const filters = { page: params.page, limit: params.perPage };
-  const { data, isPending, isError, error, refetch } =
-    useProjectsListQuery(filters);
+  const { data, isPending, isError, error, refetch } = useProjectsListQuery(filters);
 
   const projects = data?.projects ?? [];
 
@@ -51,9 +50,7 @@ export function ProjectsManagementTable() {
     ? filteredProjects.length
     : (data?.total ?? filteredProjects.length);
   const pageCount = Math.max(1, Math.ceil(total / params.perPage));
-  const rows = params.name?.trim()
-    ? filteredProjects.slice(0, params.perPage)
-    : filteredProjects;
+  const rows = params.name?.trim() ? filteredProjects.slice(0, params.perPage) : filteredProjects;
 
   if (isPending) {
     return (
@@ -80,9 +77,7 @@ export function ProjectsManagementTable() {
     <div className='flex flex-col gap-3'>
       <ListToolbar
         search={params.name ?? ''}
-        onSearchChange={(value) =>
-          void setParams({ name: value || null, page: 1 })
-        }
+        onSearchChange={(value) => void setParams({ name: value || null, page: 1 })}
         searchPlaceholder='Filter projects…'
         total={total}
         page={params.page}
@@ -91,9 +86,7 @@ export function ProjectsManagementTable() {
       />
 
       {rows.length === 0 ? (
-        <p className='text-muted-foreground py-8 text-center text-sm'>
-          No projects found.
-        </p>
+        <p className='text-muted-foreground py-8 text-center text-sm'>No projects found.</p>
       ) : (
         <div className='grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3'>
           {rows.map((project) => {
@@ -108,20 +101,11 @@ export function ProjectsManagementTable() {
                 key={projectId}
                 className='border-border/70 bg-card group relative flex min-h-[5.5rem] flex-col justify-between overflow-hidden rounded-xl border p-3 shadow-xs'
               >
-                <div
-                  className={
-                    active
-                      ? 'bg-primary absolute inset-y-0 left-0 w-0.5'
-                      : 'bg-muted-foreground/30 absolute inset-y-0 left-0 w-0.5'
-                  }
-                />
-                <div className='flex items-start justify-between gap-2 pl-2'>
+                <div className='flex items-start justify-between gap-2'>
                   <button
                     type='button'
                     className='min-w-0 flex-1 text-left'
-                    onClick={() =>
-                      router.push(`/dashboard/projects/${projectId}/tasks`)
-                    }
+                    onClick={() => router.push(`/dashboard/projects/${projectId}/tasks`)}
                   >
                     <p className='text-foreground truncate text-sm font-semibold tracking-tight'>
                       {name}
@@ -132,7 +116,7 @@ export function ProjectsManagementTable() {
                   </button>
                   <CellAction data={project} />
                 </div>
-                <div className='text-muted-foreground mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 pl-2 text-[11px]'>
+                <div className='text-muted-foreground mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 pl-2 text-xs'>
                   <span className={active ? 'text-foreground' : ''}>
                     {active ? 'Active' : 'Archived'}
                   </span>
@@ -143,9 +127,7 @@ export function ProjectsManagementTable() {
                   <span>·</span>
                   <span>
                     {formatProjectDate(
-                      project.createdAt ??
-                        project.created_at ??
-                        project.createdDate
+                      project.createdAt ?? project.created_at ?? project.createdDate
                     )}
                   </span>
                 </div>

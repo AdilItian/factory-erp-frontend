@@ -27,14 +27,7 @@ function collectList(payload) {
 }
 
 function readTotal(payload, data, fallback) {
-  const sources = [
-    payload,
-    payload?.meta,
-    payload?.pagination,
-    data,
-    data?.meta,
-    data?.data
-  ];
+  const sources = [payload, payload?.meta, payload?.pagination, data, data?.meta, data?.data];
 
   for (const source of sources) {
     if (!source || typeof source !== 'object') continue;
@@ -87,10 +80,7 @@ class ProjectsService {
   }
 
   async updateProject(projectId, payload) {
-    const res = await apiClient.patch(
-      API_ENDPOINTS.PROJECTS.BY_ID(projectId),
-      payload
-    );
+    const res = await apiClient.patch(API_ENDPOINTS.PROJECTS.BY_ID(projectId), payload);
     return res.data;
   }
 
@@ -107,9 +97,7 @@ class ProjectsService {
   }
 
   async removeManager(projectId, userId) {
-    const res = await apiClient.delete(
-      API_ENDPOINTS.PROJECTS.REMOVE_MANAGER(projectId, userId)
-    );
+    const res = await apiClient.delete(API_ENDPOINTS.PROJECTS.REMOVE_MANAGER(projectId, userId));
     return res.data;
   }
 }

@@ -6,15 +6,9 @@ import { Button } from '@/components/ui/button';
 import { CrudFormSheet } from '@/components/erp/crud-form-sheet';
 import { Icons } from '@/components/icons';
 import { compactPayload } from '@/lib/compact-payload';
-import {
-  codeNameLabel,
-  getEntityId,
-  getEntityName,
-  mapToOptions,
-  refId
-} from '@/lib/entity';
+import { codeNameLabel, getEntityId, getEntityName, mapToOptions, refId } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
-import productionService from '../api/service';
+import { useCatalog } from '@/hooks/use-catalog';
 import { useGatePassDetailQuery } from '../api/queries';
 import {
   useAddGatePassLineMutation,
@@ -46,40 +40,32 @@ function valuesFromGatePass(row) {
 
 export function GatePassFormSheet({ gatePass, open, onOpenChange }) {
   const isEdit = Boolean(gatePass);
-  const catalog = productionService.getCatalog();
+  const catalog = useCatalog();
   const locationOptions = useMemo(
     () => mapToOptions(catalog.locations, codeNameLabel),
     [catalog.locations]
   );
-  const sections = useMemo(
-    () => getGatePassFormSections(locationOptions),
-    [locationOptions]
-  );
-  const defaultValues = useMemo(
-    () => valuesFromGatePass(gatePass),
-    [gatePass]
-  );
+  const sections = useMemo(() => getGatePassFormSections(locationOptions), [locationOptions]);
+  const defaultValues = useMemo(() => valuesFromGatePass(gatePass), [gatePass]);
 
-  const { mutate: createRow, isPending: isCreating } =
-    useCreateGatePassMutation({
-      onSuccess: () => {
-        toast.success('Gate pass created');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to create gate pass'));
-      }
-    });
-  const { mutate: updateRow, isPending: isUpdating } =
-    useUpdateGatePassMutation({
-      onSuccess: () => {
-        toast.success('Gate pass updated');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to update gate pass'));
-      }
-    });
+  const { mutate: createRow, isPending: isCreating } = useCreateGatePassMutation({
+    onSuccess: () => {
+      toast.success('Gate pass created');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create gate pass'));
+    }
+  });
+  const { mutate: updateRow, isPending: isUpdating } = useUpdateGatePassMutation({
+    onSuccess: () => {
+      toast.success('Gate pass updated');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update gate pass'));
+    }
+  });
 
   return (
     <CrudFormSheet
@@ -90,13 +76,6 @@ export function GatePassFormSheet({ gatePass, open, onOpenChange }) {
       schema={gatePassSchema}
       defaultValues={defaultValues}
       sections={sections}
-      intro={{
-        eyebrow: isEdit ? 'Editing' : 'New gate pass',
-        title: isEdit
-          ? 'Update this pass, then save.'
-          : 'Set direction and the gate, then add items from the table.',
-        description: 'Outward passes are for dispatch and transfers; inward for returns.'
-      }}
       onSubmit={(values) => {
         const payload = compactPayload(values);
         if (isEdit) {
@@ -116,18 +95,12 @@ export function GatePassFormSheet({ gatePass, open, onOpenChange }) {
 
 export function GatePassLinesSheet({ gatePass, open, onOpenChange }) {
   const passId = getEntityId(gatePass);
-  const catalog = productionService.getCatalog();
+  const catalog = useCatalog();
   const { data: detail } = useGatePassDetailQuery(passId, {
     enabled: open && Boolean(passId)
   });
-  const itemOptions = useMemo(
-    () => mapToOptions(catalog.items, codeNameLabel),
-    [catalog.items]
-  );
-  const sections = useMemo(
-    () => getGatePassLineFormSections(itemOptions),
-    [itemOptions]
-  );
+  const itemOptions = useMemo(() => mapToOptions(catalog.items, codeNameLabel), [catalog.items]);
+  const sections = useMemo(() => getGatePassLineFormSections(itemOptions), [itemOptions]);
   const lines = detail?.lines ?? gatePass?.lines ?? [];
 
   const { mutate: addLine, isPending } = useAddGatePassLineMutation({
@@ -152,11 +125,6 @@ export function GatePassLinesSheet({ gatePass, open, onOpenChange }) {
       schema={gatePassLineSchema}
       defaultValues={{ itemId: '', quantity: '', remarks: '' }}
       sections={sections}
-      intro={{
-        eyebrow: 'Pass line',
-        title: 'Add one item at a time.',
-        description: 'Each line is what the gate will check against this pass.'
-      }}
       listTitle='On this pass'
       listDescription='Remove a line if it should not leave or enter with this pass.'
       listIcon='gatePass'
@@ -165,14 +133,9 @@ export function GatePassLinesSheet({ gatePass, open, onOpenChange }) {
       addLabel='Add item'
       isPending={isPending}
       formId='gate-pass-line-form'
-      onAdd={(values) =>
-        addLine({ id: passId, payload: compactPayload(values) })
-      }
+      onAdd={(values) => addLine({ id: passId, payload: compactPayload(values) })}
       renderRow={(line) => (
-        <div
-          key={line.id}
-          className='flex items-center justify-between gap-3 px-4 py-2.5'
-        >
+        <div key={line.id} className='flex items-center justify-between gap-3 px-4 py-2.5'>
           <div className='min-w-0'>
             <p className='truncate text-sm font-medium'>
               {line.item ? codeNameLabel(line.item) : line.itemId}

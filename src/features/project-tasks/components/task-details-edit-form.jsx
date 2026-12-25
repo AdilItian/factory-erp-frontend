@@ -35,9 +35,7 @@ function FormSection({ section, control, errors }) {
           control={control}
           errors={errors}
           fields={section.fields}
-          className={cn(
-            section.columns === 2 && 'grid gap-4 space-y-0 sm:grid-cols-2'
-          )}
+          className={cn(section.columns === 2 && 'grid gap-4 space-y-0 sm:grid-cols-2')}
         />
       </div>
     </section>
@@ -68,7 +66,7 @@ export function TaskDetailsEditForm({
         <div className='from-primary/10 via-background to-background absolute inset-0 bg-gradient-to-br' />
         <div className='bg-primary/10 absolute -top-14 -right-8 size-36 rounded-full blur-3xl' />
         <div className='relative space-y-1 px-5 py-4'>
-          <p className='text-muted-foreground text-[11px] font-medium tracking-[0.14em] uppercase'>
+          <p className='text-muted-foreground text-xs font-medium'>
             {isCreate ? 'New task' : 'Editing'}
           </p>
           <p className='text-sm font-medium tracking-tight'>
@@ -91,12 +89,7 @@ export function TaskDetailsEditForm({
         </div>
       ) : (
         sections.map((section) => (
-          <FormSection
-            key={section.id}
-            section={section}
-            control={control}
-            errors={errors}
-          />
+          <FormSection key={section.id} section={section} control={control} errors={errors} />
         ))
       )}
     </form>

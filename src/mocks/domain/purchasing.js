@@ -166,7 +166,7 @@ export function payPurchaseOrder(db, id, input) {
     entity: 'purchaseOrders',
     entityId: id,
     code: order.code,
-    message: `Supplier payment of ${round(amount)}`
+    message: `Supplier payment of PKR ${round(amount).toLocaleString('en-GB')}`
   });
   return db.update('purchaseOrders', id, { paidAmount: round(order.paidAmount + amount) });
 }

@@ -29,7 +29,7 @@ export function AlertBell() {
         ) : null}
       </PopoverTrigger>
       <PopoverContent align='end' className='w-88 p-0'>
-        <p className='px-5 pt-4 pb-2 text-sm font-semibold'>Needs attention</p>
+        <p className='px-5 pt-4 pb-1 text-sm font-semibold'>Needs attention</p>
         {alerts.length ? (
           <AlertList alerts={alerts.slice(0, SHOWN)} onSelect={() => setOpen(false)} />
         ) : (

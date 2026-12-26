@@ -2,7 +2,7 @@ import { joinChoices, splitChoices } from '@/lib/choice-list';
 import { formatDay, formatMoney } from '@/lib/format-values';
 
 /**
- * What a list can be filtered by. Each field becomes a section of the filter drawer.
+ * What a list can be filtered by. Each field becomes a page of the filter drawer.
  * The key is the request parameter; ranges add From and To, or Min and Max.
  */
 export const choiceField = (key, label, options) => ({ type: 'choice', key, label, options });
@@ -41,17 +41,22 @@ function fieldChips(field, values) {
   const cleared = Object.fromEntries(keys.map((key) => [key, null]));
   const name = field.chipLabel ?? field.label;
 
-  if (field.type === 'yes') return [{ id: field.key, text: name, patch: cleared }];
+  if (field.type === 'yes') return [{ id: field.key, text: name, value: 'Yes', patch: cleared }];
   if (field.type === 'choice') {
     const choices = splitChoices(first);
-    return choices.map((choice) => ({
-      id: `${field.key}:${choice}`,
-      text: `${name}: ${field.options.find((option) => option.value === choice)?.label ?? choice}`,
-      patch: { [field.key]: joinChoices(choices.filter((other) => other !== choice)) }
-    }));
+    return choices.map((choice) => {
+      const value = field.options.find((option) => option.value === choice)?.label ?? choice;
+      return {
+        id: `${field.key}:${choice}`,
+        text: `${name}: ${value}`,
+        value,
+        patch: { [field.key]: joinChoices(choices.filter((other) => other !== choice)) }
+      };
+    });
   }
   const format = field.type === 'date' ? formatDay : (value) => field.format(Number(value));
-  return [{ id: field.key, text: `${name}: ${rangeText(first, last, format)}`, patch: cleared }];
+  const value = rangeText(first, last, format);
+  return [{ id: field.key, text: `${name}: ${value}`, value, patch: cleared }];
 }
 
 /** Every different value of `key`, for fields whose choices come from the rows themselves. */
@@ -69,3 +74,9 @@ export const choicesFrom = (rows, key) =>
 
 /** One removable label for each filter that is on. `patch` is the change that removes it. */
 export const activeChips = (fields, values) => fields.flatMap((field) => fieldChips(field, values));
+
+/** What is chosen in one field, in words, such as "Packaging, Trading". Empty when nothing is. */
+export const chosenText = (field, values) =>
+  fieldChips(field, values)
+    .map((chip) => chip.value)
+    .join(', ');

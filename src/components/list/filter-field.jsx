@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { joinChoices, splitChoices } from '@/lib/choice-list';
 import { datePresets, upcomingPresets } from '@/lib/date-presets';
 import { fieldParams } from '@/lib/filter-fields';
+import { cn } from '@/lib/utils';
 
 const SEARCH_FROM = 9;
 
@@ -33,17 +34,21 @@ function ChoiceInput({ field, values, onChange }) {
     });
 
   return (
-    <div className='space-y-2'>
+    <div className={cn(field.options.length < SEARCH_FROM && 'pt-3')}>
       {field.options.length >= SEARCH_FROM ? (
-        <Input
-          type='search'
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder='Find in this list…'
-          aria-label={`Find ${field.label.toLowerCase()}`}
-        />
+        <div className='bg-card sticky top-0 z-10 -mx-1 px-1 pt-4 pb-2'>
+          <Input
+            type='search'
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
+            placeholder='Find in this list…'
+            aria-label={`Find ${field.label.toLowerCase()}`}
+            className='h-10'
+          />
+        </div>
       ) : null}
-      <div className='-mx-2 max-h-64 overflow-y-auto'>
+      <div className='-mx-2 pb-3'>
         {options.map((option) => (
           <CheckRow
             key={option.value}
@@ -53,7 +58,9 @@ function ChoiceInput({ field, values, onChange }) {
           />
         ))}
         {options.length ? null : (
-          <p className='text-muted-foreground px-2 py-2 text-sm'>Nothing to choose here.</p>
+          <p className='text-muted-foreground px-2 py-2 text-sm'>
+            {wanted ? 'Nothing matches that search.' : 'Nothing to choose here.'}
+          </p>
         )}
       </div>
     </div>
@@ -90,7 +97,7 @@ function DateInput({ field, values, onChange }) {
     preset.from === (values[fromKey] ?? '') && preset.to === (values[toKey] ?? '');
 
   return (
-    <div className='space-y-3'>
+    <div className='space-y-5 py-4'>
       <div className='flex flex-wrap gap-2'>
         {presets.map((preset) => (
           <Button
@@ -118,46 +125,26 @@ function DateInput({ field, values, onChange }) {
 
 function NumberInput(props) {
   return (
-    <RangeInputs
-      {...props}
-      labels={['At least', 'At most']}
-      type='number'
-      inputMode='decimal'
-      step='any'
-    />
+    <div className='py-4'>
+      <RangeInputs
+        {...props}
+        labels={['At least', 'At most']}
+        type='number'
+        inputMode='decimal'
+        step='any'
+      />
+    </div>
   );
 }
 
 const INPUTS = { choice: ChoiceInput, date: DateInput, number: NumberInput };
 
-export function FilterField({ field, values, onChange, onClear }) {
-  if (field.type === 'yes') {
-    return (
-      <div className='-mx-2 py-3'>
-        <CheckRow
-          label={field.label}
-          checked={values[field.key] === 'true'}
-          onToggle={(checked) => onChange({ [field.key]: checked ? 'true' : null })}
-        />
-      </div>
-    );
-  }
-
+/** The choices of one filter. The drawer page around it gives the name. */
+export function FilterField({ field, values, onChange }) {
   const FieldInput = INPUTS[field.type];
   return (
-    <fieldset className='py-4'>
+    <fieldset>
       <legend className='sr-only'>{field.label}</legend>
-      <div className='mb-2 flex h-8 items-center justify-between'>
-        <span className='font-medium' aria-hidden>
-          {field.label}
-        </span>
-        {onClear ? (
-          <Button type='button' variant='ghost' size='sm' onClick={onClear}>
-            Clear
-            <span className='sr-only'>{field.label}</span>
-          </Button>
-        ) : null}
-      </div>
       <FieldInput field={field} values={values} onChange={onChange} />
     </fieldset>
   );

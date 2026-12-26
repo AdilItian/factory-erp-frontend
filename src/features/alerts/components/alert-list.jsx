@@ -7,7 +7,7 @@ import { canOpenPath } from '@/lib/access';
 import { recordHref } from '@/lib/record-links';
 import { cn } from '@/lib/utils';
 
-const KIND_ICONS = {
+export const KIND_ICONS = {
   LATE_ORDER: Icons.clock,
   SHORTAGE: Icons.warning,
   LOW_STOCK: Icons.boxes,
@@ -23,7 +23,7 @@ export function useVisibleAlerts(alerts = []) {
 
 export function AlertList({ alerts, onSelect }) {
   return (
-    <ul className='space-y-1 px-2 pb-2'>
+    <ul className='space-y-1 p-2'>
       {alerts.map((alert) => {
         const Icon = KIND_ICONS[alert.kind] ?? Icons.warning;
         return (

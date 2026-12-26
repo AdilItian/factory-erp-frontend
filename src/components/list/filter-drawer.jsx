@@ -4,63 +4,71 @@ import { useRef, useState } from 'react';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle
-} from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetFooter } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
-import { fieldParams } from '@/lib/filter-fields';
-import { FilterField } from './filter-field';
+import { chosenText, fieldParams } from '@/lib/filter-fields';
+import { FilterMenu } from './filter-menu';
+import { FilterPage } from './filter-page';
 
 const withoutBlanks = (values) =>
   Object.fromEntries(Object.entries(values).filter(([, value]) => value));
 
-/** Choices stay a draft until "Show results", so several can be set in one go. */
+const cleared = (field) => Object.fromEntries(fieldParams(field).map((key) => [key, null]));
+
+/**
+ * Two levels: the list of filters, then one page for the filter that was opened.
+ * Choices stay a draft until "Show results", so several can be set in one go.
+ */
 function DrawerBody({ list, onClose, formRef }) {
   const [draft, setDraft] = useState(list.values);
-  const isSet = (field) => fieldParams(field).some((key) => draft[key]);
+  const [openKey, setOpenKey] = useState(null);
+  const [lastKey, setLastKey] = useState(null);
+  const onlyField = list.fields.length === 1 && list.fields[0].type !== 'yes';
+  const field = onlyField ? list.fields[0] : list.fields.find(({ key }) => key === openKey);
   const change = (patch) => setDraft((current) => withoutBlanks({ ...current, ...patch }));
-  const clear = (field) => change(Object.fromEntries(fieldParams(field).map((key) => [key, null])));
+
+  const goBack = () => {
+    setLastKey(openKey);
+    setOpenKey(null);
+  };
 
   return (
     <form
       ref={formRef}
       tabIndex={-1}
-      className='flex min-h-0 flex-1 flex-col outline-none'
+      className='flex min-h-0 flex-1 flex-col overflow-hidden outline-none'
       onSubmit={(event) => {
         event.preventDefault();
         list.setValues(draft);
         onClose();
       }}
     >
-      <SheetHeader className='border-b px-5 pt-5 pb-4'>
-        <SheetTitle className='text-lg'>Filters</SheetTitle>
-        <SheetDescription>Choose what you want to see, then press Show results.</SheetDescription>
-      </SheetHeader>
-      <div className='min-h-0 flex-1 space-y-1 overflow-y-auto px-5'>
-        {list.fields.map((field) => (
-          <FilterField
-            key={field.key}
-            field={field}
-            values={draft}
-            onChange={change}
-            onClear={isSet(field) ? () => clear(field) : undefined}
-          />
-        ))}
-      </div>
+      {field ? (
+        <FilterPage
+          key={field.key}
+          field={field}
+          values={draft}
+          onChange={change}
+          onBack={onlyField ? undefined : goBack}
+        />
+      ) : (
+        <FilterMenu
+          fields={list.fields}
+          values={draft}
+          onChange={change}
+          onOpen={setOpenKey}
+          returnedFrom={lastKey}
+        />
+      )}
       <SheetFooter className='flex-row border-t px-5 py-4'>
         <Button
           type='button'
           variant='outline'
           className='h-10 flex-1'
-          disabled={!Object.keys(draft).length}
-          onClick={() => setDraft({})}
+          disabled={field ? !chosenText(field, draft) : !Object.keys(draft).length}
+          onClick={() => (field ? change(cleared(field)) : setDraft({}))}
         >
-          Reset
+          {field ? 'Clear' : 'Reset all'}
         </Button>
         <Button type='submit' className='h-10 flex-1'>
           Show results

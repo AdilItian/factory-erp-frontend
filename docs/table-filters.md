@@ -3,7 +3,8 @@
 Every list screen uses the same frame, `EntityList`, so they all behave the same way:
 
 - Search and **Filters** stay at the top of the screen while the list scrolls.
-- **Filters** opens a drawer on the right. Choices apply together with "Show results"; "Reset" empties the drawer.
+- **Filters** opens a drawer on the right. It lists every filter with what is chosen in it. Pressing one opens its own page; "All filters" goes back. Choices apply together with "Show results"; "Clear" empties one filter and "Reset all" empties every one.
+- Yes or no filters are a switch in that list. A table with only one filter opens straight on its page.
 - Active filters show as chips. Each has its own remove button, and "Clear all" removes them all.
 - A list is one card. Its top (search, filters, column headers) and its bottom (paging) stay in view while the rows slide between them. A soft shadow fades in on an edge only while it is held in place.
 - Search, filters, page and rows per page live in the URL, so a view can be shared or reloaded.

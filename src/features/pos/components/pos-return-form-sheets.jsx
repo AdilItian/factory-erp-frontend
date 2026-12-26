@@ -7,19 +7,10 @@ import { CrudFormSheet } from '@/components/erp/crud-form-sheet';
 import { LinesSheet } from '@/components/erp/lines-sheet';
 import { Icons } from '@/components/icons';
 import { compactPayload } from '@/lib/compact-payload';
-import {
-  codeNameLabel,
-  getEntityId,
-  getEntityName,
-  mapToOptions,
-  refId
-} from '@/lib/entity';
+import { codeNameLabel, getEntityId, getEntityName, mapToOptions, refId } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
-import { formatMoney } from '../utils/cart';
-import {
-  usePosCatalogQuery,
-  usePosReturnDetailQuery
-} from '../api/queries';
+import { formatMoney } from '@/lib/format-values';
+import { usePosCatalogQuery, usePosReturnDetailQuery } from '../api/queries';
 import {
   useAddPosReturnLineMutation,
   useCreatePosReturnMutation,
@@ -51,39 +42,29 @@ function valuesFromReturn(row, saleIdPrefill) {
   };
 }
 
-export function PosReturnFormSheet({
-  doc,
-  saleId: saleIdPrefill,
-  open,
-  onOpenChange
-}) {
+export function PosReturnFormSheet({ doc, saleId: saleIdPrefill, open, onOpenChange }) {
   const isEdit = Boolean(doc);
   const sections = useMemo(() => getPosReturnFormSections(), []);
-  const defaultValues = useMemo(
-    () => valuesFromReturn(doc, saleIdPrefill),
-    [doc, saleIdPrefill]
-  );
+  const defaultValues = useMemo(() => valuesFromReturn(doc, saleIdPrefill), [doc, saleIdPrefill]);
 
-  const { mutate: createRow, isPending: isCreating } =
-    useCreatePosReturnMutation({
-      onSuccess: () => {
-        toast.success('Return draft created — adjust lines, then refund');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to create return'));
-      }
-    });
-  const { mutate: updateRow, isPending: isUpdating } =
-    useUpdatePosReturnMutation({
-      onSuccess: () => {
-        toast.success('Return updated');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to update return'));
-      }
-    });
+  const { mutate: createRow, isPending: isCreating } = useCreatePosReturnMutation({
+    onSuccess: () => {
+      toast.success('Return draft created — adjust lines, then refund');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create return'));
+    }
+  });
+  const { mutate: updateRow, isPending: isUpdating } = useUpdatePosReturnMutation({
+    onSuccess: () => {
+      toast.success('Return updated');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update return'));
+    }
+  });
 
   return (
     <CrudFormSheet
@@ -94,14 +75,6 @@ export function PosReturnFormSheet({
       schema={posReturnSchema}
       defaultValues={defaultValues}
       sections={sections}
-      intro={{
-        eyebrow: isEdit ? 'Editing' : 'Customer return',
-        title: isEdit
-          ? 'Update reason or refund method.'
-          : 'Search the original sale, then refund.',
-        description:
-          'After create, open Lines to change quantities, then Refund customer.'
-      }}
       extraPosition='start'
       extra={({ setValue, watch, errors }) => (
         <SaleSearchAssist
@@ -114,9 +87,7 @@ export function PosReturnFormSheet({
               shouldDirty: true
             })
           }
-          onClear={() =>
-            setValue('saleId', '', { shouldValidate: true, shouldDirty: true })
-          }
+          onClear={() => setValue('saleId', '', { shouldValidate: true, shouldDirty: true })}
         />
       )}
       onSubmit={(values) => {
@@ -138,19 +109,13 @@ export function PosReturnFormSheet({
 
 export function PosReturnLinesSheet({ doc, open, onOpenChange }) {
   const docId = getEntityId(doc);
-  const { data: items = [] } = usePosCatalogQuery({ enabled: open });
+  const { data: items = [] } = usePosCatalogQuery(undefined, { enabled: open });
   const { data: detail } = usePosReturnDetailQuery(docId, {
     enabled: open && Boolean(docId)
   });
   const lines = detail?.lines ?? doc?.lines ?? [];
-  const itemOptions = useMemo(
-    () => mapToOptions(items, codeNameLabel),
-    [items]
-  );
-  const sections = useMemo(
-    () => getPosReturnLineFormSections(itemOptions),
-    [itemOptions]
-  );
+  const itemOptions = useMemo(() => mapToOptions(items, codeNameLabel), [items]);
+  const sections = useMemo(() => getPosReturnLineFormSections(itemOptions), [itemOptions]);
 
   const { mutate: addLine, isPending } = useAddPosReturnLineMutation({
     onSuccess: () => toast.success('Line added'),
@@ -174,11 +139,6 @@ export function PosReturnLinesSheet({ doc, open, onOpenChange }) {
       schema={posReturnLineSchema}
       defaultValues={POS_RETURN_LINE_DEFAULTS}
       sections={sections}
-      intro={{
-        eyebrow: 'Return line',
-        title: 'What is coming back?',
-        description: 'Refund amount updates from quantity × unit price.'
-      }}
       listTitle='On this return'
       listDescription={`Refund total: ${formatMoney(detail?.refundTotal ?? doc?.refundTotal)}`}
       listIcon='refund'
@@ -187,21 +147,15 @@ export function PosReturnLinesSheet({ doc, open, onOpenChange }) {
       addLabel='Add line'
       isPending={isPending}
       formId='pos-return-line-form'
-      onAdd={(values) =>
-        addLine({ id: docId, payload: compactPayload(values) })
-      }
+      onAdd={(values) => addLine({ id: docId, payload: compactPayload(values) })}
       renderRow={(line) => (
-        <div
-          key={line.id}
-          className='flex items-center justify-between gap-3 px-4 py-2.5'
-        >
+        <div key={line.id} className='flex items-center justify-between gap-3 px-4 py-2.5'>
           <div className='min-w-0'>
             <p className='truncate text-sm font-medium'>
               {line.item ? codeNameLabel(line.item) : line.itemId}
             </p>
             <p className='text-muted-foreground text-xs'>
-              {line.quantity} × {formatMoney(line.unitPrice)} ={' '}
-              {formatMoney(line.lineTotal)}
+              {line.quantity} × {formatMoney(line.unitPrice)} = {formatMoney(line.lineTotal)}
             </p>
           </div>
           <Button

@@ -22,9 +22,7 @@ export const columns = [
       <div className='flex min-w-48 flex-col gap-0.5'>
         <span className='text-foreground font-medium'>{getUserDisplayName(row.original)}</span>
         <span className='text-muted-foreground text-xs'>{getUserEmail(row.original) || '—'}</span>
-        <span className='text-muted-foreground font-mono text-[10px]'>
-          {getUserId(row.original) || '—'}
-        </span>
+        <span className='text-muted-foreground text-xs'>{getUserId(row.original) || '—'}</span>
       </div>
     ),
     meta: {
@@ -65,9 +63,7 @@ export const columns = [
     cell: ({ row }) => {
       const active = isUserActive(row.original);
       return (
-        <Badge variant={active ? 'default' : 'secondary'}>
-          {active ? 'Active' : 'Inactive'}
-        </Badge>
+        <Badge variant={active ? 'default' : 'secondary'}>{active ? 'Active' : 'Inactive'}</Badge>
       );
     },
     enableSorting: false

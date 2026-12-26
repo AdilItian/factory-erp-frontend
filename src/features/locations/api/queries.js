@@ -1,10 +1,11 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
 import { locationKeys } from '@/lib/query-keys';
 import locationsService from './service';
 
 export const locationsListQueryOptions = (filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: locationKeys.list(filters),
+    placeholderData: keepPreviousData,
     queryFn: () => locationsService.getLocations(filters)
   });
 

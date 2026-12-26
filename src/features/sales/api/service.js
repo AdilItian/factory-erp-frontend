@@ -1,62 +1,28 @@
-import { salesDummy } from '../../../../data/dummy/sales-store';
-import {
-  DUMMY_ITEMS,
-  DUMMY_LOCATIONS
-} from '../../../../data/dummy/production-catalog';
+import { API_ENDPOINTS } from '@/lib/api-endpoints';
+import { getList, getOne, patch, post, remove } from '@/lib/api-request';
 
-class SalesService {
-  getCatalog() {
-    return { items: DUMMY_ITEMS, locations: DUMMY_LOCATIONS };
-  }
+const { CUSTOMERS, DELIVERIES, SALES_ORDERS } = API_ENDPOINTS;
 
-  getCustomers(params = { page: 1, limit: 20 }) {
-    return salesDummy.customers.list(params);
-  }
+const salesService = {
+  getCustomers: (params) => getList(CUSTOMERS.ALL, params),
+  getCustomer: (id) => getOne(CUSTOMERS.BY_ID(id)),
+  createCustomer: (payload) => post(CUSTOMERS.ALL, payload),
+  updateCustomer: (id, payload) => patch(CUSTOMERS.BY_ID(id), payload),
+  deleteCustomer: (id) => remove(CUSTOMERS.BY_ID(id)),
 
-  createCustomer(payload) {
-    return salesDummy.createCustomer(payload);
-  }
+  getSalesOrders: (params) => getList(SALES_ORDERS.ALL, params),
+  getSalesOrder: (id) => getOne(SALES_ORDERS.BY_ID(id)),
+  createSalesOrder: (payload) => post(SALES_ORDERS.ALL, payload),
+  updateSalesOrder: (id, payload) => patch(SALES_ORDERS.BY_ID(id), payload),
+  deleteSalesOrder: (id) => remove(SALES_ORDERS.BY_ID(id)),
+  addSalesOrderLine: (id, payload) => post(SALES_ORDERS.LINES(id), payload),
+  removeSalesOrderLine: (id, lineId) => remove(SALES_ORDERS.LINE(id, lineId)),
+  setSalesOrderStatus: (id, status) => patch(SALES_ORDERS.BY_ID(id), { status }),
 
-  updateCustomer(id, payload) {
-    return salesDummy.updateCustomer(id, payload);
-  }
+  getTracking: (id) => getOne(SALES_ORDERS.TRACKING(id)),
+  getDeliveries: (params) => getList(DELIVERIES.ALL, params),
+  planProduction: (id) => post(SALES_ORDERS.PLAN(id)),
+  deliver: (id, payload) => post(SALES_ORDERS.DELIVERIES(id), payload)
+};
 
-  deleteCustomer(id) {
-    return salesDummy.customers.remove(id);
-  }
-
-  getSalesOrders(params = { page: 1, limit: 20 }) {
-    return salesDummy.salesOrders.list(params);
-  }
-
-  getSalesOrder(id) {
-    return salesDummy.salesOrders.get(id);
-  }
-
-  createSalesOrder(payload) {
-    return salesDummy.createSalesOrder(payload);
-  }
-
-  updateSalesOrder(id, payload) {
-    return salesDummy.updateSalesOrder(id, payload);
-  }
-
-  deleteSalesOrder(id) {
-    return salesDummy.salesOrders.remove(id);
-  }
-
-  addSalesOrderLine(id, payload) {
-    return salesDummy.addSalesOrderLine(id, payload);
-  }
-
-  removeSalesOrderLine(id, lineId) {
-    return salesDummy.removeSalesOrderLine(id, lineId);
-  }
-
-  setSalesOrderStatus(id, status) {
-    return salesDummy.salesOrders.update(id, { status });
-  }
-}
-
-const salesService = new SalesService();
 export default salesService;

@@ -10,8 +10,7 @@ export function useRegisterMutation(options) {
 
 export function useLoginMutation(options) {
   return useMutation({
-    mutationFn: (credentials) =>
-      authService.loginWithEmailAndPassword(credentials),
+    mutationFn: (credentials) => authService.loginWithEmailAndPassword(credentials),
     ...options
   });
 }

@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo } from 'react';
-import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
+import { EntityList } from '@/components/erp/entity-list';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { ListToolbar } from '@/components/ui/list-toolbar';
-import { useUsersListSuspenseQuery } from '../../../api/management-queries';
+import { mapRolesToOptions, useRolesQuery } from '@/features/roles/api/queries';
+import { useListParams } from '@/hooks/use-list-params';
+import { activeField, choiceField } from '@/lib/filter-fields';
+import { useUsersListQuery } from '../../../api/management-queries';
 import {
   getUserDisplayName,
   getUserEmail,
@@ -22,102 +23,63 @@ function initials(name, email) {
 }
 
 export function UsersManagementTable() {
-  const [params, setParams] = useQueryStates({
-    page: parseAsInteger.withDefault(1),
-    perPage: parseAsInteger.withDefault(16),
-    email: parseAsString
+  const { data: roles = [] } = useRolesQuery();
+  const list = useListParams({
+    fields: [choiceField('roleId', 'Role', mapRolesToOptions(roles)), activeField]
   });
-
-  const { data } = useUsersListSuspenseQuery({
-    page: params.page,
-    limit: params.perPage
-  });
-  const users = data?.users ?? [];
-
-  const filteredUsers = useMemo(() => {
-    const query = params.email?.trim().toLowerCase();
-    if (!query) return users;
-    return users.filter((user) => {
-      const email = getUserEmail(user).toLowerCase();
-      const name = getUserDisplayName(user).toLowerCase();
-      return email.includes(query) || name.includes(query);
-    });
-  }, [users, params.email]);
-
-  const total = params.email?.trim()
-    ? filteredUsers.length
-    : (data?.total ?? filteredUsers.length);
-  const pageCount = Math.max(1, Math.ceil(total / params.perPage));
-  const rows = params.email?.trim()
-    ? filteredUsers.slice(0, params.perPage)
-    : filteredUsers;
+  const query = useUsersListQuery(list.filters);
+  const rows = query.data?.users ?? [];
 
   return (
-    <div className='flex flex-col gap-3'>
-      <ListToolbar
-        search={params.email ?? ''}
-        onSearchChange={(value) =>
-          void setParams({ email: value || null, page: 1 })
-        }
-        searchPlaceholder='Filter people…'
-        total={total}
-        page={params.page}
-        pageCount={pageCount}
-        onPageChange={(page) => void setParams({ page })}
-      />
+    <EntityList
+      list={list}
+      query={query}
+      searchPlaceholder='Name or email…'
+      emptyMessage='No users yet.'
+      skeleton={<UsersManagementTableSkeleton />}
+    >
+      <div className='grid grid-cols-1 p-3 gap-2 sm:grid-cols-2 xl:grid-cols-3'>
+        {rows.map((user) => {
+          const name = getUserDisplayName(user);
+          const email = getUserEmail(user);
+          const roles = getUserRoles(user);
+          const active = isUserActive(user);
 
-      {rows.length === 0 ? (
-        <p className='text-muted-foreground py-8 text-center text-sm'>
-          No users found.
-        </p>
-      ) : (
-        <div className='grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3'>
-          {rows.map((user) => {
-            const name = getUserDisplayName(user);
-            const email = getUserEmail(user);
-            const roles = getUserRoles(user);
-            const active = isUserActive(user);
-
-            return (
-              <div
-                key={getUserId(user)}
-                className='border-border/70 bg-card hover:border-border flex items-center gap-2.5 rounded-xl border p-3 shadow-xs transition-colors'
-              >
-                <Avatar className='size-9 shrink-0 rounded-lg'>
-                  <AvatarFallback className='rounded-lg text-[10px] font-semibold'>
-                    {initials(name, email)}
-                  </AvatarFallback>
-                </Avatar>
-                <div className='min-w-0 flex-1'>
-                  <div className='flex min-w-0 items-center gap-1.5'>
-                    <p className='text-foreground truncate text-sm font-medium'>
-                      {name}
-                    </p>
-                    <span
-                      className={
-                        active
-                          ? 'bg-primary size-1.5 shrink-0 rounded-full'
-                          : 'bg-muted-foreground/40 size-1.5 shrink-0 rounded-full'
-                      }
-                    />
-                  </div>
-                  <p className='text-muted-foreground truncate text-[11px]'>
-                    {email || '—'}
-                  </p>
-                  {roles.length ? (
-                    <p className='text-muted-foreground mt-0.5 truncate text-[11px] capitalize'>
-                      {roles.slice(0, 2).join(' · ')}
-                      {roles.length > 2 ? '…' : ''}
-                    </p>
-                  ) : null}
+          return (
+            <div
+              key={getUserId(user)}
+              className='border-border/70 bg-card hover:border-border flex items-center gap-2.5 rounded-xl border p-3 shadow-xs transition-colors'
+            >
+              <Avatar className='size-9 shrink-0 rounded-lg'>
+                <AvatarFallback className='rounded-lg text-xs font-semibold'>
+                  {initials(name, email)}
+                </AvatarFallback>
+              </Avatar>
+              <div className='min-w-0 flex-1'>
+                <div className='flex min-w-0 items-center gap-1.5'>
+                  <p className='text-foreground truncate text-sm font-medium'>{name}</p>
+                  <span
+                    className={
+                      active
+                        ? 'bg-primary size-1.5 shrink-0 rounded-full'
+                        : 'bg-muted-foreground/40 size-1.5 shrink-0 rounded-full'
+                    }
+                  />
                 </div>
-                <CellAction data={user} />
+                <p className='text-muted-foreground truncate text-xs'>{email || '—'}</p>
+                {roles.length ? (
+                  <p className='text-muted-foreground mt-0.5 truncate text-xs capitalize'>
+                    {roles.slice(0, 2).join(', ')}
+                    {roles.length > 2 ? '…' : ''}
+                  </p>
+                ) : null}
               </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
+              <CellAction data={user} />
+            </div>
+          );
+        })}
+      </div>
+    </EntityList>
   );
 }
 

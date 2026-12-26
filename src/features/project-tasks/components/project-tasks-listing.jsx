@@ -7,10 +7,7 @@ function KanbanSkeleton() {
   return (
     <div className='flex gap-4 overflow-hidden'>
       {Array.from({ length: 4 }).map((_, index) => (
-        <div
-          key={index}
-          className='bg-muted h-96 w-80 shrink-0 animate-pulse rounded-md'
-        />
+        <div key={index} className='bg-muted h-96 w-80 shrink-0 animate-pulse rounded-md' />
       ))}
     </div>
   );

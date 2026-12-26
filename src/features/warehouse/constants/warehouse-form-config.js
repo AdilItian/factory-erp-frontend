@@ -86,10 +86,7 @@ export function getDocSchema(type) {
   });
 }
 
-export function getDocFormSections(
-  type,
-  { storeOptions = [], supplierOptions = [] } = {}
-) {
+export function getDocFormSections(type, { storeOptions = [], supplierOptions = [] } = {}) {
   const notesSection = {
     id: 'notes',
     title: 'Notes',

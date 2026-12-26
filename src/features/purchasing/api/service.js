@@ -1,62 +1,26 @@
-import { purchasingDummy } from '../../../../data/dummy/purchasing-store';
-import {
-  DUMMY_ITEMS,
-  DUMMY_LOCATIONS
-} from '../../../../data/dummy/production-catalog';
+import { API_ENDPOINTS } from '@/lib/api-endpoints';
+import { getList, getOne, patch, post, remove } from '@/lib/api-request';
 
-class PurchasingService {
-  getCatalog() {
-    return { items: DUMMY_ITEMS, locations: DUMMY_LOCATIONS };
-  }
+const { PURCHASE_ORDERS, SUPPLIERS } = API_ENDPOINTS;
 
-  getSuppliers(params = { page: 1, limit: 20 }) {
-    return purchasingDummy.suppliers.list(params);
-  }
+const purchasingService = {
+  getSuppliers: (params) => getList(SUPPLIERS.ALL, params),
+  getSupplier: (id) => getOne(SUPPLIERS.BY_ID(id)),
+  createSupplier: (payload) => post(SUPPLIERS.ALL, payload),
+  updateSupplier: (id, payload) => patch(SUPPLIERS.BY_ID(id), payload),
+  deleteSupplier: (id) => remove(SUPPLIERS.BY_ID(id)),
 
-  createSupplier(payload) {
-    return purchasingDummy.createSupplier(payload);
-  }
+  getPurchaseOrders: (params) => getList(PURCHASE_ORDERS.ALL, params),
+  getPurchaseOrder: (id) => getOne(PURCHASE_ORDERS.BY_ID(id)),
+  createPurchaseOrder: (payload) => post(PURCHASE_ORDERS.ALL, payload),
+  updatePurchaseOrder: (id, payload) => patch(PURCHASE_ORDERS.BY_ID(id), payload),
+  deletePurchaseOrder: (id) => remove(PURCHASE_ORDERS.BY_ID(id)),
+  addPurchaseOrderLine: (id, payload) => post(PURCHASE_ORDERS.LINES(id), payload),
+  removePurchaseOrderLine: (id, lineId) => remove(PURCHASE_ORDERS.LINE(id, lineId)),
+  setPurchaseOrderStatus: (id, status) => patch(PURCHASE_ORDERS.BY_ID(id), { status }),
 
-  updateSupplier(id, payload) {
-    return purchasingDummy.updateSupplier(id, payload);
-  }
+  receive: (id, payload) => post(PURCHASE_ORDERS.RECEIVE(id), payload),
+  pay: (id, payload) => post(PURCHASE_ORDERS.PAYMENTS(id), payload)
+};
 
-  deleteSupplier(id) {
-    return purchasingDummy.suppliers.remove(id);
-  }
-
-  getPurchaseOrders(params = { page: 1, limit: 20 }) {
-    return purchasingDummy.purchaseOrders.list(params);
-  }
-
-  getPurchaseOrder(id) {
-    return purchasingDummy.purchaseOrders.get(id);
-  }
-
-  createPurchaseOrder(payload) {
-    return purchasingDummy.createPurchaseOrder(payload);
-  }
-
-  updatePurchaseOrder(id, payload) {
-    return purchasingDummy.updatePurchaseOrder(id, payload);
-  }
-
-  deletePurchaseOrder(id) {
-    return purchasingDummy.purchaseOrders.remove(id);
-  }
-
-  addPurchaseOrderLine(id, payload) {
-    return purchasingDummy.addPurchaseOrderLine(id, payload);
-  }
-
-  removePurchaseOrderLine(id, lineId) {
-    return purchasingDummy.removePurchaseOrderLine(id, lineId);
-  }
-
-  setPurchaseOrderStatus(id, status) {
-    return purchasingDummy.purchaseOrders.update(id, { status });
-  }
-}
-
-const purchasingService = new PurchasingService();
 export default purchasingService;

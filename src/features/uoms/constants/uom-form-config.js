@@ -27,9 +27,7 @@ export const UOM_FIELDS = [
 ];
 
 export function getUomFormSections() {
-  const byName = Object.fromEntries(
-    UOM_FIELDS.map((field) => [field.name, field])
-  );
+  const byName = Object.fromEntries(UOM_FIELDS.map((field) => [field.name, field]));
 
   return [
     {

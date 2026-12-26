@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { customerKeys, salesOrderKeys } from '@/lib/query-keys';
+import { createMutationHook } from '@/lib/create-mutation-hook';
 import salesService from './service';
 
 function invalidate(queryClient, key) {
@@ -58,8 +59,7 @@ export function useUpdateSalesOrderMutation(options = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...options,
-    mutationFn: ({ id, payload }) =>
-      salesService.updateSalesOrder(id, payload),
+    mutationFn: ({ id, payload }) => salesService.updateSalesOrder(id, payload),
     onSuccess: (data, variables, context) => {
       invalidate(queryClient, salesOrderKeys.all);
       options.onSuccess?.(data, variables, context);
@@ -83,8 +83,7 @@ export function useAddSalesOrderLineMutation(options = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...options,
-    mutationFn: ({ id, payload }) =>
-      salesService.addSalesOrderLine(id, payload),
+    mutationFn: ({ id, payload }) => salesService.addSalesOrderLine(id, payload),
     onSuccess: (data, variables, context) => {
       invalidate(queryClient, salesOrderKeys.all);
       options.onSuccess?.(data, variables, context);
@@ -96,8 +95,7 @@ export function useRemoveSalesOrderLineMutation(options = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...options,
-    mutationFn: ({ id, lineId }) =>
-      salesService.removeSalesOrderLine(id, lineId),
+    mutationFn: ({ id, lineId }) => salesService.removeSalesOrderLine(id, lineId),
     onSuccess: (data, variables, context) => {
       invalidate(queryClient, salesOrderKeys.all);
       options.onSuccess?.(data, variables, context);
@@ -109,11 +107,16 @@ export function useSetSalesOrderStatusMutation(options = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...options,
-    mutationFn: ({ id, status }) =>
-      salesService.setSalesOrderStatus(id, status),
+    mutationFn: ({ id, status }) => salesService.setSalesOrderStatus(id, status),
     onSuccess: (data, variables, context) => {
       invalidate(queryClient, salesOrderKeys.all);
       options.onSuccess?.(data, variables, context);
     }
   });
 }
+
+export const usePlanProductionMutation = createMutationHook(salesService.planProduction);
+
+export const useDeliverOrderMutation = createMutationHook(({ id, payload }) =>
+  salesService.deliver(id, payload)
+);

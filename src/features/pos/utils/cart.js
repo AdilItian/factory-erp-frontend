@@ -3,28 +3,21 @@ export function findByBarcode(items = [], barcode) {
   if (!needle) return null;
   return (
     items.find(
-      (item) => String(item.barcode ?? '').trim().toLowerCase() === needle.toLowerCase()
+      (item) =>
+        String(item.barcode ?? '')
+          .trim()
+          .toLowerCase() === needle.toLowerCase()
     ) ?? null
   );
 }
 
 export function matchesPosSearch(item, query) {
-  const q = String(query ?? '').trim().toLowerCase();
-  if (!q) return true;
-  const haystack = [item.code, item.name, item.barcode]
-    .filter(Boolean)
-    .join(' ')
+  const q = String(query ?? '')
+    .trim()
     .toLowerCase();
+  if (!q) return true;
+  const haystack = [item.code, item.name, item.barcode].filter(Boolean).join(' ').toLowerCase();
   return haystack.includes(q);
-}
-
-export function formatMoney(value) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return '0';
-  return n.toLocaleString(undefined, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2
-  });
 }
 
 export function cartSubtotal(lines = []) {
@@ -66,9 +59,7 @@ export function upsertCartLine(lines, item, delta = 1) {
       return lines.filter((line) => line.itemId !== item.id);
     }
     return lines.map((line) =>
-      line.itemId === item.id
-        ? { ...line, quantity: String(nextQty) }
-        : line
+      line.itemId === item.id ? { ...line, quantity: String(nextQty) } : line
     );
   }
   if (delta <= 0) return lines;
@@ -89,7 +80,5 @@ export function setCartLineQty(lines, itemId, quantity) {
   if (!Number.isFinite(qty) || qty <= 0) {
     return lines.filter((line) => line.itemId !== itemId);
   }
-  return lines.map((line) =>
-    line.itemId === itemId ? { ...line, quantity: String(qty) } : line
-  );
+  return lines.map((line) => (line.itemId === itemId ? { ...line, quantity: String(qty) } : line));
 }

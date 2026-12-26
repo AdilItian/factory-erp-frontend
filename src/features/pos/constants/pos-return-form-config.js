@@ -121,7 +121,9 @@ export function nextPosReturnStatus(status) {
 }
 
 export function matchesSaleSearch(sale, query) {
-  const q = String(query ?? '').trim().toLowerCase();
+  const q = String(query ?? '')
+    .trim()
+    .toLowerCase();
   if (!q) return true;
   const haystack = [
     sale.code,
@@ -130,11 +132,7 @@ export function matchesSaleSearch(sale, query) {
     sale.paymentMethod,
     sale.total,
     sale.subtotal,
-    ...(sale.lines ?? []).flatMap((line) => [
-      line.item?.code,
-      line.item?.name,
-      line.itemId
-    ])
+    ...(sale.lines ?? []).flatMap((line) => [line.item?.code, line.item?.name, line.itemId])
   ]
     .filter(Boolean)
     .join(' ')

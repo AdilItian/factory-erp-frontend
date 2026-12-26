@@ -48,10 +48,7 @@ export function getCreateProjectFields(managerOptions = []) {
       label: 'Project manager (optional)',
       type: 'select',
       placeholder: 'Select a manager',
-      options: [
-        { label: 'None', value: '__none__' },
-        ...managerOptions
-      ]
+      options: [{ label: 'None', value: '__none__' }, ...managerOptions]
     }
   ];
 }

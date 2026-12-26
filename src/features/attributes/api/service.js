@@ -1,23 +1,11 @@
 import apiClient from '@/lib/axios/api-client';
+import { getList } from '@/lib/api-request';
 import { API_ENDPOINTS } from '@/lib/api-endpoints';
-import {
-  normalizeArray,
-  normalizePagedList,
-  unwrapPayload
-} from '@/lib/normalize-list';
+import { normalizeArray, unwrapPayload } from '@/lib/normalize-list';
 
 class AttributesService {
-  async getAttributes(params = { page: 1, limit: 20 }) {
-    const res = await apiClient.get(API_ENDPOINTS.ATTRIBUTES.ALL, {
-      params: {
-        page: params.page ?? 1,
-        limit: params.limit ?? 20,
-        ...(params.search ? { search: params.search } : {}),
-        ...(params.dataType ? { dataType: params.dataType } : {}),
-        ...(params.groupId ? { groupId: params.groupId } : {})
-      }
-    });
-    return normalizePagedList(res.data, params);
+  getAttributes(params) {
+    return getList(API_ENDPOINTS.ATTRIBUTES.ALL, params);
   }
 
   async getAttribute(id) {
@@ -31,10 +19,7 @@ class AttributesService {
   }
 
   async updateAttribute(id, payload) {
-    const res = await apiClient.patch(
-      API_ENDPOINTS.ATTRIBUTES.BY_ID(id),
-      payload
-    );
+    const res = await apiClient.patch(API_ENDPOINTS.ATTRIBUTES.BY_ID(id), payload);
     return res.data;
   }
 
@@ -44,25 +29,17 @@ class AttributesService {
   }
 
   async addOption(id, payload) {
-    const res = await apiClient.post(
-      API_ENDPOINTS.ATTRIBUTES.OPTIONS(id),
-      payload
-    );
+    const res = await apiClient.post(API_ENDPOINTS.ATTRIBUTES.OPTIONS(id), payload);
     return res.data;
   }
 
   async updateOption(id, optionId, payload) {
-    const res = await apiClient.patch(
-      API_ENDPOINTS.ATTRIBUTES.OPTION(id, optionId),
-      payload
-    );
+    const res = await apiClient.patch(API_ENDPOINTS.ATTRIBUTES.OPTION(id, optionId), payload);
     return res.data;
   }
 
   async deleteOption(id, optionId) {
-    const res = await apiClient.delete(
-      API_ENDPOINTS.ATTRIBUTES.OPTION(id, optionId)
-    );
+    const res = await apiClient.delete(API_ENDPOINTS.ATTRIBUTES.OPTION(id, optionId));
     return res.data;
   }
 
@@ -72,18 +49,12 @@ class AttributesService {
   }
 
   async createGroup(payload) {
-    const res = await apiClient.post(
-      API_ENDPOINTS.ATTRIBUTE_GROUPS.ALL,
-      payload
-    );
+    const res = await apiClient.post(API_ENDPOINTS.ATTRIBUTE_GROUPS.ALL, payload);
     return res.data;
   }
 
   async updateGroup(id, payload) {
-    const res = await apiClient.patch(
-      API_ENDPOINTS.ATTRIBUTE_GROUPS.BY_ID(id),
-      payload
-    );
+    const res = await apiClient.patch(API_ENDPOINTS.ATTRIBUTE_GROUPS.BY_ID(id), payload);
     return res.data;
   }
 
@@ -108,10 +79,7 @@ class AttributesService {
   }
 
   async updateSet(id, payload) {
-    const res = await apiClient.patch(
-      API_ENDPOINTS.ATTRIBUTE_SETS.BY_ID(id),
-      payload
-    );
+    const res = await apiClient.patch(API_ENDPOINTS.ATTRIBUTE_SETS.BY_ID(id), payload);
     return res.data;
   }
 
@@ -121,10 +89,7 @@ class AttributesService {
   }
 
   async addSetAttribute(id, payload) {
-    const res = await apiClient.post(
-      API_ENDPOINTS.ATTRIBUTE_SETS.ATTRIBUTES(id),
-      payload
-    );
+    const res = await apiClient.post(API_ENDPOINTS.ATTRIBUTE_SETS.ATTRIBUTES(id), payload);
     return res.data;
   }
 
@@ -137,9 +102,7 @@ class AttributesService {
   }
 
   async removeSetAttribute(id, attributeId) {
-    const res = await apiClient.delete(
-      API_ENDPOINTS.ATTRIBUTE_SETS.ATTRIBUTE(id, attributeId)
-    );
+    const res = await apiClient.delete(API_ENDPOINTS.ATTRIBUTE_SETS.ATTRIBUTE(id, attributeId));
     return res.data;
   }
 }

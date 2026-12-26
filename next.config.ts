@@ -8,6 +8,7 @@ const sentryDisabled =
   !process.env.NEXT_PUBLIC_SENTRY_DSN;
 
 const baseConfig: NextConfig = {
+  devIndicators: false,
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   images: {
     remotePatterns: [
@@ -20,6 +21,8 @@ const baseConfig: NextConfig = {
   },
   transpilePackages: ['geist'],
   experimental: {
+    // The dev cache on disk grew past 7 GB and slowed every page while it was compacted.
+    turbopackFileSystemCacheForDev: false,
     optimizePackageImports: ['@tabler/icons-react', 'motion', 'recharts', 'date-fns']
   },
   compiler: {

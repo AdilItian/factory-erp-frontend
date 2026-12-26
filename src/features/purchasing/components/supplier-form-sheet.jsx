@@ -4,16 +4,9 @@ import { useMemo } from 'react';
 import { toast } from 'sonner';
 import { CrudFormSheet } from '@/components/erp/crud-form-sheet';
 import { compactPayload } from '@/lib/compact-payload';
-import {
-  getEntityId,
-  getEntityName,
-  isEntityActive
-} from '@/lib/entity';
+import { getEntityId, getEntityName, isEntityActive } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
-import {
-  useCreateSupplierMutation,
-  useUpdateSupplierMutation
-} from '../api/mutations';
+import { useCreateSupplierMutation, useUpdateSupplierMutation } from '../api/mutations';
 import {
   SUPPLIER_DEFAULTS,
   getSupplierFormSections,
@@ -30,37 +23,33 @@ function valuesFromSupplier(row) {
     email: row.email ?? '',
     city: row.city ?? '',
     paymentTerms: row.paymentTerms ?? '',
+    creditDays: String(row.creditDays ?? ''),
     isActive: isEntityActive(row)
   };
 }
 
 export function SupplierFormSheet({ supplier, open, onOpenChange }) {
   const isEdit = Boolean(supplier);
-  const defaultValues = useMemo(
-    () => valuesFromSupplier(supplier),
-    [supplier]
-  );
+  const defaultValues = useMemo(() => valuesFromSupplier(supplier), [supplier]);
 
-  const { mutate: createRow, isPending: isCreating } =
-    useCreateSupplierMutation({
-      onSuccess: () => {
-        toast.success('Supplier created');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to create supplier'));
-      }
-    });
-  const { mutate: updateRow, isPending: isUpdating } =
-    useUpdateSupplierMutation({
-      onSuccess: () => {
-        toast.success('Supplier updated');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to update supplier'));
-      }
-    });
+  const { mutate: createRow, isPending: isCreating } = useCreateSupplierMutation({
+    onSuccess: () => {
+      toast.success('Supplier created');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create supplier'));
+    }
+  });
+  const { mutate: updateRow, isPending: isUpdating } = useUpdateSupplierMutation({
+    onSuccess: () => {
+      toast.success('Supplier updated');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update supplier'));
+    }
+  });
 
   return (
     <CrudFormSheet
@@ -71,13 +60,6 @@ export function SupplierFormSheet({ supplier, open, onOpenChange }) {
       schema={supplierSchema}
       defaultValues={defaultValues}
       sections={getSupplierFormSections()}
-      intro={{
-        eyebrow: isEdit ? 'Editing' : 'New supplier',
-        title: isEdit
-          ? 'Update this supplier, then save.'
-          : 'Start with a short code and the trading name.',
-        description: 'Payment terms are a reminder for purchasing — not invoicing yet.'
-      }}
       onSubmit={(values) => {
         const payload = compactPayload(values);
         if (isEdit) {

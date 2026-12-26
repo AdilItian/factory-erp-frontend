@@ -35,25 +35,13 @@ export function getAuthUser() {
   const storedUser = getUser();
   const tokenUser = getUserFromJwtToken(getAccessToken());
 
-  const email =
-    storedUser?.email ??
-    storedUser?.emailAddress ??
-    tokenUser?.email ??
-    '';
+  const email = storedUser?.email ?? storedUser?.emailAddress ?? tokenUser?.email ?? '';
 
   const name =
-    storedUser?.fullName ??
-    storedUser?.name ??
-    storedUser?.username ??
-    tokenUser?.name ??
-    '';
+    storedUser?.fullName ?? storedUser?.name ?? storedUser?.username ?? tokenUser?.name ?? '';
 
   const id = String(
-    storedUser?.id ??
-      storedUser?.['_id'] ??
-      storedUser?.userId ??
-      tokenUser?.id ??
-      ''
+    storedUser?.id ?? storedUser?.['_id'] ?? storedUser?.userId ?? tokenUser?.id ?? ''
   );
 
   return {
@@ -61,10 +49,6 @@ export function getAuthUser() {
     email,
     name,
     roles: normalizeRoles(storedUser, tokenUser),
-    imageUrl:
-      storedUser?.imageUrl ??
-      storedUser?.avatar ??
-      storedUser?.profilePicture ??
-      ''
+    imageUrl: storedUser?.imageUrl ?? storedUser?.avatar ?? storedUser?.profilePicture ?? ''
   };
 }

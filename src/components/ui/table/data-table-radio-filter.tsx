@@ -92,9 +92,7 @@ export function DataTableRadioFilter<TData, TValue>({
                     isSelected ? 'border-primary' : 'border-muted-foreground'
                   )}
                 >
-                  {isSelected && (
-                    <div className='bg-primary size-2 rounded-full' />
-                  )}
+                  {isSelected && <div className='bg-primary size-2 rounded-full' />}
                 </div>
                 {option.icon && <option.icon className='size-4 shrink-0' />}
                 <span className='truncate'>{option.label}</span>

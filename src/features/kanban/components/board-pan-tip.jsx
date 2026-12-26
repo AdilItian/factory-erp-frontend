@@ -39,9 +39,8 @@ export function BoardPanTip({ className } = {}) {
     >
       <Icons.handMove className='size-3.5 shrink-0' />
       <p className='min-w-0 flex-1'>
-        Drag cards to change status. Hold{' '}
-        <span className='text-foreground font-medium'>Space</span> and drag to pan the
-        board.
+        Drag cards to change status. Hold <span className='text-foreground font-medium'>Space</span>{' '}
+        and drag to pan the board.
       </p>
       <Button
         type='button'

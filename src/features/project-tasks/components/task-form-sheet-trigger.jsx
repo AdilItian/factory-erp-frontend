@@ -14,13 +14,7 @@ export function TaskFormSheetTrigger({ projectId }) {
         <Icons.add className='mr-2 h-4 w-4' />
         Add task
       </Button>
-      {open ? (
-        <TaskFormSheet
-          projectId={projectId}
-          open={open}
-          onOpenChange={setOpen}
-        />
-      ) : null}
+      {open ? <TaskFormSheet projectId={projectId} open={open} onOpenChange={setOpen} /> : null}
     </>
   );
 }

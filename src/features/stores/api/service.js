@@ -1,18 +1,11 @@
 import apiClient from '@/lib/axios/api-client';
+import { getList } from '@/lib/api-request';
 import { API_ENDPOINTS } from '@/lib/api-endpoints';
-import { normalizePagedList, pageLimit, unwrapPayload } from '@/lib/normalize-list';
+import { unwrapPayload } from '@/lib/normalize-list';
 
 class StoresService {
-  async getStores(params = { page: 1, limit: 20 }) {
-    const res = await apiClient.get(API_ENDPOINTS.STORES.ALL, {
-      params: {
-        page: params.page ?? 1,
-        limit: pageLimit(params.limit),
-        ...(params.locationId ? { locationId: params.locationId } : {}),
-        ...(params.type ? { type: params.type } : {})
-      }
-    });
-    return normalizePagedList(res.data, params);
+  getStores(params) {
+    return getList(API_ENDPOINTS.STORES.ALL, params);
   }
 
   async getStore(id) {

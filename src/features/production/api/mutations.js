@@ -6,6 +6,7 @@ import {
   workCenterKeys,
   workOrderKeys
 } from '@/lib/query-keys';
+import { createMutationHook } from '@/lib/create-mutation-hook';
 import productionService from './service';
 
 function invalidate(queryClient, key) {
@@ -28,8 +29,7 @@ export function useUpdateWorkCenterMutation(options = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...options,
-    mutationFn: ({ id, payload }) =>
-      productionService.updateWorkCenter(id, payload),
+    mutationFn: ({ id, payload }) => productionService.updateWorkCenter(id, payload),
     onSuccess: (data, variables, context) => {
       invalidate(queryClient, workCenterKeys.all);
       options.onSuccess?.(data, variables, context);
@@ -65,8 +65,7 @@ export function useUpdateBomTemplateMutation(options = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...options,
-    mutationFn: ({ id, payload }) =>
-      productionService.updateBomTemplate(id, payload),
+    mutationFn: ({ id, payload }) => productionService.updateBomTemplate(id, payload),
     onSuccess: (data, variables, context) => {
       invalidate(queryClient, bomTemplateKeys.all);
       options.onSuccess?.(data, variables, context);
@@ -138,8 +137,7 @@ export function useRemoveBomLineMutation(options = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...options,
-    mutationFn: ({ id, lineId }) =>
-      productionService.removeBomLine(id, lineId),
+    mutationFn: ({ id, lineId }) => productionService.removeBomLine(id, lineId),
     onSuccess: (data, variables, context) => {
       invalidate(queryClient, bomKeys.all);
       options.onSuccess?.(data, variables, context);
@@ -163,8 +161,7 @@ export function useUpdateWorkOrderMutation(options = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...options,
-    mutationFn: ({ id, payload }) =>
-      productionService.updateWorkOrder(id, payload),
+    mutationFn: ({ id, payload }) => productionService.updateWorkOrder(id, payload),
     onSuccess: (data, variables, context) => {
       invalidate(queryClient, workOrderKeys.all);
       options.onSuccess?.(data, variables, context);
@@ -188,8 +185,7 @@ export function useSetWorkOrderStatusMutation(options = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...options,
-    mutationFn: ({ id, status }) =>
-      productionService.setWorkOrderStatus(id, status),
+    mutationFn: ({ id, status }) => productionService.setWorkOrderStatus(id, status),
     onSuccess: (data, variables, context) => {
       invalidate(queryClient, workOrderKeys.all);
       options.onSuccess?.(data, variables, context);
@@ -213,8 +209,7 @@ export function useUpdateGatePassMutation(options = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...options,
-    mutationFn: ({ id, payload }) =>
-      productionService.updateGatePass(id, payload),
+    mutationFn: ({ id, payload }) => productionService.updateGatePass(id, payload),
     onSuccess: (data, variables, context) => {
       invalidate(queryClient, gatePassKeys.all);
       options.onSuccess?.(data, variables, context);
@@ -238,8 +233,7 @@ export function useAddGatePassLineMutation(options = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...options,
-    mutationFn: ({ id, payload }) =>
-      productionService.addGatePassLine(id, payload),
+    mutationFn: ({ id, payload }) => productionService.addGatePassLine(id, payload),
     onSuccess: (data, variables, context) => {
       invalidate(queryClient, gatePassKeys.all);
       options.onSuccess?.(data, variables, context);
@@ -251,8 +245,7 @@ export function useRemoveGatePassLineMutation(options = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...options,
-    mutationFn: ({ id, lineId }) =>
-      productionService.removeGatePassLine(id, lineId),
+    mutationFn: ({ id, lineId }) => productionService.removeGatePassLine(id, lineId),
     onSuccess: (data, variables, context) => {
       invalidate(queryClient, gatePassKeys.all);
       options.onSuccess?.(data, variables, context);
@@ -264,11 +257,14 @@ export function useSetGatePassStatusMutation(options = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...options,
-    mutationFn: ({ id, status }) =>
-      productionService.setGatePassStatus(id, status),
+    mutationFn: ({ id, status }) => productionService.setGatePassStatus(id, status),
     onSuccess: (data, variables, context) => {
       invalidate(queryClient, gatePassKeys.all);
       options.onSuccess?.(data, variables, context);
     }
   });
 }
+
+export const useRecordOutputMutation = createMutationHook(({ id, payload }) =>
+  productionService.recordOutput(id, payload)
+);

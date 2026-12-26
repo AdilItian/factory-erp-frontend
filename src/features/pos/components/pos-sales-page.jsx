@@ -1,9 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import Link from 'next/link';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { EntityCellAction } from '@/components/erp/entity-cell-action';
 import {
   EntityList,
@@ -16,6 +14,7 @@ import {
   TableSkeleton
 } from '@/components/erp/entity-list';
 import { StatusBadge } from '@/components/erp/status-badge';
+import { LinkButton } from '@/components/ui/link-button';
 import PageContainer from '@/components/layout/page-container';
 import { Icons } from '@/components/icons';
 import {
@@ -26,10 +25,12 @@ import {
   getEntityName
 } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
+import { useLocationField } from '@/hooks/use-filter-fields';
+import { choiceField, dateField, moneyField } from '@/lib/filter-fields';
 import { useListParams } from '@/hooks/use-list-params';
 import { usePosSalesListQuery } from '../api/queries';
 import { useVoidPosSaleMutation } from '../api/mutations';
-import { formatMoney } from '../utils/cart';
+import { formatMoney } from '@/lib/format-values';
 import { printPosReceipt } from '../utils/print-receipt';
 import { PosReturnFormSheet } from './pos-return-form-sheets';
 
@@ -37,7 +38,7 @@ function lineSummary(lines = []) {
   if (!lines.length) return '—';
   return lines
     .map((line) => `${line.quantity}× ${getEntityName(line.item, line.itemId)}`)
-    .join(' · ');
+    .join(', ');
 }
 
 function CellAction({ data }) {
@@ -94,32 +95,33 @@ function CellAction({ data }) {
   );
 }
 
+const SALE_STATUS_OPTIONS = [
+  { value: 'COMPLETED', label: 'Completed' },
+  { value: 'VOIDED', label: 'Voided' }
+];
+const PAID_BY_OPTIONS = [
+  { value: 'CASH', label: 'Cash' },
+  { value: 'CARD', label: 'Card' }
+];
+
 function PosSalesTable() {
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 20
-  });
-  const { data, isPending, isError, error, refetch } =
-    usePosSalesListQuery(filters);
-  const items = data?.items ?? [];
-  const total = data?.total ?? items.length;
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const fields = [
+    choiceField('status', 'Sale status', SALE_STATUS_OPTIONS),
+    useLocationField('Outlet'),
+    choiceField('paymentMethod', 'Paid by', PAID_BY_OPTIONS),
+    dateField('soldAt', 'Sale date'),
+    moneyField('total', 'Sale total')
+  ];
+  const list = useListParams({ fields });
+  const query = usePosSalesListQuery(list.filters);
+  const items = query.data?.items ?? [];
 
   return (
     <EntityList
-      search={search}
-      onSearchChange={setSearch}
-      searchPlaceholder='Search POS sales…'
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
-      emptyMessage='No POS sales yet.'
-      isEmpty={items.length === 0}
+      list={list}
+      query={query}
+      searchPlaceholder='Sale number or item…'
+      emptyMessage='No outlet sales yet.'
     >
       <TableShell>
         <TableHeader>
@@ -138,16 +140,12 @@ function PosSalesTable() {
           {items.map((row) => (
             <TableRow key={getEntityId(row)}>
               <TableCell className='font-medium'>{row.code}</TableCell>
-              <TableCell>
-                {row.location ? codeNameLabel(row.location) : '—'}
-              </TableCell>
+              <TableCell>{row.location ? codeNameLabel(row.location) : '—'}</TableCell>
               <TableCell className='max-w-[220px] truncate text-sm'>
                 {lineSummary(row.lines)}
               </TableCell>
               <TableCell>{formatEnumLabel(row.paymentMethod)}</TableCell>
-              <TableCell className='text-right tabular-nums'>
-                {formatMoney(row.total)}
-              </TableCell>
+              <TableCell className='text-right tabular-nums'>{formatMoney(row.total)}</TableCell>
               <TableCell>{formatEntityDate(row.soldAt)}</TableCell>
               <TableCell>
                 <StatusBadge status={row.status} />
@@ -166,18 +164,18 @@ function PosSalesTable() {
 export default function PosSalesPage() {
   return (
     <PageContainer
-      pageTitle='POS sales'
+      pageTitle='Outlet sales'
       pageDescription='Completed outlet register sales. Void a sale if it was rung up in error.'
       pageHeaderAction={
         <div className='flex flex-wrap gap-2'>
-          <Button variant='outline' render={<Link href='/dashboard/sales/pos/returns' />}>
+          <LinkButton variant='outline' href='/dashboard/sales/pos/returns'>
             <Icons.refund className='mr-2 size-4' />
             Returns
-          </Button>
-          <Button render={<Link href='/dashboard/sales/pos' />}>
+          </LinkButton>
+          <LinkButton href='/dashboard/sales/pos'>
             <Icons.pos className='mr-2 size-4' />
             Open POS
-          </Button>
+          </LinkButton>
         </div>
       }
     >

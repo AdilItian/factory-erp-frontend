@@ -37,14 +37,11 @@ const SECTION_ICONS = {
   pos: Icons.pos
 };
 
-export const SOFT_LABEL_CLASS =
-  'text-muted-foreground text-[11px] font-medium tracking-[0.12em] uppercase';
-export const SOFT_FIELD_CLASS =
-  'h-10 rounded-xl border-border/70 bg-background/80 shadow-none focus-visible:ring-primary/20';
-export const SOFT_SELECT_CLASS =
-  'h-10 w-full rounded-xl border-border/70 bg-background/80 shadow-none';
+export const SOFT_LABEL_CLASS = 'text-sm font-medium';
+export const SOFT_FIELD_CLASS = 'h-10 rounded-md bg-card shadow-none focus-visible:ring-primary/20';
+export const SOFT_SELECT_CLASS = 'h-10 w-full rounded-md bg-card shadow-none';
 export const SOFT_TEXTAREA_CLASS =
-  'min-h-28 rounded-xl border-border/70 bg-background/80 shadow-none focus-visible:ring-primary/20';
+  'min-h-28 rounded-md bg-card shadow-none focus-visible:ring-primary/20';
 
 export function styleField(field) {
   const isSelect = field.type === 'select' || field.type === 'date';
@@ -62,24 +59,12 @@ export function styleField(field) {
   };
 }
 
-export function FormIntro({ eyebrow, title, description }) {
+export function FormIntro({ title, description }) {
+  if (!title && !description) return null;
   return (
-    <div className='relative overflow-hidden rounded-2xl border'>
-      <div className='from-primary/10 via-background to-background absolute inset-0 bg-gradient-to-br' />
-      <div className='bg-primary/10 absolute -top-14 -right-8 size-36 rounded-full blur-3xl' />
-      <div className='relative space-y-1 px-5 py-4'>
-        {eyebrow ? (
-          <p className='text-muted-foreground text-[11px] font-medium tracking-[0.14em] uppercase'>
-            {eyebrow}
-          </p>
-        ) : null}
-        {title ? (
-          <p className='text-sm font-medium tracking-tight'>{title}</p>
-        ) : null}
-        {description ? (
-          <p className='text-muted-foreground text-xs'>{description}</p>
-        ) : null}
-      </div>
+    <div className='text-sm'>
+      {title ? <p className='font-medium'>{title}</p> : null}
+      {description ? <p className='text-muted-foreground mt-0.5'>{description}</p> : null}
     </div>
   );
 }
@@ -99,18 +84,16 @@ export function FormSection({ section, control, errors, children }) {
     .map(styleField);
 
   return (
-    <section className='bg-card/40 overflow-hidden rounded-2xl border'>
-      <div className='bg-muted/25 border-b px-4 py-3'>
+    <section>
+      <div className='mb-4 border-b pb-3'>
         <div className='flex items-start gap-3'>
-          <div className='bg-secondary text-secondary-foreground mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border'>
-            <Icon className='text-secondary-foreground size-3.5' />
+          <div className='bg-accent text-primary flex size-10 shrink-0 items-center justify-center rounded-lg'>
+            <Icon className='size-5' />
           </div>
           <div className='min-w-0'>
-            <h3 className='text-sm font-semibold tracking-tight'>{section.title}</h3>
+            <h3 className='text-base font-semibold'>{section.title}</h3>
             {section.description ? (
-              <p className='text-muted-foreground mt-0.5 text-xs leading-relaxed'>
-                {section.description}
-              </p>
+              <p className='text-muted-foreground text-sm'>{section.description}</p>
             ) : null}
           </div>
         </div>
@@ -118,14 +101,12 @@ export function FormSection({ section, control, errors, children }) {
       {children ? (
         children
       ) : (
-        <div className='p-4'>
+        <div>
           <FormBuilder
             control={control}
             errors={errors}
             fields={fields}
-            className={cn(
-              section.columns === 2 && 'grid gap-4 space-y-0 sm:grid-cols-2'
-            )}
+            className={cn(section.columns === 2 && 'grid gap-4 space-y-0 sm:grid-cols-2')}
           />
         </div>
       )}
@@ -144,20 +125,11 @@ export function SectionedForm({
   extraPosition = 'end'
 }) {
   return (
-    <form
-      id={formId}
-      className='animate-in fade-in-0 slide-in-from-bottom-1 space-y-5 duration-300'
-      onSubmit={onSubmit}
-    >
+    <form id={formId} className='space-y-7' onSubmit={onSubmit}>
       {intro ? <FormIntro {...intro} /> : null}
       {extraPosition === 'start' ? extra : null}
       {sections.map((section) => (
-        <FormSection
-          key={section.id}
-          section={section}
-          control={control}
-          errors={errors}
-        />
+        <FormSection key={section.id} section={section} control={control} errors={errors} />
       ))}
       {extraPosition !== 'start' ? extra : null}
     </form>

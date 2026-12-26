@@ -1,4 +1,4 @@
-import { queryOptions, useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { userKeys } from '@/lib/query-keys';
 import usersService, { mapUsersToOptions } from './live-service';
 
@@ -7,6 +7,7 @@ export { mapUsersToOptions };
 export const usersListQueryOptions = (filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: userKeys.list(filters),
+    placeholderData: keepPreviousData,
     queryFn: () => usersService.getUsers(filters)
   });
 

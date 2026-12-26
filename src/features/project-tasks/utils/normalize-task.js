@@ -32,11 +32,7 @@ export function getTaskAssignee(task) {
 
 export function getTaskAssigneeId(task) {
   return String(
-    task?.assigneeId ??
-      task?.assignee_id ??
-      task?.assignee?.id ??
-      task?.assignee?.['_id'] ??
-      ''
+    task?.assigneeId ?? task?.assignee_id ?? task?.assignee?.id ?? task?.assignee?.['_id'] ?? ''
   );
 }
 
@@ -70,12 +66,7 @@ export function getAssigneeDisplayName(task, users = []) {
 
   if (!matched) return '';
 
-  const fullName = [
-    matched.firstName,
-    matched.lastName,
-    matched.first_name,
-    matched.last_name
-  ]
+  const fullName = [matched.firstName, matched.lastName, matched.first_name, matched.last_name]
     .filter(Boolean)
     .join(' ')
     .trim();
@@ -95,11 +86,7 @@ export function getAssigneeInitials(name) {
 
 export function getTaskProjectId(task) {
   return String(
-    task?.projectId ??
-      task?.project_id ??
-      task?.project?.id ??
-      task?.project?.['_id'] ??
-      ''
+    task?.projectId ?? task?.project_id ?? task?.project?.id ?? task?.project?.['_id'] ?? ''
   );
 }
 

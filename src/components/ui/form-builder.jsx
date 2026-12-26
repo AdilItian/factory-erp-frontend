@@ -9,11 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger
-} from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Select,
   SelectContent,
@@ -29,6 +25,7 @@ function PasswordInput({ field, placeholder, className }) {
   return (
     <div className='relative'>
       <Input
+        id={field.name}
         {...field}
         type={show ? 'text' : 'password'}
         placeholder={placeholder}
@@ -72,6 +69,7 @@ function DatePickerInput({ field, placeholder, className }) {
       <PopoverTrigger
         render={
           <Button
+            id={field.name}
             type='button'
             variant='outline'
             className={cn(
@@ -84,9 +82,7 @@ function DatePickerInput({ field, placeholder, className }) {
       >
         <Icons.calendar className='mr-2 size-4 shrink-0 opacity-70' />
         <span className='truncate'>
-          {selected
-            ? format(selected, 'MMM d, yyyy')
-            : placeholder || 'Pick a date'}
+          {selected ? format(selected, 'MMM d, yyyy') : placeholder || 'Pick a date'}
         </span>
       </PopoverTrigger>
       <PopoverContent className='w-auto p-0' align='start'>
@@ -128,17 +124,11 @@ function FieldInput({ field, config }) {
   }
 
   if (type === 'textarea') {
-    return <Textarea {...field} placeholder={placeholder} className={className} />;
+    return <Textarea id={field.name} {...field} placeholder={placeholder} className={className} />;
   }
 
   if (type === 'date') {
-    return (
-      <DatePickerInput
-        field={field}
-        placeholder={placeholder}
-        className={className}
-      />
-    );
+    return <DatePickerInput field={field} placeholder={placeholder} className={className} />;
   }
 
   if (type === 'select') {
@@ -149,12 +139,8 @@ function FieldInput({ field, config }) {
       })) ?? [];
 
     return (
-      <Select
-        items={selectItems}
-        onValueChange={field.onChange}
-        value={field.value || null}
-      >
-        <SelectTrigger className={className}>
+      <Select items={selectItems} onValueChange={field.onChange} value={field.value || null}>
+        <SelectTrigger id={field.name} className={className}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
@@ -179,7 +165,15 @@ function FieldInput({ field, config }) {
     );
   }
 
-  return <Input {...field} type={type ?? 'text'} placeholder={placeholder} className={className} />;
+  return (
+    <Input
+      id={field.name}
+      {...field}
+      type={type ?? 'text'}
+      placeholder={placeholder}
+      className={className}
+    />
+  );
 }
 
 /**
@@ -205,10 +199,7 @@ export default function FormBuilder({ control, errors, fields, className }) {
   return (
     <div className={cn('space-y-4', className)}>
       {fields.map((config) => (
-        <div
-          key={config.name}
-          className={cn('space-y-1.5', config.wrapperClassName)}
-        >
+        <div key={config.name} className={cn('space-y-1.5', config.wrapperClassName)}>
           {config.type !== 'checkbox' && (
             <Label htmlFor={config.name} className={config.labelClassName}>
               {config.label}

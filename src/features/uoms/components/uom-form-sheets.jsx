@@ -76,13 +76,6 @@ export function UomFormSheet({ uom, open, onOpenChange }) {
       schema={uomSchema}
       defaultValues={defaultValues}
       sections={getUomFormSections()}
-      intro={{
-        eyebrow: isEdit ? 'Editing' : 'New unit',
-        title: isEdit
-          ? 'Update this unit, then save.'
-          : 'Start with a short code, then the name people will recognise.',
-        description: 'Short codes are stored uppercase, e.g. KG.'
-      }}
       onSubmit={onSubmit}
       isPending={isCreating || isUpdating}
       isEdit={isEdit}
@@ -96,20 +89,16 @@ export function UomFormSheet({ uom, open, onOpenChange }) {
 export function ConversionFormSheet({ open, onOpenChange }) {
   const { data: uoms = [] } = useUomsOptionsQuery({ enabled: open });
   const uomOptions = useMemo(() => mapToOptions(uoms, codeNameLabel), [uoms]);
-  const sections = useMemo(
-    () => getConversionFormSections(uomOptions),
-    [uomOptions]
-  );
-  const { mutate: createConversion, isPending } =
-    useCreateUomConversionMutation({
-      onSuccess: () => {
-        toast.success('Conversion created');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to create conversion'));
-      }
-    });
+  const sections = useMemo(() => getConversionFormSections(uomOptions), [uomOptions]);
+  const { mutate: createConversion, isPending } = useCreateUomConversionMutation({
+    onSuccess: () => {
+      toast.success('Conversion created');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create conversion'));
+    }
+  });
 
   return (
     <CrudFormSheet
@@ -120,12 +109,6 @@ export function ConversionFormSheet({ open, onOpenChange }) {
       schema={conversionSchema}
       defaultValues={{ fromUomId: '', toUomId: '', factor: '' }}
       sections={sections}
-      intro={{
-        eyebrow: 'New conversion',
-        title: 'Map one unit onto another.',
-        description:
-          'Factor is how many to-units make one from-unit, e.g. 1 KG = 1000 G.'
-      }}
       onSubmit={(values) => createConversion(compactPayload(values))}
       isPending={isPending}
       formId='uom-conversion-form'

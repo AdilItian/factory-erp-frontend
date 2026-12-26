@@ -20,8 +20,7 @@ export function useUpdateLocationMutation(options = {}) {
 
   return useMutation({
     ...options,
-    mutationFn: ({ id, payload }) =>
-      locationsService.updateLocation(id, payload),
+    mutationFn: ({ id, payload }) => locationsService.updateLocation(id, payload),
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: locationKeys.all });
       options.onSuccess?.(data, variables, context);

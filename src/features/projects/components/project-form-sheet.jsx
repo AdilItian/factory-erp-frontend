@@ -19,10 +19,7 @@ import { Icons } from '@/components/icons';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useUsersOptionsQuery } from '@/features/users/api/management-queries';
 import { mapUsersToOptions } from '@/features/users/api/live-service';
-import {
-  useCreateProjectMutation,
-  useUpdateProjectMutation
-} from '../api/mutations';
+import { useCreateProjectMutation, useUpdateProjectMutation } from '../api/mutations';
 import {
   UPDATE_PROJECT_FIELDS,
   createProjectSchema,
@@ -53,10 +50,7 @@ export function ProjectFormSheet({ project, open, onOpenChange }) {
 
   const managerOptions = useMemo(() => mapUsersToOptions(users), [users]);
 
-  const createFields = useMemo(
-    () => getCreateProjectFields(managerOptions),
-    [managerOptions]
-  );
+  const createFields = useMemo(() => getCreateProjectFields(managerOptions), [managerOptions]);
 
   const {
     control,
@@ -68,28 +62,26 @@ export function ProjectFormSheet({ project, open, onOpenChange }) {
     defaultValues: CREATE_DEFAULTS
   });
 
-  const { mutate: createProject, isPending: isCreating } =
-    useCreateProjectMutation({
-      onSuccess: () => {
-        toast.success('Project created');
-        reset(CREATE_DEFAULTS);
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to create project'));
-      }
-    });
+  const { mutate: createProject, isPending: isCreating } = useCreateProjectMutation({
+    onSuccess: () => {
+      toast.success('Project created');
+      reset(CREATE_DEFAULTS);
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create project'));
+    }
+  });
 
-  const { mutate: updateProject, isPending: isUpdating } =
-    useUpdateProjectMutation({
-      onSuccess: () => {
-        toast.success('Project updated');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to update project'));
-      }
-    });
+  const { mutate: updateProject, isPending: isUpdating } = useUpdateProjectMutation({
+    onSuccess: () => {
+      toast.success('Project updated');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update project'));
+    }
+  });
 
   const isPending = isCreating || isUpdating;
 
@@ -131,9 +123,7 @@ export function ProjectFormSheet({ project, open, onOpenChange }) {
     createProject({
       name: values.name.trim(),
       status: values.status || 'ACTIVE',
-      ...(values.description?.trim()
-        ? { description: values.description.trim() }
-        : {}),
+      ...(values.description?.trim() ? { description: values.description.trim() } : {}),
       ...(managerId ? { projectManagerIds: [managerId] } : {})
     });
   }

@@ -27,7 +27,7 @@ export function valuesFromTemplateApply(template, outputQty = '1') {
   const qty = String(outputQty || '1');
   return {
     code: '',
-    name: `${getEntityName(template)} · ${qty} pc`,
+    name: `${getEntityName(template)}, ${qty} pc`,
     itemId: refId(template.itemId) || refId(template.item),
     version: '1',
     outputQty: qty,

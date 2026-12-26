@@ -1,18 +1,11 @@
 import apiClient from '@/lib/axios/api-client';
+import { getList } from '@/lib/api-request';
 import { API_ENDPOINTS } from '@/lib/api-endpoints';
-import { normalizeArray, normalizePagedList, pageLimit, unwrapPayload } from '@/lib/normalize-list';
+import { normalizeArray, unwrapPayload } from '@/lib/normalize-list';
 
 class LocationsService {
-  async getLocations(params = { page: 1, limit: 20 }) {
-    const res = await apiClient.get(API_ENDPOINTS.LOCATIONS.ALL, {
-      params: {
-        page: params.page ?? 1,
-        limit: pageLimit(params.limit),
-        ...(params.search ? { search: params.search } : {}),
-        ...(params.type ? { type: params.type } : {})
-      }
-    });
-    return normalizePagedList(res.data, params);
+  getLocations(params) {
+    return getList(API_ENDPOINTS.LOCATIONS.ALL, params);
   }
 
   async getMyLocations() {
@@ -51,9 +44,7 @@ class LocationsService {
   }
 
   async removeUser(id, userId) {
-    const res = await apiClient.delete(
-      API_ENDPOINTS.LOCATIONS.REMOVE_USER(id, userId)
-    );
+    const res = await apiClient.delete(API_ENDPOINTS.LOCATIONS.REMOVE_USER(id, userId));
     return res.data;
   }
 }

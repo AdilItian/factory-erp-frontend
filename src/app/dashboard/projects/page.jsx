@@ -1,7 +1,7 @@
 import ProjectsManagementPage from '@/features/projects/components/projects-management-page';
 
 export const metadata = {
-  title: 'Dashboard: Projects'
+  title: 'Projects'
 };
 
 export default function ProjectsPage() {

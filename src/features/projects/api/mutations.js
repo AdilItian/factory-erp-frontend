@@ -20,8 +20,7 @@ export function useUpdateProjectMutation(options = {}) {
 
   return useMutation({
     ...options,
-    mutationFn: ({ projectId, payload }) =>
-      projectsService.updateProject(projectId, payload),
+    mutationFn: ({ projectId, payload }) => projectsService.updateProject(projectId, payload),
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: projectKeys.all });
       options.onSuccess?.(data, variables, context);
@@ -61,8 +60,7 @@ export function useRemoveProjectManagerMutation(options = {}) {
 
   return useMutation({
     ...options,
-    mutationFn: ({ projectId, userId }) =>
-      projectsService.removeManager(projectId, userId),
+    mutationFn: ({ projectId, userId }) => projectsService.removeManager(projectId, userId),
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: projectKeys.all });
       options.onSuccess?.(data, variables, context);

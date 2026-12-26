@@ -1,16 +1,11 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
-import {
-  attributeGroupKeys,
-  attributeKeys,
-  attributeSetKeys
-} from '@/lib/query-keys';
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
+import { attributeGroupKeys, attributeKeys, attributeSetKeys } from '@/lib/query-keys';
 import attributesService from './service';
 
-export const attributesListQueryOptions = (
-  filters = { page: 1, limit: 20 }
-) =>
+export const attributesListQueryOptions = (filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: attributeKeys.list(filters),
+    placeholderData: keepPreviousData,
     queryFn: () => attributesService.getAttributes(filters)
   });
 

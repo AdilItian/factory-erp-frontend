@@ -5,10 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Icons } from '@/components/icons';
-import {
-  SOFT_FIELD_CLASS,
-  SOFT_LABEL_CLASS
-} from '@/components/erp/form-sections';
+import { SOFT_FIELD_CLASS, SOFT_LABEL_CLASS } from '@/components/erp/form-sections';
 import {
   codeNameLabel,
   formatEntityDate,
@@ -17,7 +14,7 @@ import {
   getEntityName
 } from '@/lib/entity';
 import { cn } from '@/lib/utils';
-import { formatMoney } from '../utils/cart';
+import { formatMoney } from '@/lib/format-values';
 import { usePosCompletedSalesOptionsQuery } from '../api/queries';
 import { matchesSaleSearch } from '../constants/pos-return-form-config';
 
@@ -25,7 +22,7 @@ function lineSummary(lines = []) {
   if (!lines.length) return 'No items';
   return lines
     .map((line) => `${line.quantity}× ${getEntityName(line.item, line.itemId)}`)
-    .join(' · ');
+    .join(', ');
 }
 
 function SelectedSaleCard({ sale, onClear, locked }) {
@@ -33,37 +30,20 @@ function SelectedSaleCard({ sale, onClear, locked }) {
     <div className='bg-muted/30 space-y-2 rounded-xl border px-4 py-3'>
       <div className='flex items-start justify-between gap-3'>
         <div className='min-w-0'>
-          <p className='text-muted-foreground text-[11px] font-medium tracking-[0.12em] uppercase'>
-            Original sale
-          </p>
-          <p className='mt-1 text-sm font-semibold tracking-tight'>
-            {sale.code}
-          </p>
+          <p className='text-muted-foreground text-xs font-medium'>Original sale</p>
+          <p className='mt-1 text-sm font-semibold tracking-tight'>{sale.code}</p>
           <p className='text-muted-foreground mt-0.5 text-xs'>
-            {sale.location ? codeNameLabel(sale.location) : '—'} ·{' '}
-            {formatEntityDate(sale.soldAt)}
+            {sale.location ? codeNameLabel(sale.location) : '—'} · {formatEntityDate(sale.soldAt)}
           </p>
         </div>
         <div className='text-right'>
-          <p className='text-base font-semibold tabular-nums'>
-            {formatMoney(sale.total)}
-          </p>
-          <p className='text-muted-foreground text-xs'>
-            {formatEnumLabel(sale.paymentMethod)}
-          </p>
+          <p className='text-base font-semibold tabular-nums'>{formatMoney(sale.total)}</p>
+          <p className='text-muted-foreground text-xs'>{formatEnumLabel(sale.paymentMethod)}</p>
         </div>
       </div>
-      <p className='text-muted-foreground truncate text-xs'>
-        {lineSummary(sale.lines)}
-      </p>
+      <p className='text-muted-foreground truncate text-xs'>{lineSummary(sale.lines)}</p>
       {!locked ? (
-        <Button
-          type='button'
-          variant='ghost'
-          size='sm'
-          className='-ml-2 h-8'
-          onClick={onClear}
-        >
+        <Button type='button' variant='ghost' size='sm' className='-ml-2 h-8' onClick={onClear}>
           <Icons.search className='mr-1.5 size-3.5' />
           Search another sale
         </Button>
@@ -72,13 +52,7 @@ function SelectedSaleCard({ sale, onClear, locked }) {
   );
 }
 
-export function SaleSearchAssist({
-  value,
-  onSelect,
-  onClear,
-  locked = false,
-  error
-}) {
+export function SaleSearchAssist({ value, onSelect, onClear, locked = false, error }) {
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const { data: sales = [], isPending } = usePosCompletedSalesOptionsQuery();
@@ -90,18 +64,16 @@ export function SaleSearchAssist({
 
   const results = useMemo(() => {
     if (selected || locked) return [];
-    const filtered = sales.filter((sale) =>
-      matchesSaleSearch(sale, deferredQuery)
-    );
+    const filtered = sales.filter((sale) => matchesSaleSearch(sale, deferredQuery));
     return filtered.slice(0, 8);
   }, [sales, deferredQuery, selected, locked]);
 
   function selectExactMatch(raw) {
-    const needle = String(raw ?? '').trim().toLowerCase();
+    const needle = String(raw ?? '')
+      .trim()
+      .toLowerCase();
     if (!needle) return false;
-    const match = sales.find(
-      (sale) => String(sale.code ?? '').toLowerCase() === needle
-    );
+    const match = sales.find((sale) => String(sale.code ?? '').toLowerCase() === needle);
     if (!match) return false;
     onSelect(match);
     setQuery('');
@@ -110,11 +82,11 @@ export function SaleSearchAssist({
 
   useEffect(() => {
     if (selected || locked || isPending) return;
-    const needle = String(deferredQuery ?? '').trim().toLowerCase();
+    const needle = String(deferredQuery ?? '')
+      .trim()
+      .toLowerCase();
     if (!needle) return;
-    const match = sales.find(
-      (sale) => String(sale.code ?? '').toLowerCase() === needle
-    );
+    const match = sales.find((sale) => String(sale.code ?? '').toLowerCase() === needle);
     if (!match) return;
     onSelect(match);
     setQuery('');
@@ -166,19 +138,14 @@ export function SaleSearchAssist({
           />
         </div>
         <p className='text-muted-foreground text-xs'>
-          Scan the barcode on the customer receipt, or search by sale code /
-          outlet.
+          Scan the barcode on the customer receipt, or search by sale code / outlet.
         </p>
-        {error ? (
-          <p className='text-destructive text-xs'>{error}</p>
-        ) : null}
+        {error ? <p className='text-destructive text-xs'>{error}</p> : null}
       </div>
 
       <div className='overflow-hidden rounded-xl border'>
         {isPending ? (
-          <p className='text-muted-foreground px-4 py-6 text-center text-sm'>
-            Loading sales…
-          </p>
+          <p className='text-muted-foreground px-4 py-6 text-center text-sm'>Loading sales…</p>
         ) : results.length === 0 ? (
           <p className='text-muted-foreground px-4 py-6 text-center text-sm'>
             {deferredQuery.trim()
@@ -186,12 +153,12 @@ export function SaleSearchAssist({
               : 'Scan the receipt barcode, or type a sale code to find it.'}
           </p>
         ) : (
-          <ul className='divide-border max-h-64 divide-y overflow-y-auto'>
+          <ul className='max-h-64 space-y-1 overflow-y-auto p-2'>
             {results.map((sale) => (
               <li key={getEntityId(sale)}>
                 <button
                   type='button'
-                  className='hover:bg-muted/40 flex w-full items-start gap-3 px-4 py-3 text-left transition-colors'
+                  className='hover:bg-muted/40 flex w-full items-start gap-3 rounded-md px-3 py-2.5 text-left transition-colors'
                   onClick={() => onSelect(sale)}
                 >
                   <Icons.receipt className='text-muted-foreground mt-0.5 size-4 shrink-0' />

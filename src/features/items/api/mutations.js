@@ -54,8 +54,7 @@ export function useUpdateItemCategoryMutation(options = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...options,
-    mutationFn: ({ id, payload }) =>
-      itemsService.updateCategory(id, payload),
+    mutationFn: ({ id, payload }) => itemsService.updateCategory(id, payload),
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: itemCategoryKeys.all });
       options.onSuccess?.(data, variables, context);

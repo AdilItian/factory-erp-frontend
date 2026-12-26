@@ -38,6 +38,11 @@ export const itemSchema = z.object({
   barcode: z.string().optional(),
   purchasePrice: z.string().optional(),
   salesPrice: z.string().optional(),
+  retailPrice: z.string().optional(),
+  supplierId: z.string().optional(),
+  reorderLevel: z.string().optional(),
+  reorderQty: z.string().optional(),
+  leadTimeDays: z.string().optional(),
   isTemplate: z.boolean(),
   isActive: z.boolean()
 });
@@ -56,6 +61,11 @@ export const ITEM_DEFAULTS = {
   barcode: '',
   purchasePrice: '',
   salesPrice: '',
+  retailPrice: '',
+  supplierId: '__none__',
+  reorderLevel: '',
+  reorderQty: '',
+  leadTimeDays: '',
   isTemplate: false,
   isActive: true
 };
@@ -63,7 +73,8 @@ export const ITEM_DEFAULTS = {
 export function getItemFields({
   categoryOptions = [],
   uomOptions = [],
-  setOptions = []
+  setOptions = [],
+  supplierOptions = []
 } = {}) {
   return [
     { name: 'code', label: 'SKU', type: 'text', placeholder: 'TSHIRT-BASIC' },
@@ -124,8 +135,19 @@ export function getItemFields({
       options: TRACKING_OPTIONS
     },
     { name: 'barcode', label: 'Barcode', type: 'text', placeholder: '8901234567890' },
-    { name: 'purchasePrice', label: 'Purchase price', type: 'text', placeholder: '450.00' },
-    { name: 'salesPrice', label: 'Sales price', type: 'text', placeholder: '1299.00' },
+    { name: 'purchasePrice', label: 'Purchase price', type: 'text', placeholder: '450' },
+    { name: 'salesPrice', label: 'Wholesale price', type: 'text', placeholder: '940' },
+    { name: 'retailPrice', label: 'Outlet price', type: 'text', placeholder: '1490' },
+    {
+      name: 'supplierId',
+      label: 'Usual supplier',
+      type: 'select',
+      placeholder: 'None',
+      options: [{ label: 'None', value: '__none__' }, ...supplierOptions]
+    },
+    { name: 'reorderLevel', label: 'Reorder when below', type: 'text', placeholder: '250' },
+    { name: 'reorderQty', label: 'Usual order quantity', type: 'text', placeholder: '600' },
+    { name: 'leadTimeDays', label: 'Days to arrive', type: 'text', placeholder: '8' },
     {
       name: 'isTemplate',
       label: 'Template',
@@ -151,13 +173,7 @@ export function getItemFormSections(options = {}) {
       title: 'Item',
       description: 'SKU, name, and where it sits in the catalogue.',
       icon: 'package',
-      fields: [
-        byName.code,
-        byName.name,
-        byName.type,
-        byName.categoryId,
-        byName.description
-      ],
+      fields: [byName.code, byName.name, byName.type, byName.categoryId, byName.description],
       columns: 2
     },
     {
@@ -177,15 +193,26 @@ export function getItemFormSections(options = {}) {
     },
     {
       id: 'pricing',
-      title: 'Pricing & flags',
-      description: 'Optional prices and whether this row holds stock.',
+      title: 'Prices',
+      description: 'What you pay for it and what you sell it for.',
+      icon: 'tags',
+      fields: [byName.purchasePrice, byName.salesPrice, byName.retailPrice],
+      columns: 2
+    },
+    {
+      id: 'reorder',
+      title: 'Buying and reordering',
+      description: 'You get an alert when stock falls below this level.',
+      icon: 'purchaseOrder',
+      fields: [byName.supplierId, byName.reorderLevel, byName.reorderQty, byName.leadTimeDays],
+      columns: 2
+    },
+    {
+      id: 'status',
+      title: 'Status',
+      description: 'Whether this item can be used and holds stock.',
       icon: 'settings',
-      fields: [
-        byName.purchasePrice,
-        byName.salesPrice,
-        byName.isTemplate,
-        byName.isActive
-      ],
+      fields: [byName.isTemplate, byName.isActive],
       columns: 2
     }
   ];
@@ -209,10 +236,7 @@ export const CATEGORY_DEFAULTS = {
   isActive: true
 };
 
-export function getCategoryFields({
-  parentOptions = [],
-  setOptions = []
-} = {}) {
+export function getCategoryFields({ parentOptions = [], setOptions = [] } = {}) {
   return [
     { name: 'code', label: 'Code', type: 'text', placeholder: 'FABRIC' },
     { name: 'name', label: 'Name', type: 'text', placeholder: 'Fabric' },

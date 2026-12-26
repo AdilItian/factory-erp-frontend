@@ -94,7 +94,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
             <div className='flex items-center gap-2'>
               <h3
                 className={cn(
-                  'text-[15px] leading-tight font-semibold',
+                  'text-sm leading-tight font-semibold',
                   isUnread ? 'text-foreground' : 'text-muted-foreground'
                 )}
               >
@@ -106,8 +106,8 @@ export const NotificationCard: FC<NotificationCardProps> = ({
             {/* Description */}
             <p
               className={cn(
-                'mb-0 text-[13px]',
-                isUnread ? 'text-muted-foreground' : 'text-muted-foreground/60'
+                'mb-0 text-xs',
+                isUnread ? 'text-muted-foreground' : 'text-muted-foreground'
               )}
             >
               {body}
@@ -176,7 +176,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
 
           {/* Timestamp */}
           {createdAt && (
-            <span className='text-muted-foreground/60 inline-block text-[11px]'>
+            <span className='text-muted-foreground inline-block text-xs'>
               {formatDate(createdAt)}
             </span>
           )}

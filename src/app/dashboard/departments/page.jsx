@@ -1,7 +1,7 @@
 import DepartmentsManagementPage from '@/features/departments/components/departments-management-page';
 
 export const metadata = {
-  title: 'Dashboard: Departments'
+  title: 'Departments'
 };
 
 export default function DepartmentsPage() {

@@ -1,110 +1,97 @@
 'use client';
 
-import { Suspense } from 'react';
-import {
-  EntityList,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  TableShell,
-  TableSkeleton
-} from '@/components/erp/entity-list';
+import { useItemField, useStoreField } from '@/hooks/use-filter-fields';
+import { choiceField, dateField } from '@/lib/filter-fields';
+import { ITEM_TYPE_OPTIONS } from '@/features/items/constants/item-form-config';
+import { RecordLink } from '@/components/erp/record-link';
+import { RecordList } from '@/components/erp/record-list';
 import PageContainer from '@/components/layout/page-container';
-import {
-  codeNameLabel,
-  formatEntityDate,
-  formatEnumLabel,
-  getEntityId
-} from '@/lib/entity';
-import { useListParams } from '@/hooks/use-list-params';
+import { formatMoney, formatQuantity, formatTime } from '@/lib/format-values';
+import { cn } from '@/lib/utils';
 import { useLedgerQuery } from '../api/queries';
+import {
+  MOVEMENT_ENTITIES,
+  MOVEMENT_TYPE_OPTIONS,
+  MOVEMENT_TYPES
+} from '../constants/inventory-form-config';
 
-function LedgerTable() {
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 50
-  });
-  const { data, isPending, isError, error, refetch } = useLedgerQuery({
-    ...filters,
-    limit: perPage
-  });
-  const items = (data?.items ?? []).filter((row) => {
-    const query = search.trim().toLowerCase();
-    if (!query) return true;
-    const haystack = `${row.item?.name ?? ''} ${row.item?.code ?? ''} ${row.store?.name ?? ''} ${row.movementType ?? ''}`.toLowerCase();
-    return haystack.includes(query);
-  });
-  const total = search.trim() ? items.length : (data?.total ?? items.length);
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
-
-  return (
-    <EntityList
-      search={search}
-      onSearchChange={setSearch}
-      searchPlaceholder='Filter movements…'
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
-      emptyMessage='No stock movements yet.'
-      isEmpty={items.length === 0}
-    >
-      <TableShell>
-        <TableHeader>
-          <TableRow>
-            <TableHead>When</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead>Item</TableHead>
-            <TableHead>Store</TableHead>
-            <TableHead className='text-right'>Qty</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {items.map((row) => (
-            <TableRow
-              key={
-                getEntityId(row) ||
-                `${row.postedAt}-${row.itemId}-${row.storeId}`
-              }
-            >
-              <TableCell className='text-muted-foreground whitespace-nowrap text-xs'>
-                {formatEntityDate(row.postedAt ?? row.createdAt)}
-              </TableCell>
-              <TableCell className='text-muted-foreground'>
-                {formatEnumLabel(row.movementType ?? row.type)}
-              </TableCell>
-              <TableCell>
-                {row.item ? codeNameLabel(row.item) : row.itemId || '—'}
-              </TableCell>
-              <TableCell>
-                {row.store ? codeNameLabel(row.store) : row.storeId || '—'}
-              </TableCell>
-              <TableCell className='text-right tabular-nums font-medium'>
-                {row.quantity ?? row.qty ?? '—'}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </TableShell>
-    </EntityList>
-  );
-}
+const COLUMNS = [
+  { key: 'when', header: 'When', render: (row) => formatTime(row.postedAt) },
+  {
+    key: 'type',
+    header: 'What happened',
+    className: 'min-w-28 whitespace-normal',
+    render: (row) => MOVEMENT_TYPES[row.movementType] ?? row.movementType
+  },
+  {
+    key: 'item',
+    header: 'Item',
+    className: 'min-w-32 whitespace-normal',
+    render: (row) => (
+      <RecordLink entity='items' id={row.itemId}>
+        {row.item?.name}
+      </RecordLink>
+    )
+  },
+  {
+    key: 'store',
+    header: 'Store',
+    className: 'min-w-28 whitespace-normal',
+    render: (row) => row.store?.name ?? '—'
+  },
+  {
+    key: 'batch',
+    header: 'Batch',
+    render: (row) => (
+      <RecordLink entity='batches' id={row.batch?.id}>
+        {row.batch?.code ?? '—'}
+      </RecordLink>
+    )
+  },
+  {
+    key: 'ref',
+    header: 'Because of',
+    render: (row) => (
+      <RecordLink entity={MOVEMENT_ENTITIES[row.refType]} id={row.refId}>
+        {row.refCode ?? '—'}
+      </RecordLink>
+    )
+  },
+  {
+    key: 'quantity',
+    header: 'Quantity',
+    align: 'right',
+    render: (row) => (
+      <span className={cn('font-medium', row.quantity > 0 && 'text-success')}>
+        {row.quantity > 0 ? '+' : ''}
+        {formatQuantity(row.quantity, row.item?.uom)}
+      </span>
+    )
+  },
+  { key: 'value', header: 'Value', align: 'right', render: (row) => formatMoney(row.value) }
+];
 
 export default function InventoryLedgerPage() {
+  const fields = [
+    choiceField('movementType', 'What happened', MOVEMENT_TYPE_OPTIONS),
+    dateField('at', 'Date'),
+    useStoreField(),
+    choiceField('itemType', 'Item type', ITEM_TYPE_OPTIONS),
+    useItemField()
+  ];
+
   return (
     <PageContainer
       pageTitle='Stock movements'
-      pageDescription='Append-only ledger, newest first.'
+      pageDescription='Every time stock came in, went out or changed place, newest first. Entries are never edited or removed.'
     >
-      <Suspense fallback={<TableSkeleton />}>
-        <LedgerTable />
-      </Suspense>
+      <RecordList
+        fields={fields}
+        useRows={useLedgerQuery}
+        columns={COLUMNS}
+        searchPlaceholder='Item, batch, store or order number…'
+        emptyMessage='No stock has moved yet.'
+      />
     </PageContainer>
   );
 }

@@ -18,10 +18,7 @@ import FormBuilder from '@/components/ui/form-builder';
 import { Icons } from '@/components/icons';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useCreateRoleMutation } from '../api/mutations';
-import {
-  CREATE_ROLE_FIELDS,
-  createRoleSchema
-} from '../constants/role-form-config';
+import { CREATE_ROLE_FIELDS, createRoleSchema } from '../constants/role-form-config';
 
 const DEFAULT_VALUES = {
   name: '',
@@ -59,9 +56,7 @@ export function RoleFormSheet({ open, onOpenChange }) {
   function onSubmit(values) {
     createRole({
       name: values.name.trim(),
-      ...(values.description?.trim()
-        ? { description: values.description.trim() }
-        : {})
+      ...(values.description?.trim() ? { description: values.description.trim() } : {})
     });
   }
 
@@ -71,8 +66,8 @@ export function RoleFormSheet({ open, onOpenChange }) {
         <SheetHeader>
           <SheetTitle>New role</SheetTitle>
           <SheetDescription>
-            Create a role that can be assigned to users. Use a snake_case name
-            like <span className='text-foreground font-medium'>project_manager</span>.
+            Create a role that can be assigned to users. Use a snake_case name like{' '}
+            <span className='text-foreground font-medium'>project_manager</span>.
           </SheetDescription>
         </SheetHeader>
 
@@ -81,11 +76,7 @@ export function RoleFormSheet({ open, onOpenChange }) {
           className='flex-1 space-y-4 overflow-auto py-2'
           onSubmit={handleSubmit(onSubmit)}
         >
-          <FormBuilder
-            control={control}
-            errors={errors}
-            fields={CREATE_ROLE_FIELDS}
-          />
+          <FormBuilder control={control} errors={errors} fields={CREATE_ROLE_FIELDS} />
         </form>
 
         <SheetFooter>

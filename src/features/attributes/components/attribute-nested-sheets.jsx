@@ -50,11 +50,6 @@ export function AttributeOptionsSheet({ attribute, open, onOpenChange }) {
       schema={optionSchema}
       defaultValues={{ code: '', label: '' }}
       sections={getOptionFormSections()}
-      intro={{
-        eyebrow: 'New option',
-        title: 'Add one value at a time.',
-        description: 'Codes are stored uppercase — keep them short and stable.'
-      }}
       listTitle='On this attribute'
       listDescription='Remove a value if items should no longer use it.'
       listIcon='tags'
@@ -70,7 +65,7 @@ export function AttributeOptionsSheet({ attribute, open, onOpenChange }) {
           className='flex items-center justify-between gap-3 px-4 py-2.5'
         >
           <p className='min-w-0 truncate text-sm'>
-            <span className='font-mono text-xs'>{option.code}</span>
+            <span className='text-xs'>{option.code}</span>
             <span className='text-muted-foreground'> · {option.label}</span>
           </p>
           <Button
@@ -96,14 +91,8 @@ export function AttributeOptionsSheet({ attribute, open, onOpenChange }) {
 export function SetAttributesSheet({ set, open, onOpenChange }) {
   const setId = getEntityId(set);
   const { data: attributes = [] } = useAttributesOptionsQuery({ enabled: open });
-  const attributeOptions = useMemo(
-    () => mapToOptions(attributes, codeNameLabel),
-    [attributes]
-  );
-  const sections = useMemo(
-    () => getSetAttributeFormSections(attributeOptions),
-    [attributeOptions]
-  );
+  const attributeOptions = useMemo(() => mapToOptions(attributes, codeNameLabel), [attributes]);
+  const sections = useMemo(() => getSetAttributeFormSections(attributeOptions), [attributeOptions]);
   const linked = set?.attributes ?? set?.setAttributes ?? [];
 
   const { mutate: addAttribute, isPending } = useAddSetAttributeMutation({
@@ -128,11 +117,6 @@ export function SetAttributesSheet({ set, open, onOpenChange }) {
       schema={addSetAttributeSchema}
       defaultValues={{ attributeId: '', isRequired: false }}
       sections={sections}
-      intro={{
-        eyebrow: 'Set member',
-        title: 'Link one attribute at a time.',
-        description: 'Required attributes must be filled when this set is used on an item.'
-      }}
       listTitle='In this set'
       listDescription='Remove an attribute if this family no longer needs it.'
       listIcon='boxes'
@@ -146,10 +130,7 @@ export function SetAttributesSheet({ set, open, onOpenChange }) {
         const attr = item.attribute ?? item;
         const attrId = getEntityId(attr) || item.attributeId;
         return (
-          <div
-            key={attrId}
-            className='flex items-center justify-between gap-3 px-4 py-2.5'
-          >
+          <div key={attrId} className='flex items-center justify-between gap-3 px-4 py-2.5'>
             <p className='min-w-0 truncate text-sm'>{codeNameLabel(attr)}</p>
             <Button
               type='button'

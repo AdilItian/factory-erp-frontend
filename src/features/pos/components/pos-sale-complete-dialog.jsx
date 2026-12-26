@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Icons } from '@/components/icons';
 import { codeNameLabel, formatEnumLabel } from '@/lib/entity';
-import { formatMoney } from '../utils/cart';
+import { formatMoney } from '@/lib/format-values';
 import { printPosReceipt } from '../utils/print-receipt';
 import { toast } from 'sonner';
 
@@ -31,8 +31,7 @@ export function PosSaleCompleteDialog({ sale, open, onOpenChange }) {
         <DialogHeader>
           <DialogTitle>Sale complete</DialogTitle>
           <DialogDescription>
-            {sale.code} · {formatEnumLabel(sale.paymentMethod)} ·{' '}
-            {formatMoney(sale.total)}
+            {sale.code} · {formatEnumLabel(sale.paymentMethod)} · {formatMoney(sale.total)}
           </DialogDescription>
         </DialogHeader>
 
@@ -49,9 +48,7 @@ export function PosSaleCompleteDialog({ sale, open, onOpenChange }) {
           </div>
           <div className='flex justify-between gap-3'>
             <span className='text-muted-foreground'>Total</span>
-            <span className='font-semibold tabular-nums'>
-              {formatMoney(sale.total)}
-            </span>
+            <span className='font-semibold tabular-nums'>{formatMoney(sale.total)}</span>
           </div>
           {sale.paymentMethod === 'CASH' ? (
             <div className='text-muted-foreground flex justify-between gap-3 text-xs'>

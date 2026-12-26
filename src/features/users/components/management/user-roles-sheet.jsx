@@ -17,20 +17,9 @@ import LoadingButton from '@/components/ui/loading-button';
 import { Icons } from '@/components/icons';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useRolesQuery } from '@/features/roles/api/queries';
-import {
-  useAssignRoleMutation,
-  useRevokeRoleMutation
-} from '@/features/roles/api/mutations';
-import {
-  getRoleDescription,
-  getRoleId,
-  getRoleName
-} from '@/features/roles/utils/normalize-role';
-import {
-  getUserDisplayName,
-  getUserId,
-  getUserRoleIdSet
-} from '../../utils/normalize-user';
+import { useAssignRoleMutation, useRevokeRoleMutation } from '@/features/roles/api/mutations';
+import { getRoleDescription, getRoleId, getRoleName } from '@/features/roles/utils/normalize-role';
+import { getUserDisplayName, getUserId, getUserRoleIdSet } from '../../utils/normalize-user';
 
 export function UserRolesSheet({ user, open, onOpenChange }) {
   const userId = getUserId(user);
@@ -41,10 +30,7 @@ export function UserRolesSheet({ user, open, onOpenChange }) {
     enabled: open
   });
 
-  const assignedRoleIds = useMemo(
-    () => getUserRoleIdSet(user, roles),
-    [user, roles]
-  );
+  const assignedRoleIds = useMemo(() => getUserRoleIdSet(user, roles), [user, roles]);
 
   const { mutate: assignRole, isPending: isAssigning } = useAssignRoleMutation({
     onSuccess: (_data, variables) => {
@@ -113,10 +99,7 @@ export function UserRolesSheet({ user, open, onOpenChange }) {
               const isBusy = pendingRoleId === roleId && isMutating;
 
               return (
-                <div
-                  key={roleId}
-                  className='bg-card flex items-start gap-3 rounded-xl border p-3'
-                >
+                <div key={roleId} className='bg-card flex items-start gap-3 rounded-xl border p-3'>
                   <Checkbox
                     id={`user-role-${roleId}`}
                     checked={checked}
@@ -126,10 +109,7 @@ export function UserRolesSheet({ user, open, onOpenChange }) {
                   />
                   <div className='min-w-0 flex-1 space-y-1'>
                     <div className='flex flex-wrap items-center gap-2'>
-                      <Label
-                        htmlFor={`user-role-${roleId}`}
-                        className='cursor-pointer font-medium'
-                      >
+                      <Label htmlFor={`user-role-${roleId}`} className='cursor-pointer font-medium'>
                         {roleName}
                       </Label>
                       {checked ? <Badge variant='secondary'>Assigned</Badge> : null}

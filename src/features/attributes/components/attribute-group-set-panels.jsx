@@ -13,39 +13,30 @@ import {
   TableRow,
   TableShell
 } from '@/components/erp/entity-list';
-import {
-  codeNameLabel,
-  getEntityId,
-  getEntityName,
-  isEntityActive
-} from '@/lib/entity';
+import { codeNameLabel, getEntityId, getEntityName, isEntityActive } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { Icons } from '@/components/icons';
-import {
-  useAttributeGroupsQuery,
-  useAttributeSetsQuery
-} from '../api/queries';
-import {
-  useDeleteAttributeGroupMutation,
-  useDeleteAttributeSetMutation
-} from '../api/mutations';
+import { useAttributeGroupsQuery, useAttributeSetsQuery } from '../api/queries';
+import { useDeleteAttributeGroupMutation, useDeleteAttributeSetMutation } from '../api/mutations';
+import { useListParams } from '@/hooks/use-list-params';
+import { useLocalList } from '@/hooks/use-local-list';
+import { activeField } from '@/lib/filter-fields';
 import { GroupFormSheet, SetFormSheet } from './attribute-form-sheets';
 import { SetAttributesSheet } from './attribute-nested-sheets';
 
+const FIELDS = [activeField];
+
 export function GroupsPanel() {
-  const { data: groups = [], isPending, isError, error, refetch } =
-    useAttributeGroupsQuery();
+  const list = useListParams({ fields: FIELDS, scope: 'groups' });
+  const query = useLocalList(useAttributeGroupsQuery(), list);
+  const groups = query.data?.items ?? [];
 
   return (
     <EntityList
-      hideSearch
-      total={groups.length}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
+      list={list}
+      query={query}
+      searchPlaceholder='Search groups…'
       emptyMessage='No groups yet.'
-      isEmpty={groups.length === 0}
     >
       <TableShell>
         <TableHeader>
@@ -72,19 +63,16 @@ export function GroupsPanel() {
 }
 
 export function SetsPanel() {
-  const { data: sets = [], isPending, isError, error, refetch } =
-    useAttributeSetsQuery();
+  const list = useListParams({ fields: FIELDS, scope: 'sets' });
+  const query = useLocalList(useAttributeSetsQuery(), list);
+  const sets = query.data?.items ?? [];
 
   return (
     <EntityList
-      hideSearch
-      total={sets.length}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
+      list={list}
+      query={query}
+      searchPlaceholder='Search sets…'
       emptyMessage='No sets yet.'
-      isEmpty={sets.length === 0}
     >
       <TableShell>
         <TableHeader>
@@ -121,11 +109,7 @@ function SimpleEntityRow({ entity, FormSheet, formProp, useDelete }) {
       </TableCell>
       <TableCell>
         {editOpen ? (
-          <FormSheet
-            {...{ [formProp]: entity }}
-            open={editOpen}
-            onOpenChange={setEditOpen}
-          />
+          <FormSheet {...{ [formProp]: entity }} open={editOpen} onOpenChange={setEditOpen} />
         ) : null}
         <EntityCellAction
           onEdit={() => setEditOpen(true)}
@@ -162,15 +146,9 @@ function SetRow({ set }) {
         <StatusLabel active={isEntityActive(set)} />
       </TableCell>
       <TableCell>
-        {editOpen ? (
-          <SetFormSheet set={set} open={editOpen} onOpenChange={setEditOpen} />
-        ) : null}
+        {editOpen ? <SetFormSheet set={set} open={editOpen} onOpenChange={setEditOpen} /> : null}
         {attrsOpen ? (
-          <SetAttributesSheet
-            set={set}
-            open={attrsOpen}
-            onOpenChange={setAttrsOpen}
-          />
+          <SetAttributesSheet set={set} open={attrsOpen} onOpenChange={setAttrsOpen} />
         ) : null}
         <EntityCellAction
           onEdit={() => setEditOpen(true)}

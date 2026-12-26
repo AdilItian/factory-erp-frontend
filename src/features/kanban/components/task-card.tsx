@@ -45,7 +45,7 @@ export function TaskCard({ task, onTaskClick, className, ...props }: TaskCardPro
                   ? 'secondary'
                   : 'outline'
             }
-            className='pointer-events-none h-5 shrink-0 px-1.5 text-[10px] capitalize'
+            className='pointer-events-none h-5 shrink-0 px-1.5 text-xs capitalize'
           >
             {task.priority}
           </Badge>
@@ -54,7 +54,7 @@ export function TaskCard({ task, onTaskClick, className, ...props }: TaskCardPro
         <div className='text-muted-foreground flex items-center justify-between gap-2 text-xs'>
           {person ? (
             <div className='flex min-w-0 items-center gap-1.5'>
-              <span className='bg-muted text-foreground flex size-5 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold'>
+              <span className='bg-muted text-foreground flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold'>
                 {person}
               </span>
               <span className='truncate'>{task.assignee}</span>
@@ -62,9 +62,7 @@ export function TaskCard({ task, onTaskClick, className, ...props }: TaskCardPro
           ) : (
             <span>Unassigned</span>
           )}
-          {task.dueDate ? (
-            <time className='shrink-0 tabular-nums'>{task.dueDate}</time>
-          ) : null}
+          {task.dueDate ? <time className='shrink-0 tabular-nums'>{task.dueDate}</time> : null}
         </div>
       </div>
     </KanbanItem>

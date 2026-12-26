@@ -15,21 +15,13 @@ export function normalizeAuthResponse(data) {
     data.token;
   const rawUser = payload?.user ?? data.user ?? {};
   const refreshToken =
-    payload?.refreshToken ??
-    payload?.refresh_token ??
-    data.refreshToken ??
-    data.refresh_token;
+    payload?.refreshToken ?? payload?.refresh_token ?? data.refreshToken ?? data.refresh_token;
 
   if (token) {
     const tokenUser = getUserFromJwtToken(token);
     const user = {
       ...rawUser,
-      id:
-        rawUser?.id ??
-        rawUser?.['_id'] ??
-        rawUser?.userId ??
-        tokenUser?.id ??
-        null,
+      id: rawUser?.id ?? rawUser?.['_id'] ?? rawUser?.userId ?? tokenUser?.id ?? null,
       roles: rawUser?.roles ?? rawUser?.role ?? tokenUser?.roles ?? []
     };
 
@@ -51,9 +43,5 @@ export function normalizeAuthResponse(data) {
 }
 
 export function getAuthErrorMessage(error, fallback = 'Login failed') {
-  return (
-    error?.response?.data?.description ??
-    error?.response?.data?.message ??
-    fallback
-  );
+  return error?.response?.data?.description ?? error?.response?.data?.message ?? fallback;
 }

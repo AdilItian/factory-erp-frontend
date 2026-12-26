@@ -1,7 +1,7 @@
 import RolesManagementPage from '@/features/roles/components/roles-management-page';
 
 export const metadata = {
-  title: 'Dashboard: Roles'
+  title: 'Roles'
 };
 
 export default function RolesPage() {

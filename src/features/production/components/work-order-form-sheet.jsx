@@ -1,30 +1,27 @@
 'use client';
 
 import { useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { CrudFormSheet } from '@/components/erp/crud-form-sheet';
 import { compactPayload } from '@/lib/compact-payload';
-import {
-  codeNameLabel,
-  getEntityId,
-  mapToOptions,
-  refId
-} from '@/lib/entity';
+import { codeNameLabel, getEntityId, mapToOptions, refId } from '@/lib/entity';
+import { recordHref } from '@/lib/record-links';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
-import productionService from '../api/service';
+import { mainLocationId } from '@/lib/starting-values';
+import { useCatalog } from '@/hooks/use-catalog';
 import { useBomsOptionsQuery } from '../api/queries';
-import {
-  useCreateWorkOrderMutation,
-  useUpdateWorkOrderMutation
-} from '../api/mutations';
+import { useCreateWorkOrderMutation, useUpdateWorkOrderMutation } from '../api/mutations';
 import {
   WORK_ORDER_DEFAULTS,
   getWorkOrderFormSections,
   workOrderSchema
 } from '../constants/work-order-form-config';
 
-function valuesFromWorkOrder(row) {
-  if (!row) return WORK_ORDER_DEFAULTS;
+function valuesFromWorkOrder(row, locations) {
+  if (!row) {
+    return { ...WORK_ORDER_DEFAULTS, locationId: mainLocationId(locations) };
+  }
   return {
     itemId: refId(row.itemId) || refId(row.item),
     bomId: refId(row.bomId) || refId(row.bom),
@@ -36,51 +33,47 @@ function valuesFromWorkOrder(row) {
 }
 
 export function WorkOrderFormSheet({ workOrder, open, onOpenChange }) {
+  const router = useRouter();
   const isEdit = Boolean(workOrder);
-  const catalog = productionService.getCatalog();
+  const catalog = useCatalog();
   const { data: boms = [] } = useBomsOptionsQuery({ enabled: open });
   const itemOptions = useMemo(
-    () => mapToOptions(catalog.items, codeNameLabel),
-    [catalog.items]
+    () => mapToOptions(catalog.products, codeNameLabel),
+    [catalog.products]
   );
   const locationOptions = useMemo(
     () => mapToOptions(catalog.locations, codeNameLabel),
     [catalog.locations]
   );
-  const bomOptions = useMemo(
-    () => mapToOptions(boms, codeNameLabel),
-    [boms]
-  );
+  const bomOptions = useMemo(() => mapToOptions(boms, codeNameLabel), [boms]);
   const sections = useMemo(
-    () =>
-      getWorkOrderFormSections({ itemOptions, bomOptions, locationOptions }),
+    () => getWorkOrderFormSections({ itemOptions, bomOptions, locationOptions }),
     [itemOptions, bomOptions, locationOptions]
   );
   const defaultValues = useMemo(
-    () => valuesFromWorkOrder(workOrder),
-    [workOrder]
+    () => valuesFromWorkOrder(workOrder, catalog.locations),
+    [workOrder, catalog.locations]
   );
 
-  const { mutate: createRow, isPending: isCreating } =
-    useCreateWorkOrderMutation({
-      onSuccess: () => {
-        toast.success('Work order created');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to create work order'));
-      }
-    });
-  const { mutate: updateRow, isPending: isUpdating } =
-    useUpdateWorkOrderMutation({
-      onSuccess: () => {
-        toast.success('Work order updated');
-        onOpenChange(false);
-      },
-      onError: (error) => {
-        toast.error(getApiErrorMessage(error, 'Failed to update work order'));
-      }
-    });
+  const { mutate: createRow, isPending: isCreating } = useCreateWorkOrderMutation({
+    onSuccess: (created) => {
+      toast.success('Work order created');
+      onOpenChange(false);
+      router.push(recordHref('workOrders', created.id));
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create work order'));
+    }
+  });
+  const { mutate: updateRow, isPending: isUpdating } = useUpdateWorkOrderMutation({
+    onSuccess: () => {
+      toast.success('Work order updated');
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update work order'));
+    }
+  });
 
   return (
     <CrudFormSheet
@@ -91,13 +84,6 @@ export function WorkOrderFormSheet({ workOrder, open, onOpenChange }) {
       schema={workOrderSchema}
       defaultValues={defaultValues}
       sections={sections}
-      intro={{
-        eyebrow: isEdit ? 'Editing' : 'New work order',
-        title: isEdit
-          ? 'Update this job, then save.'
-          : 'Pick the finished item and its BoM, then set how many to make.',
-        description: 'Materials are planned from the BoM when you release the order.'
-      }}
       onSubmit={(values) => {
         const payload = compactPayload(values);
         if (isEdit) {

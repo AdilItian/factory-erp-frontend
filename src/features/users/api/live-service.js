@@ -38,12 +38,7 @@ export function mapUsersToOptions(users) {
   return (users ?? [])
     .map((user) => {
       const value = String(user.id ?? user['_id'] ?? '');
-      const fullName = [
-        user.firstName,
-        user.lastName,
-        user.first_name,
-        user.last_name
-      ]
+      const fullName = [user.firstName, user.lastName, user.first_name, user.last_name]
         .filter(Boolean)
         .join(' ')
         .trim();

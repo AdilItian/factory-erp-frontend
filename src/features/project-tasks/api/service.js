@@ -58,18 +58,12 @@ class ProjectTasksService {
   }
 
   async createProjectTask(projectId, payload) {
-    const res = await apiClient.post(
-      API_ENDPOINTS.PROJECTS.TASKS(projectId),
-      payload
-    );
+    const res = await apiClient.post(API_ENDPOINTS.PROJECTS.TASKS(projectId), payload);
     return res.data;
   }
 
   async updateTask(taskId, payload) {
-    const res = await apiClient.patch(
-      API_ENDPOINTS.TASKS.BY_ID(taskId),
-      payload
-    );
+    const res = await apiClient.patch(API_ENDPOINTS.TASKS.BY_ID(taskId), payload);
     return res.data;
   }
 

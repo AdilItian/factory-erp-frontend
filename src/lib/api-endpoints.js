@@ -18,8 +18,7 @@ export const API_ENDPOINTS = {
     ALL: '/projects',
     BY_ID: (projectId) => `/projects/${projectId}`,
     MANAGERS: (projectId) => `/projects/${projectId}/managers`,
-    REMOVE_MANAGER: (projectId, userId) =>
-      `/projects/${projectId}/managers/${userId}`,
+    REMOVE_MANAGER: (projectId, userId) => `/projects/${projectId}/managers/${userId}`,
     TASKS: (projectId) => `/projects/${projectId}/tasks`,
     /** Legacy boilerplate list endpoint */
     BOILERPLATE_LIST: '/projects/list'
@@ -86,8 +85,7 @@ export const API_ENDPOINTS = {
     ALL: '/attribute-sets',
     BY_ID: (id) => `/attribute-sets/${id}`,
     ATTRIBUTES: (id) => `/attribute-sets/${id}/attributes`,
-    ATTRIBUTE: (id, attributeId) =>
-      `/attribute-sets/${id}/attributes/${attributeId}`
+    ATTRIBUTE: (id, attributeId) => `/attribute-sets/${id}/attributes/${attributeId}`
   },
   INVENTORY: {
     OPENING: '/inventory/opening',
@@ -96,7 +94,8 @@ export const API_ENDPOINTS = {
     LEDGER: '/inventory/ledger',
     ITEM: (itemId) => `/inventory/items/${itemId}`,
     BATCHES: '/inventory/batches',
-    INTEGRITY: '/inventory/integrity'
+    INTEGRITY: '/inventory/integrity',
+    BATCH_TRACE: (id) => `/inventory/batches/${id}/trace`
   },
   WORK_CENTERS: {
     ALL: '/work-centers',
@@ -119,7 +118,9 @@ export const API_ENDPOINTS = {
     BY_ID: (id) => `/work-orders/${id}`,
     RELEASE: (id) => `/work-orders/${id}/release`,
     START: (id) => `/work-orders/${id}/start`,
-    COMPLETE: (id) => `/work-orders/${id}/complete`
+    COMPLETE: (id) => `/work-orders/${id}/complete`,
+    CANCEL: (id) => `/work-orders/${id}/cancel`,
+    LOGS: (id) => `/work-orders/${id}/logs`
   },
   GATE_PASSES: {
     ALL: '/gate-passes',
@@ -137,7 +138,9 @@ export const API_ENDPOINTS = {
     ALL: '/purchase-orders',
     BY_ID: (id) => `/purchase-orders/${id}`,
     LINES: (id) => `/purchase-orders/${id}/lines`,
-    LINE: (id, lineId) => `/purchase-orders/${id}/lines/${lineId}`
+    LINE: (id, lineId) => `/purchase-orders/${id}/lines/${lineId}`,
+    RECEIVE: (id) => `/purchase-orders/${id}/receive`,
+    PAYMENTS: (id) => `/purchase-orders/${id}/payments`
   },
   CUSTOMERS: {
     ALL: '/customers',
@@ -147,7 +150,10 @@ export const API_ENDPOINTS = {
     ALL: '/sales-orders',
     BY_ID: (id) => `/sales-orders/${id}`,
     LINES: (id) => `/sales-orders/${id}/lines`,
-    LINE: (id, lineId) => `/sales-orders/${id}/lines/${lineId}`
+    LINE: (id, lineId) => `/sales-orders/${id}/lines/${lineId}`,
+    TRACKING: (id) => `/sales-orders/${id}/tracking`,
+    PLAN: (id) => `/sales-orders/${id}/plan`,
+    DELIVERIES: (id) => `/sales-orders/${id}/deliveries`
   },
   POS: {
     SALES: '/pos/sales',
@@ -184,5 +190,26 @@ export const API_ENDPOINTS = {
     BY_ID: (id) => `/warehouse/returns/${id}`,
     LINES: (id) => `/warehouse/returns/${id}/lines`,
     LINE: (id, lineId) => `/warehouse/returns/${id}/lines/${lineId}`
-  }
+  },
+  PRODUCTION: {
+    BOARD: '/production/board'
+  },
+  PLANNING: {
+    MATERIALS: '/planning/materials',
+    BUILD_CHECK: '/planning/build-check',
+    ORDER_SCHEDULE: '/planning/order-schedule',
+    PURCHASE_DRAFTS: '/planning/purchase-drafts'
+  },
+  DELIVERIES: { ALL: '/deliveries' },
+  INVOICES: {
+    ALL: '/invoices',
+    BY_ID: (id) => `/invoices/${id}`,
+    PAYMENTS: (id) => `/invoices/${id}/payments`
+  },
+  PAYMENTS: { ALL: '/payments' },
+  ANALYTICS: { OVERVIEW: '/analytics/overview' },
+  REPORTS: { BY_KEY: (key) => `/reports/${key}` },
+  SEARCH: '/search',
+  ALERTS: '/alerts',
+  ACTIVITY: '/activity'
 };

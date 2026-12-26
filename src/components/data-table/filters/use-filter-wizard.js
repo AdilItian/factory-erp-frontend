@@ -24,18 +24,21 @@ export function useFilterWizard({ onApply, onRemove, filterConfig }) {
     setEditingIndex(null);
   }, []);
 
-  const selectField = useCallback((fieldId) => {
-    const col = filterConfig?.columns?.find((c) => c.id === fieldId);
-    const ops = col ? (OPERATORS_BY_TYPE[col.type] ?? []) : [];
-    if (ops.length === 1) {
-      // single operator — auto-select it and jump straight to value
-      setDraft({ id: fieldId, op: ops[0], v: null });
-      setStep(WIZARD_STEPS.VALUE);
-    } else {
-      setDraft({ id: fieldId, op: null, v: null });
-      setStep(WIZARD_STEPS.OPERATOR);
-    }
-  }, [filterConfig]);
+  const selectField = useCallback(
+    (fieldId) => {
+      const col = filterConfig?.columns?.find((c) => c.id === fieldId);
+      const ops = col ? (OPERATORS_BY_TYPE[col.type] ?? []) : [];
+      if (ops.length === 1) {
+        // single operator — auto-select it and jump straight to value
+        setDraft({ id: fieldId, op: ops[0], v: null });
+        setStep(WIZARD_STEPS.VALUE);
+      } else {
+        setDraft({ id: fieldId, op: null, v: null });
+        setStep(WIZARD_STEPS.OPERATOR);
+      }
+    },
+    [filterConfig]
+  );
 
   const selectOperator = useCallback(
     (op) => {

@@ -1,7 +1,7 @@
 import CustomersPage from '@/features/sales/components/customers-page';
 
 export const metadata = {
-  title: 'Dashboard: Customers'
+  title: 'Customers'
 };
 
 export default function SalesCustomersRoute() {

@@ -17,10 +17,7 @@ import { AlertModal } from '@/components/modal/alert-modal';
 import { Icons } from '@/components/icons';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useDeleteProjectMutation } from '../../api/mutations';
-import {
-  getProjectId,
-  getProjectName
-} from '../../utils/normalize-project';
+import { getProjectId, getProjectName } from '../../utils/normalize-project';
 import { ProjectFormSheet } from '../project-form-sheet';
 import { ProjectManagersSheet } from '../project-managers-sheet';
 
@@ -52,18 +49,10 @@ export function CellAction({ data }) {
         loading={isPending}
       />
       {editOpen ? (
-        <ProjectFormSheet
-          project={data}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-        />
+        <ProjectFormSheet project={data} open={editOpen} onOpenChange={setEditOpen} />
       ) : null}
       {managersOpen ? (
-        <ProjectManagersSheet
-          project={data}
-          open={managersOpen}
-          onOpenChange={setManagersOpen}
-        />
+        <ProjectManagersSheet project={data} open={managersOpen} onOpenChange={setManagersOpen} />
       ) : null}
 
       <DropdownMenu modal={false}>
@@ -75,11 +64,7 @@ export function CellAction({ data }) {
           <DropdownMenuGroup>
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
           </DropdownMenuGroup>
-          <DropdownMenuItem
-            onClick={() =>
-              router.push(`/dashboard/projects/${projectId}/tasks`)
-            }
-          >
+          <DropdownMenuItem onClick={() => router.push(`/dashboard/projects/${projectId}/tasks`)}>
             <Icons.kanban className='mr-2 h-4 w-4' />
             View tasks
           </DropdownMenuItem>

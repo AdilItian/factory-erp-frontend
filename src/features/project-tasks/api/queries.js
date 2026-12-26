@@ -3,10 +3,7 @@ import { projectKeys, taskKeys } from '@/lib/query-keys';
 import projectsService from '@/features/projects/api/service';
 import projectTasksService from './service';
 
-export const projectTasksQueryOptions = (
-  projectId,
-  filters = { page: 1, limit: 20 }
-) =>
+export const projectTasksQueryOptions = (projectId, filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: taskKeys.project(projectId, filters),
     queryFn: () => projectTasksService.getProjectTasks(projectId, filters),

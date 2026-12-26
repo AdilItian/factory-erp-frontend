@@ -1,10 +1,11 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
 import { posKeys } from '@/lib/query-keys';
 import posService from './service';
 
 export const posSalesListQueryOptions = (filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: posKeys.list(filters),
+    placeholderData: keepPreviousData,
     queryFn: () => posService.getSales(filters)
   });
 
@@ -16,10 +17,10 @@ export function usePosOutletsQuery(options) {
   });
 }
 
-export function usePosCatalogQuery(options) {
+export function usePosCatalogQuery(locationId, options) {
   return useQuery({
-    queryKey: posKeys.catalog(),
-    queryFn: () => posService.getSellableItems(),
+    queryKey: posKeys.catalog(locationId),
+    queryFn: () => posService.getSellableItems(locationId),
     ...options
   });
 }
@@ -40,6 +41,7 @@ export function usePosSaleDetailQuery(id, options) {
 export const posReturnsListQueryOptions = (filters = { page: 1, limit: 20 }) =>
   queryOptions({
     queryKey: posKeys.returnList(filters),
+    placeholderData: keepPreviousData,
     queryFn: () => posService.getReturns(filters)
   });
 

@@ -51,8 +51,7 @@ export function getUserRoleIdSet(user, allRoles = []) {
     for (const role of roles) {
       if (typeof role === 'string') {
         const match = allRoles.find(
-          (r) =>
-            String(r.name ?? r.label ?? '').toLowerCase() === role.toLowerCase()
+          (r) => String(r.name ?? r.label ?? '').toLowerCase() === role.toLowerCase()
         );
         if (match?.id ?? match?.['_id']) {
           ids.add(String(match.id ?? match['_id']));

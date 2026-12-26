@@ -87,13 +87,7 @@ export function getOpeningFormSections(storeOptions = [], itemOptions = []) {
       title: 'Quantity',
       description: 'How much to post, and optional lot details.',
       icon: 'inventory',
-      fields: [
-        byName.quantity,
-        byName.unitCost,
-        byName.batchCode,
-        byName.serialNo,
-        byName.notes
-      ],
+      fields: [byName.quantity, byName.unitCost, byName.batchCode, byName.serialNo, byName.notes],
       columns: 2
     }
   ];
@@ -169,14 +163,43 @@ export function getAdjustmentFormSections(storeOptions = [], itemOptions = []) {
       title: 'Quantity',
       description: 'Signed quantity writes on or off. Optional lot details.',
       icon: 'inventory',
-      fields: [
-        byName.quantity,
-        byName.unitCost,
-        byName.batchCode,
-        byName.serialNo,
-        byName.notes
-      ],
+      fields: [byName.quantity, byName.unitCost, byName.batchCode, byName.serialNo, byName.notes],
       columns: 2
     }
   ];
 }
+
+/** How each stock movement reads on screen. */
+export const MOVEMENT_TYPES = {
+  OPENING: 'Opening stock',
+  PURCHASE_RECEIPT: 'Received from supplier',
+  PRODUCTION_ISSUE: 'Used in production',
+  PRODUCTION_RECEIPT: 'Made in factory',
+  SALES_DELIVERY: 'Delivered to customer',
+  POS_SALE: 'Sold at outlet',
+  CUSTOMER_RETURN: 'Returned by customer',
+  MATERIAL_ISSUE: 'Issued from store',
+  TRANSFER_OUT: 'Transfer out',
+  TRANSFER_IN: 'Transfer in',
+  SUPPLIER_RETURN: 'Returned to supplier',
+  ADJUSTMENT_IN: 'Count correction, added',
+  ADJUSTMENT_OUT: 'Count correction, removed'
+};
+
+export const MOVEMENT_TYPE_OPTIONS = Object.entries(MOVEMENT_TYPES).map(([value, label]) => ({
+  value,
+  label
+}));
+
+/** The kind of record behind a movement, for linking back to it. */
+export const MOVEMENT_ENTITIES = {
+  WORK_ORDER: 'workOrders',
+  PURCHASE_ORDER: 'purchaseOrders',
+  SALES_ORDER: 'salesOrders',
+  POS_SALE: 'posSales',
+  POS_RETURN: 'posReturns',
+  MRN: 'mrns',
+  MIN: 'mins',
+  MTN: 'transfers',
+  MRR: 'returns'
+};

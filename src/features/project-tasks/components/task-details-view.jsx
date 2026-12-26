@@ -39,7 +39,7 @@ function MetaChip({ children, className }) {
   return (
     <span
       className={cn(
-        'bg-background/80 text-muted-foreground inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium tracking-wide uppercase',
+        'bg-background/80 text-muted-foreground inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium',
         className
       )}
     >
@@ -55,9 +55,7 @@ function PropertyRow({ icon: Icon, label, children }) {
         <Icon className='size-3.5' />
       </div>
       <div className='min-w-0 flex-1'>
-        <p className='text-muted-foreground text-[11px] font-medium tracking-[0.14em] uppercase'>
-          {label}
-        </p>
+        <p className='text-muted-foreground text-xs font-medium'>{label}</p>
         <div className='mt-1 text-sm'>{children}</div>
       </div>
     </div>
@@ -91,14 +89,8 @@ export function TaskDetailsView({
     <div className='animate-in fade-in-0 slide-in-from-right-2 space-y-5 duration-300'>
       <header className='space-y-3 border-b pb-4'>
         <div className='flex flex-wrap items-center gap-1.5'>
-          {issueKey ? (
-            <MetaChip className='font-mono normal-case tracking-normal'>
-              {issueKey}
-            </MetaChip>
-          ) : null}
-          <MetaChip>
-            {optionLabel(TASK_ISSUE_TYPE_OPTIONS, issueType, issueType)}
-          </MetaChip>
+          {issueKey ? <MetaChip>{issueKey}</MetaChip> : null}
+          <MetaChip>{optionLabel(TASK_ISSUE_TYPE_OPTIONS, issueType, issueType)}</MetaChip>
           <Badge variant={TASK_STATUS_BADGE[status] ?? 'outline'}>
             {optionLabel(TASK_STATUS_OPTIONS, status, status)}
           </Badge>
@@ -113,17 +105,13 @@ export function TaskDetailsView({
 
         <div className='flex items-center gap-2.5'>
           <Avatar className='size-7 border'>
-            <AvatarFallback className='bg-muted text-muted-foreground text-[10px] font-semibold'>
+            <AvatarFallback className='bg-muted text-muted-foreground text-xs font-semibold'>
               {assigneeName ? initials : <Icons.user className='size-3' />}
             </AvatarFallback>
           </Avatar>
           <div className='min-w-0'>
-            <p className='text-muted-foreground text-[10px] tracking-wide uppercase'>
-              Assignee
-            </p>
-            <p className='truncate text-sm font-medium'>
-              {assigneeName || 'Unassigned'}
-            </p>
+            <p className='text-muted-foreground text-xs'>Assignee</p>
+            <p className='truncate text-sm font-medium'>{assigneeName || 'Unassigned'}</p>
           </div>
         </div>
       </header>
@@ -171,9 +159,7 @@ export function TaskDetailsView({
               {description}
             </p>
           ) : (
-            <p className='text-muted-foreground/80 text-sm italic'>
-              No description yet.
-            </p>
+            <p className='text-muted-foreground text-sm italic'>No description yet.</p>
           )}
         </div>
       </section>
@@ -185,9 +171,7 @@ export function TaskDetailsView({
         </div>
         <div className='grid gap-1 rounded-2xl border bg-card/40 p-2 sm:grid-cols-2'>
           <PropertyRow icon={Icons.circleCheck} label='Status'>
-            <span className='font-medium'>
-              {optionLabel(TASK_STATUS_OPTIONS, status, status)}
-            </span>
+            <span className='font-medium'>{optionLabel(TASK_STATUS_OPTIONS, status, status)}</span>
           </PropertyRow>
           <PropertyRow icon={Icons.trendingUp} label='Priority'>
             <span className='font-medium'>
@@ -197,7 +181,7 @@ export function TaskDetailsView({
           <PropertyRow icon={Icons.user} label='Assignee'>
             <div className='flex items-center gap-2'>
               <Avatar className='size-6'>
-                <AvatarFallback className='bg-primary/15 text-primary text-[10px] font-semibold'>
+                <AvatarFallback className='bg-primary/15 text-primary text-xs font-semibold'>
                   {assigneeName ? initials : '?'}
                 </AvatarFallback>
               </Avatar>
@@ -214,9 +198,7 @@ export function TaskDetailsView({
           </PropertyRow>
           <PropertyRow icon={Icons.warning} label='Severity'>
             <span className='font-medium'>
-              {severity
-                ? optionLabel(TASK_SEVERITY_OPTIONS, severity, severity)
-                : '—'}
+              {severity ? optionLabel(TASK_SEVERITY_OPTIONS, severity, severity) : '—'}
             </span>
           </PropertyRow>
         </div>

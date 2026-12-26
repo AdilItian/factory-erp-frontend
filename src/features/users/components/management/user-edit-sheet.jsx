@@ -18,15 +18,8 @@ import FormBuilder from '@/components/ui/form-builder';
 import { Icons } from '@/components/icons';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useUpdateUserMutation } from '../../api/management-mutations';
-import {
-  UPDATE_USER_FIELDS,
-  updateUserSchema
-} from '../../constants/user-form-config';
-import {
-  getUserEmail,
-  getUserId,
-  isUserActive
-} from '../../utils/normalize-user';
+import { UPDATE_USER_FIELDS, updateUserSchema } from '../../constants/user-form-config';
+import { getUserEmail, getUserId, isUserActive } from '../../utils/normalize-user';
 
 export function UserEditSheet({ user, open, onOpenChange }) {
   const userId = getUserId(user);

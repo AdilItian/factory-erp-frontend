@@ -7,9 +7,7 @@ const ACTIVATE_PX = 4;
 function isEditableTarget(target) {
   if (!(target instanceof Element)) return false;
   return Boolean(
-    target.closest(
-      'input, textarea, select, [contenteditable="true"], [role="textbox"]'
-    )
+    target.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')
   );
 }
 

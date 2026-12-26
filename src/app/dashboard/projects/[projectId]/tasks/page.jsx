@@ -1,7 +1,7 @@
 import ProjectTasksPage from '@/features/project-tasks/components/project-tasks-page';
 
 export const metadata = {
-  title: 'Dashboard: Project tasks'
+  title: 'Project tasks'
 };
 
 export default async function Page({ params }) {

@@ -28,10 +28,7 @@ export const PO_LINE_DEFAULTS = {
   unitPrice: ''
 };
 
-export function getPurchaseOrderFormSections(
-  supplierOptions = [],
-  locationOptions = []
-) {
+export function getPurchaseOrderFormSections(supplierOptions = [], locationOptions = []) {
   return [
     {
       id: 'identity',
@@ -120,7 +117,15 @@ export function getPurchaseOrderLineFormSections(itemOptions = []) {
 
 export function nextPurchaseOrderStatus(status) {
   if (status === 'DRAFT') return { label: 'Confirm', status: 'CONFIRMED' };
-  if (status === 'CONFIRMED') return { label: 'Mark received', status: 'RECEIVED' };
   if (status === 'RECEIVED') return { label: 'Close', status: 'CLOSED' };
   return null;
 }
+
+export const PURCHASE_ORDER_STATUS_OPTIONS = [
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'CONFIRMED', label: 'Confirmed' },
+  { value: 'PARTIALLY_RECEIVED', label: 'Partly received' },
+  { value: 'RECEIVED', label: 'Received' },
+  { value: 'CLOSED', label: 'Closed' },
+  { value: 'CANCELLED', label: 'Cancelled' }
+];

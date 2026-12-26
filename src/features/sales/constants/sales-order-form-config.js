@@ -20,20 +20,19 @@ export const SALES_ORDER_DEFAULTS = {
 
 export const salesOrderLineSchema = z.object({
   itemId: z.string().min(1, 'Select an item'),
+  variant: z.string().optional(),
   quantity: z.string().trim().min(1, 'Quantity is required'),
   unitPrice: z.string().optional()
 });
 
 export const SO_LINE_DEFAULTS = {
   itemId: '',
+  variant: '',
   quantity: '',
   unitPrice: ''
 };
 
-export function getSalesOrderFormSections(
-  customerOptions = [],
-  locationOptions = []
-) {
+export function getSalesOrderFormSections(customerOptions = [], locationOptions = []) {
   return [
     {
       id: 'identity',
@@ -99,7 +98,7 @@ export function getSalesOrderLineFormSections(itemOptions = []) {
     {
       id: 'line',
       title: 'New line',
-      description: 'Finished good, quantity, and optional unit price.',
+      description: "Leave the price empty to use the product's wholesale price.",
       icon: 'package',
       columns: 2,
       fields: [
@@ -109,6 +108,12 @@ export function getSalesOrderLineFormSections(itemOptions = []) {
           type: 'select',
           placeholder: 'Select item',
           options: itemOptions
+        },
+        {
+          name: 'variant',
+          label: 'Size and colour',
+          type: 'text',
+          placeholder: 'Maroon, M to XXL'
         },
         {
           name: 'quantity',
@@ -129,7 +134,15 @@ export function getSalesOrderLineFormSections(itemOptions = []) {
 
 export function nextSalesOrderStatus(status) {
   if (status === 'DRAFT') return { label: 'Confirm', status: 'CONFIRMED' };
-  if (status === 'CONFIRMED') return { label: 'Mark shipped', status: 'SHIPPED' };
-  if (status === 'SHIPPED') return { label: 'Close', status: 'CLOSED' };
+  if (status === 'DELIVERED') return { label: 'Close', status: 'CLOSED' };
   return null;
 }
+
+export const SALES_ORDER_STATUS_OPTIONS = [
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'CONFIRMED', label: 'Confirmed' },
+  { value: 'PARTIALLY_DELIVERED', label: 'Partly delivered' },
+  { value: 'DELIVERED', label: 'Delivered' },
+  { value: 'CLOSED', label: 'Closed' },
+  { value: 'CANCELLED', label: 'Cancelled' }
+];

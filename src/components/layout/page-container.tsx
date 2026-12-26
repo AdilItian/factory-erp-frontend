@@ -1,6 +1,5 @@
 import React from 'react';
 import { Heading } from '../ui/heading';
-import type { InfobarContent } from '@/components/ui/infobar';
 
 function PageSkeleton() {
   return (
@@ -24,7 +23,6 @@ export default function PageContainer({
   accessFallback,
   pageTitle,
   pageDescription,
-  infoContent,
   pageHeaderAction
 }: {
   children: React.ReactNode;
@@ -33,7 +31,6 @@ export default function PageContainer({
   accessFallback?: React.ReactNode;
   pageTitle?: string;
   pageDescription?: string;
-  infoContent?: InfobarContent;
   pageHeaderAction?: React.ReactNode;
 }) {
   if (!access) {
@@ -53,15 +50,15 @@ export default function PageContainer({
   const hasHeader = pageTitle || pageHeaderAction;
 
   return (
-    <div className='flex min-w-0 flex-1 flex-col px-4 py-3 md:px-6'>
+    <div className='flex min-w-0 flex-1 flex-col px-4 py-6 [--table-top:3.5rem] md:px-6'>
       {hasHeader && (
-        <div className='mb-3 flex items-center justify-between gap-4'>
-          <Heading
-            title={pageTitle ?? ''}
-            description={pageDescription ?? ''}
-            infoContent={infoContent}
-          />
-          {pageHeaderAction && <div className='shrink-0'>{pageHeaderAction}</div>}
+        <div className='mb-5 flex flex-wrap items-start justify-between gap-4'>
+          <Heading title={pageTitle ?? ''} description={pageDescription ?? ''} />
+          {pageHeaderAction && (
+            <div className='flex max-w-full flex-wrap items-center gap-2 print:hidden'>
+              {pageHeaderAction}
+            </div>
+          )}
         </div>
       )}
       <div className='flex min-h-0 w-full min-w-0 flex-1 flex-col'>{content}</div>

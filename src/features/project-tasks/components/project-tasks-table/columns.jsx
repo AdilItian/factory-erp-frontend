@@ -3,13 +3,8 @@
 import { Badge } from '@/components/ui/badge';
 import { DataTableColumnHeader } from '@/components/ui/table/data-table-column-header';
 import { Icons } from '@/components/icons';
-import {
-  getUserDisplayName
-} from '@/features/users/utils/normalize-user';
-import {
-  TASK_PRIORITY_BADGE,
-  TASK_STATUS_BADGE
-} from '../../constants/task-options';
+import { getUserDisplayName } from '@/features/users/utils/normalize-user';
+import { TASK_PRIORITY_BADGE, TASK_STATUS_BADGE } from '../../constants/task-options';
 import {
   formatTaskDate,
   getTaskAssignee,
@@ -27,14 +22,10 @@ export function createTaskColumns({ projectId, showProject = false } = {}) {
     {
       id: 'title',
       accessorFn: (row) => getTaskTitle(row),
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title='Task' />
-      ),
+      header: ({ column }) => <DataTableColumnHeader column={column} title='Task' />,
       cell: ({ row }) => (
         <div className='flex min-w-48 flex-col gap-0.5'>
-          <span className='text-foreground font-medium'>
-            {getTaskTitle(row.original)}
-          </span>
+          <span className='text-foreground font-medium'>{getTaskTitle(row.original)}</span>
           <span className='text-muted-foreground text-xs'>
             {getTaskIssueKey(row.original) || getTaskId(row.original) || '—'}
             {' · '}
@@ -70,11 +61,7 @@ export function createTaskColumns({ projectId, showProject = false } = {}) {
       header: 'Priority',
       cell: ({ row }) => {
         const priority = getTaskPriority(row.original);
-        return (
-          <Badge variant={TASK_PRIORITY_BADGE[priority] ?? 'outline'}>
-            {priority}
-          </Badge>
-        );
+        return <Badge variant={TASK_PRIORITY_BADGE[priority] ?? 'outline'}>{priority}</Badge>;
       },
       enableSorting: false
     },
@@ -99,14 +86,11 @@ export function createTaskColumns({ projectId, showProject = false } = {}) {
       ? [
           {
             id: 'project',
-            accessorFn: (row) =>
-              row.project?.name ?? row.projectName ?? row.project_id ?? '',
+            accessorFn: (row) => row.project?.name ?? row.projectName ?? row.project_id ?? '',
             header: 'Project',
             cell: ({ row }) => (
               <span className='text-muted-foreground text-sm'>
-                {row.original.project?.name ??
-                  row.original.projectName ??
-                  '—'}
+                {row.original.project?.name ?? row.original.projectName ?? '—'}
               </span>
             ),
             enableSorting: false
@@ -116,9 +100,7 @@ export function createTaskColumns({ projectId, showProject = false } = {}) {
     {
       id: 'dueDate',
       accessorFn: (row) => row.dueDate ?? row.due_date ?? '',
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title='Due' />
-      ),
+      header: ({ column }) => <DataTableColumnHeader column={column} title='Due' />,
       cell: ({ row }) => (
         <span className='text-muted-foreground text-sm whitespace-nowrap'>
           {formatTaskDate(row.original.dueDate ?? row.original.due_date)}
@@ -127,9 +109,7 @@ export function createTaskColumns({ projectId, showProject = false } = {}) {
     },
     {
       id: 'actions',
-      cell: ({ row }) => (
-        <CellAction data={row.original} projectId={projectId} />
-      ),
+      cell: ({ row }) => <CellAction data={row.original} projectId={projectId} />,
       size: 40,
       enableSorting: false,
       enableHiding: false,

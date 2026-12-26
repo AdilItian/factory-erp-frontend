@@ -16,13 +16,10 @@ import {
 } from '@/components/erp/entity-list';
 import { FormSheetTrigger } from '@/components/erp/form-sheet-trigger';
 import PageContainer from '@/components/layout/page-container';
-import {
-  codeNameLabel,
-  getEntityId,
-  getEntityName,
-  isEntityActive
-} from '@/lib/entity';
+import { codeNameLabel, getEntityId, getEntityName, isEntityActive } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
+import { useProductField } from '@/hooks/use-filter-fields';
+import { activeField } from '@/lib/filter-fields';
 import { useListParams } from '@/hooks/use-list-params';
 import { useBomTemplatesListQuery } from '../api/queries';
 import { useDeleteBomTemplateMutation } from '../api/mutations';
@@ -40,11 +37,7 @@ function CellAction({ data }) {
   return (
     <>
       {editOpen ? (
-        <BomTemplateFormSheet
-          template={data}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-        />
+        <BomTemplateFormSheet template={data} open={editOpen} onOpenChange={setEditOpen} />
       ) : null}
       <EntityCellAction
         onEdit={() => setEditOpen(true)}
@@ -63,31 +56,17 @@ function CellAction({ data }) {
 }
 
 function BomTemplatesTable() {
-  const { page, perPage, search, setSearch, setPage, filters } = useListParams({
-    searchKey: 'q',
-    perPage: 20
-  });
-  const { data, isPending, isError, error, refetch } =
-    useBomTemplatesListQuery(filters);
-  const items = data?.items ?? [];
-  const total = data?.total ?? items.length;
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const fields = [useProductField(), activeField];
+  const list = useListParams({ fields });
+  const query = useBomTemplatesListQuery(list.filters);
+  const items = query.data?.items ?? [];
 
   return (
     <EntityList
-      search={search}
-      onSearchChange={setSearch}
-      searchPlaceholder='Search BoM templates…'
-      total={total}
-      page={page}
-      pageCount={pageCount}
-      onPageChange={setPage}
-      isPending={isPending}
-      isError={isError}
-      error={error}
-      onRetry={() => refetch()}
-      emptyMessage='No BoM templates found.'
-      isEmpty={items.length === 0}
+      list={list}
+      query={query}
+      searchPlaceholder='Search recipe templates…'
+      emptyMessage='No recipe templates found.'
     >
       <TableShell>
         <TableHeader>
@@ -107,17 +86,11 @@ function BomTemplatesTable() {
                 <p className='font-medium'>{getEntityName(row)}</p>
                 <p className='text-muted-foreground text-xs'>{row.code}</p>
               </TableCell>
-              <TableCell>
-                {row.item ? codeNameLabel(row.item) : '—'}
-              </TableCell>
-              <TableCell className='tabular-nums'>
-                {row.baseQty || '1'} pc
-              </TableCell>
+              <TableCell>{row.item ? codeNameLabel(row.item) : '—'}</TableCell>
+              <TableCell className='tabular-nums'>{row.baseQty || '1'} pc</TableCell>
               <TableCell>
                 {(row.lines ?? []).length === 0 ? (
-                  <span className='text-muted-foreground text-sm'>
-                    No components yet
-                  </span>
+                  <span className='text-muted-foreground text-sm'>No components yet</span>
                 ) : (
                   <ul className='space-y-0.5 text-sm'>
                     {(row.lines ?? []).map((line) => (
@@ -143,8 +116,8 @@ function BomTemplatesTable() {
 export default function BomTemplatesPage() {
   return (
     <PageContainer
-      pageTitle='BoM templates'
-      pageDescription='Configure per-piece recipes once. When you create a BoM, pick a template and finished quantity — components prefill scaled.'
+      pageTitle='Recipe templates'
+      pageDescription='Configure per-piece recipes once. When you create a recipe, pick a template and finished quantity — components prefill scaled.'
       pageHeaderAction={
         <FormSheetTrigger label='Add template'>
           {({ open, onOpenChange }) => (

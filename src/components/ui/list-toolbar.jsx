@@ -13,23 +13,22 @@ export function ListToolbar({
   page = 1,
   pageCount = 1,
   onPageChange,
+  filters,
   className
 }) {
   return (
-    <div
-      className={cn(
-        'flex flex-wrap items-center justify-between gap-2',
-        className
-      )}
-    >
-      <div className='relative min-w-[12rem] flex-1 sm:max-w-sm'>
-        <Icons.search className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2' />
-        <Input
-          value={search ?? ''}
-          onChange={(event) => onSearchChange?.(event.target.value)}
-          placeholder={searchPlaceholder}
-          className='h-9 rounded-lg pl-8 text-sm shadow-none'
-        />
+    <div className={cn('flex flex-wrap items-center justify-between gap-2', className)}>
+      <div className='flex min-w-0 flex-1 flex-wrap items-center gap-2'>
+        <div className='relative min-w-[12rem] flex-1 sm:max-w-sm'>
+          <Icons.search className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2' />
+          <Input
+            value={search ?? ''}
+            onChange={(event) => onSearchChange?.(event.target.value)}
+            placeholder={searchPlaceholder}
+            className='h-9 rounded-lg pl-8 text-sm shadow-none'
+          />
+        </div>
+        {filters}
       </div>
 
       <div className='text-muted-foreground flex items-center gap-2 text-xs'>
@@ -44,6 +43,7 @@ export function ListToolbar({
               variant='ghost'
               size='icon'
               className='size-7'
+              aria-label='Previous page'
               disabled={page <= 1}
               onClick={() => onPageChange?.(page - 1)}
             >
@@ -57,6 +57,7 @@ export function ListToolbar({
               variant='ghost'
               size='icon'
               className='size-7'
+              aria-label='Next page'
               disabled={page >= pageCount}
               onClick={() => onPageChange?.(page + 1)}
             >

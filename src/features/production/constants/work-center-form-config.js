@@ -6,7 +6,7 @@ export const WORK_CENTER_TYPE_OPTIONS = [
   { label: 'Finishing', value: 'FINISHING' },
   { label: 'Packing', value: 'PACKING' },
   { label: 'Quality', value: 'QC' },
-  { label: 'Other', value: 'OTHER' }
+  { label: 'Other (washing, embroidery, printing)', value: 'OTHER' }
 ];
 
 export const workCenterSchema = z.object({
@@ -15,6 +15,7 @@ export const workCenterSchema = z.object({
   type: z.enum(['CUTTING', 'SEWING', 'FINISHING', 'PACKING', 'QC', 'OTHER']),
   locationId: z.string().min(1, 'Select a location'),
   capacityPerDay: z.string().optional(),
+  costPerUnit: z.string().optional(),
   isActive: z.boolean()
 });
 
@@ -24,6 +25,7 @@ export const WORK_CENTER_DEFAULTS = {
   type: 'SEWING',
   locationId: '',
   capacityPerDay: '',
+  costPerUnit: '',
   isActive: true
 };
 
@@ -31,7 +33,7 @@ export function getWorkCenterFormSections(locationOptions = []) {
   return [
     {
       id: 'identity',
-      title: 'Work center',
+      title: 'Station',
       description: 'A station on the shop floor.',
       icon: 'workCenter',
       columns: 2,
@@ -54,9 +56,15 @@ export function getWorkCenterFormSections(locationOptions = []) {
         },
         {
           name: 'capacityPerDay',
-          label: 'Capacity / day',
+          label: 'Pieces per day',
           type: 'text',
           placeholder: '600'
+        },
+        {
+          name: 'costPerUnit',
+          label: 'Labour cost per piece',
+          type: 'text',
+          placeholder: '55'
         }
       ]
     },
@@ -70,7 +78,7 @@ export function getWorkCenterFormSections(locationOptions = []) {
           name: 'isActive',
           label: 'Active',
           type: 'checkbox',
-          checkboxLabel: 'Work center is active'
+          checkboxLabel: 'Station is active'
         }
       ]
     }

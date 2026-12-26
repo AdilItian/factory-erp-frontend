@@ -24,7 +24,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang='en' data-theme='factory' className={fontVariables} suppressHydrationWarning>
-      <head>
+      <body className='bg-background overflow-x-hidden overscroll-none font-sans antialiased'>
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -37,8 +37,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             `
           }}
         />
-      </head>
-      <body className='bg-background overflow-x-hidden overscroll-none font-sans antialiased'>
         <NextTopLoader color='var(--primary)' showSpinner={false} />
         <NuqsAdapter>
           <ThemeProvider

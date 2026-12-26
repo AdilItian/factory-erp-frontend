@@ -1,6 +1,6 @@
 import { addDays, dayOf } from '../lib/dates.js';
 import { num, round, sumBy } from '../lib/numbers.js';
-import { requirementsFor } from './production.js';
+import { outstandingFor } from './production.js';
 import { isOpenPurchase } from './purchasing.js';
 import { onHand } from './stock.js';
 
@@ -112,7 +112,7 @@ export function forecastProduction(db) {
   return new Map(
     jobs.map((order) => {
       const materials = NOT_STARTED.includes(order.status)
-        ? requirementsFor(db, db.get('boms', order.bomId), order.quantity).map(reserve)
+        ? outstandingFor(db, order).map(reserve)
         : [];
       let earliest = Math.max(
         0,

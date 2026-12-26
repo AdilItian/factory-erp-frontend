@@ -1,5 +1,6 @@
 import { dayOf } from '../lib/dates.js';
 import { round, sumBy, num } from '../lib/numbers.js';
+import { isOpenRequest, requestLines, toBuy } from '../domain/material-requests.js';
 import { requirementsFor, stageAvailable, workOrderProgress } from '../domain/production.js';
 import { orderTotal, purchaseDue, receivedValue } from '../domain/purchasing.js';
 import { invoiceDue, salesTotal } from '../domain/sales.js';
@@ -78,6 +79,55 @@ export function bom(db, row) {
 
 const isUnfinished = (row) => ['DRAFT', 'RELEASED', 'IN_PROGRESS'].includes(row.status);
 
+/** The latest request to a store for this job, unless it was stopped. */
+function requestOf(db, job) {
+  const request = db
+    .where(
+      'materialRequests',
+      (row) => row.workOrderId === job.id && !['DECLINED', 'CANCELLED'].includes(row.status)
+    )
+    .at(-1);
+  if (!request) return null;
+  return {
+    id: request.id,
+    code: request.code,
+    status: request.status,
+    isOpen: isOpenRequest(request),
+    store: ref(db, 'stores', request.storeId)
+  };
+}
+
+export function materialRequest(db, row) {
+  const lines = requestLines(db, row);
+  const job = db.find('workOrders', row.workOrderId);
+  const asked = sumBy(lines, (line) => line.quantity);
+  const purchaseOrders = db.where('purchaseOrders', (order) => order.materialRequestId === row.id);
+  return {
+    ...row,
+    store: ref(db, 'stores', row.storeId),
+    workOrder: job
+      ? { ...ref(db, 'workOrders', job.id), status: job.status, item: itemRef(db, job.itemId) }
+      : null,
+    lines: linesWithItems(db, lines),
+    itemNames: lines.map((line) => db.find('items', line.itemId)?.name).join(', '),
+    progress: asked ? Math.round((sumBy(lines, (line) => line.issuedQty) / asked) * 100) : 0,
+    isOpen: isOpenRequest(row),
+    canIssue: lines.some((line) => line.canIssue > 0),
+    toBuy: isOpenRequest(row) ? toBuy(db, row).length : 0,
+    isLate: isOpenRequest(row) && row.neededBy < dayOf(db.now()),
+    purchaseOrders: purchaseOrders.map((order) => ({
+      ...ref(db, 'purchaseOrders', order.id),
+      status: order.status,
+      expectedDate: order.expectedDate,
+      supplier: ref(db, 'suppliers', order.supplierId),
+      due: purchaseDue(order)
+    })),
+    issues: db
+      .where('mins', (note) => note.materialRequestId === row.id)
+      .map(({ id, code, docDate, lines: given }) => ({ id, code, docDate, count: given.length }))
+  };
+}
+
 export function workOrder(db, row) {
   const order = db.find('salesOrders', row.salesOrderId);
   return {
@@ -97,6 +147,7 @@ export function workOrder(db, row) {
       item: itemRef(db, use.itemId),
       batch: ref(db, 'batches', use.batchId)
     })),
+    request: requestOf(db, row),
     progress: workOrderProgress(row),
     isLate: isUnfinished(row) && Boolean(row.dueDate) && row.dueDate < dayOf(db.now())
   };
@@ -121,7 +172,11 @@ export function salesOrder(db, row) {
 
 export function purchaseOrder(db, row) {
   return {
-    ...withRefs({ supplier: ['suppliers'], location: ['locations'] })(db, row),
+    ...withRefs({
+      supplier: ['suppliers'],
+      location: ['locations'],
+      materialRequest: ['materialRequests']
+    })(db, row),
     total: orderTotal(row),
     receivedValue: receivedValue(row),
     due: purchaseDue(row)

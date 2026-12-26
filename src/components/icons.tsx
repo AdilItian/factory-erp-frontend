@@ -5,6 +5,8 @@ import {
   IconAlertTriangle,
   IconArrowRight,
   IconBell,
+  IconInbox,
+  IconClipboardData,
   IconBold,
   IconBox,
   IconBarcode,
@@ -208,6 +210,8 @@ export const Icons = {
   // Communication
   chat: IconMessage,
   notification: IconBell,
+  inbox: IconInbox,
+  request: IconClipboardData,
   phone: IconPhone,
   video: IconVideo,
   send: IconSend,

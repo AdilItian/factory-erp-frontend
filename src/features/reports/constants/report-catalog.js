@@ -1,8 +1,10 @@
 import { CHART_COLORS } from '@/lib/chart-colors';
 
-const OWNER = ['owner'];
+const MONEY = ['owner', 'accounts'];
 const OFFICE = ['owner', 'manager'];
-const EVERYONE = ['owner', 'manager', 'store'];
+const ORDERS = ['owner', 'manager', 'sales'];
+const STOCK = ['owner', 'manager', 'store', 'buyer', 'accounts'];
+const BUYING = ['owner', 'manager', 'buyer', 'accounts'];
 
 const money = (key, header, extra) => ({ key, header, kind: 'money', total: true, ...extra });
 const count = (key, header, extra) => ({ key, header, kind: 'number', total: true, ...extra });
@@ -33,7 +35,7 @@ export const REPORTS = [
     group: 'Sales and profit',
     title: 'Profit by month',
     description: 'Sales, what the goods cost, and what was left over.',
-    roles: OWNER,
+    roles: MONEY,
     hasDates: true,
     chart: { type: 'columns', xKey: 'month', xKind: 'month', kind: 'money', series: PROFIT_SERIES },
     columns: [{ key: 'month', header: 'Month', kind: 'month' }, ...PROFIT_COLUMNS]
@@ -43,7 +45,7 @@ export const REPORTS = [
     group: 'Sales and profit',
     title: 'Sales by product',
     description: 'Which products sell most and which earn most.',
-    roles: OWNER,
+    roles: MONEY,
     hasDates: true,
     chart: ranked('revenue', 'product'),
     columns: [text('product', 'Product', 'items'), count('quantity', 'Pieces'), ...PROFIT_COLUMNS]
@@ -53,7 +55,7 @@ export const REPORTS = [
     group: 'Sales and profit',
     title: 'Sales by customer',
     description: 'Who buys most, and who still owes you.',
-    roles: OWNER,
+    roles: MONEY,
     hasDates: true,
     chart: ranked('revenue', 'customer'),
     columns: [
@@ -68,7 +70,7 @@ export const REPORTS = [
     group: 'Orders',
     title: 'All orders and progress',
     description: 'What was ordered, what has been delivered, and how far each order is.',
-    roles: OFFICE,
+    roles: ORDERS,
     hasDates: true,
     columns: [
       text('code', 'Order', 'salesOrders'),
@@ -87,7 +89,7 @@ export const REPORTS = [
     group: 'Orders',
     title: 'Late orders',
     description: 'Orders past their promised date, and the step they are stuck at.',
-    roles: OFFICE,
+    roles: ORDERS,
     columns: [
       text('code', 'Order', 'salesOrders'),
       text('customer', 'Customer'),
@@ -133,7 +135,7 @@ export const REPORTS = [
     group: 'Production and wastage',
     title: 'Materials used',
     description: 'What production has used up, and what it cost.',
-    roles: EVERYONE,
+    roles: STOCK,
     hasDates: true,
     chart: ranked('cost', 'material'),
     columns: [
@@ -147,7 +149,7 @@ export const REPORTS = [
     group: 'Stock and buying',
     title: 'Stock value',
     description: 'Everything in stock and what it is worth at cost.',
-    roles: EVERYONE,
+    roles: STOCK,
     chart: ranked('value', 'item'),
     columns: [
       text('item', 'Item', 'items'),
@@ -162,7 +164,7 @@ export const REPORTS = [
     group: 'Stock and buying',
     title: 'What to order',
     description: 'Materials that are short or running low, with a suggested quantity.',
-    roles: EVERYONE,
+    roles: STOCK,
     columns: [
       text('material', 'Material', 'items'),
       text('supplier', 'Supplier'),
@@ -178,7 +180,7 @@ export const REPORTS = [
     group: 'Stock and buying',
     title: 'Purchases by supplier',
     description: 'How much you buy from each supplier and how often they deliver on time.',
-    roles: OFFICE,
+    roles: BUYING,
     hasDates: true,
     chart: ranked('ordered', 'supplier'),
     columns: [
@@ -195,7 +197,7 @@ export const REPORTS = [
     group: 'Money owed',
     title: 'Money customers owe',
     description: 'Unpaid invoices, longest overdue first.',
-    roles: OWNER,
+    roles: MONEY,
     columns: [
       text('code', 'Invoice', 'invoices'),
       text('customer', 'Customer'),
@@ -211,7 +213,7 @@ export const REPORTS = [
     group: 'Money owed',
     title: 'Money you owe suppliers',
     description: 'Goods received and not fully paid for.',
-    roles: OWNER,
+    roles: MONEY,
     columns: [
       text('code', 'Purchase order', 'purchaseOrders'),
       text('supplier', 'Supplier'),

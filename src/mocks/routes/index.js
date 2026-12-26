@@ -4,6 +4,7 @@ import { inventoryRoutes } from './inventory.js';
 import { organisationRoutes } from './organisation.js';
 import { posRoutes } from './pos.js';
 import { productionRoutes } from './production.js';
+import { teamworkRoutes } from './teamwork.js';
 import { tradeRoutes } from './trade.js';
 
 /** Earlier routes win, so list fixed paths before paths with an :id. */
@@ -12,6 +13,7 @@ export const routes = [
   ...catalogRoutes,
   ...inventoryRoutes,
   ...productionRoutes,
+  ...teamworkRoutes,
   ...tradeRoutes,
   ...posRoutes,
   ...insightRoutes

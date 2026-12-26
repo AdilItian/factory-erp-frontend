@@ -2,6 +2,7 @@ const PAGES = {
   salesOrders: (id) => `/dashboard/sales/orders/${id}`,
   workOrders: (id) => `/dashboard/production/work-orders/${id}`,
   purchaseOrders: (id) => `/dashboard/purchasing/orders/${id}`,
+  materialRequests: (id) => `/dashboard/inventory/requests/${id}`,
   items: (id) => `/dashboard/items/${id}`,
   batches: (id) => `/dashboard/inventory/batches/${id}`,
   customers: (id) => `/dashboard/sales/customers/${id}`,

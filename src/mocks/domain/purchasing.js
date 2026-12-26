@@ -2,6 +2,8 @@ import { conflict, invalid } from '../lib/http-error.js';
 import { dayOf } from '../lib/dates.js';
 import { num, round, sumBy } from '../lib/numbers.js';
 import { logActivity } from './activity.js';
+import { notify } from './notify.js';
+import { peopleFor } from './people.js';
 import { receiveStock, storeOfType } from './stock.js';
 
 const STEPS = {
@@ -124,7 +126,40 @@ export function receivePurchaseOrder(db, id, input = {}) {
     code: order.code,
     message: `Goods received on ${receipt.code}`
   });
+  announceReceipt(db, order);
   return order;
+}
+
+/** Accounts hear about the bill, and whoever was waiting hears that the goods are here. */
+function announceReceipt(db, order) {
+  const supplier = db.find('suppliers', order.supplierId)?.name;
+  notify(db, {
+    to: { role: 'role-accounts', desk: 'bills' },
+    kind: 'PAY_SUPPLIER',
+    entity: 'purchaseOrders',
+    entityId: order.id,
+    title: `New bill from ${supplier}`,
+    message: `PKR ${purchaseDue(order).toLocaleString('en-GB')} for goods received on ${order.code}.`
+  });
+  const arrived = new Set(
+    order.lines.filter((row) => row.receivedQty > 0).map((row) => row.itemId)
+  );
+  const waiting = db.where(
+    'materialRequests',
+    (row) =>
+      ['REQUESTED', 'PARTLY_ISSUED'].includes(row.status) &&
+      row.lines.some((line) => line.issuedQty < line.quantity && arrived.has(line.itemId))
+  );
+  for (const request of waiting) {
+    notify(db, {
+      to: [request.requestedById, ...peopleFor(db, { role: 'role-buyer' })],
+      kind: 'GOODS_ARRIVED',
+      entity: 'materialRequests',
+      entityId: request.id,
+      title: `Goods from ${supplier} have arrived`,
+      message: `The store can now issue them for ${request.code}.`
+    });
+  }
 }
 
 export function setPurchaseStatus(db, id, status) {
@@ -143,6 +178,16 @@ export function setPurchaseStatus(db, id, status) {
     code: order.code,
     message: `Purchase order ${status.toLowerCase()}`
   });
+  if (status === 'CONFIRMED') {
+    notify(db, {
+      to: { role: 'role-store', storeId: storeOfType(db, 'RAW', order.locationId).id },
+      kind: 'EXPECT_DELIVERY',
+      entity: 'purchaseOrders',
+      entityId: id,
+      title: `Delivery coming from ${db.find('suppliers', order.supplierId)?.name}`,
+      message: `${order.code}. Count the goods and record them when the truck arrives.`
+    });
+  }
   return db.update('purchaseOrders', id, { status });
 }
 

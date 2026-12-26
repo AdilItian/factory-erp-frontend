@@ -2,12 +2,13 @@ import dynamic from 'next/dynamic';
 
 const sheet = (load, name) => dynamic(() => load().then((module) => module[name]), { ssr: false });
 
-/** What "Add new" offers. `page` decides who sees it: whoever may open that page. */
+/** What "Add new" offers. Shown to whoever may open `page` and do `action`. */
 export const NEW_RECORDS = [
   {
     label: 'Sales order',
     icon: 'salesOrder',
     page: '/dashboard/sales/orders',
+    action: 'sales.manage',
     Sheet: sheet(
       () => import('@/features/sales/components/sales-order-form-sheets'),
       'SalesOrderFormSheet'
@@ -23,9 +24,20 @@ export const NEW_RECORDS = [
     )
   },
   {
+    label: 'Material request',
+    icon: 'request',
+    page: '/dashboard/inventory/requests',
+    action: 'materials.request',
+    Sheet: sheet(
+      () => import('@/features/material-requests/components/request-form-sheet'),
+      'RequestFormSheet'
+    )
+  },
+  {
     label: 'Purchase order',
     icon: 'purchaseOrder',
     page: '/dashboard/purchasing/orders',
+    action: 'purchasing.order',
     Sheet: sheet(
       () => import('@/features/purchasing/components/purchase-order-form-sheets'),
       'PurchaseOrderFormSheet'

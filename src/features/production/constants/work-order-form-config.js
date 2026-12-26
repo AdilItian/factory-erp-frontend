@@ -83,9 +83,10 @@ export function getWorkOrderFormSections({
   ];
 }
 
-export function nextWorkOrderStatus(status) {
+export function nextWorkOrderStatus({ status, request }) {
   if (status === 'DRAFT') return { label: 'Release', status: 'RELEASED' };
-  if (status === 'RELEASED') return { label: 'Start', status: 'IN_PROGRESS' };
+  if (status === 'RELEASED' && request && !request.isOpen)
+    return { label: 'Start', status: 'IN_PROGRESS' };
   return null;
 }
 

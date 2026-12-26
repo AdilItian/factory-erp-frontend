@@ -23,6 +23,7 @@ import { getEntityId, getEntityName } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useSupplierField } from '@/hooks/use-filter-fields';
 import { choiceField, dateField, dueDateField, moneyField } from '@/lib/filter-fields';
+import { useCan } from '@/features/demo-mode/utils/use-can';
 import { useListParams } from '@/hooks/use-list-params';
 import { usePurchaseOrdersListQuery } from '../api/queries';
 import {
@@ -97,6 +98,7 @@ function CellAction({ data }) {
 }
 
 function PurchaseOrdersTable() {
+  const canEdit = useCan()('purchasing.order');
   const fields = [
     choiceField('status', 'Order status', PURCHASE_ORDER_STATUS_OPTIONS),
     useSupplierField(),
@@ -147,9 +149,7 @@ function PurchaseOrdersTable() {
               <TableCell>
                 <StatusBadge status={row.status} />
               </TableCell>
-              <TableCell>
-                <CellAction data={row} />
-              </TableCell>
+              <TableCell>{canEdit ? <CellAction data={row} /> : null}</TableCell>
             </RecordRow>
           ))}
         </TableBody>
@@ -159,16 +159,19 @@ function PurchaseOrdersTable() {
 }
 
 export default function PurchaseOrdersPage() {
+  const can = useCan();
   return (
     <PageContainer
       pageTitle='Purchase orders'
       pageDescription='Materials bought from suppliers. Open an order to receive goods or record a payment.'
       pageHeaderAction={
-        <FormSheetTrigger label='Add PO'>
-          {({ open, onOpenChange }) => (
-            <PurchaseOrderFormSheet open={open} onOpenChange={onOpenChange} />
-          )}
-        </FormSheetTrigger>
+        can('purchasing.order') ? (
+          <FormSheetTrigger label='Add PO'>
+            {({ open, onOpenChange }) => (
+              <PurchaseOrderFormSheet open={open} onOpenChange={onOpenChange} />
+            )}
+          </FormSheetTrigger>
+        ) : null
       }
     >
       <Suspense fallback={<TableSkeleton />}>

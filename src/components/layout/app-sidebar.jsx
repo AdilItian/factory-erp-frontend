@@ -15,9 +15,11 @@ import {
 } from '@/components/ui/sidebar';
 import { useAlertsQuery } from '@/features/alerts/api/queries';
 import { useVisibleAlerts } from '@/features/alerts/components/alert-list';
+import { useMyNotificationsQuery } from '@/features/notifications/api/queries';
 import { AccountMenu } from '@/features/demo-mode/components/account-menu';
 import { QuickCreate } from '@/features/quick-create/components/quick-create';
 import { useDemoRole } from '@/features/demo-mode/utils/use-demo-role';
+import { WalkthroughButton } from '@/features/walkthrough/components/walkthrough-button';
 import { pageForPath, sectionsForRole } from '@/lib/access';
 import { NavLink, NavSection } from './nav-items';
 import { useOpenSection } from './use-open-section';
@@ -27,6 +29,11 @@ export function AppSidebar() {
   const { role } = useDemoRole();
   const { setOpenMobile } = useSidebar();
   const alertCount = useVisibleAlerts(useAlertsQuery().data).length;
+  const messages = useMyNotificationsQuery().data?.items ?? [];
+  const counts = {
+    '/dashboard/alerts': alertCount,
+    '/dashboard/inbox': messages.filter((row) => !row.readAt).length
+  };
   const activeUrl = pageForPath(pathname)?.url;
   const [overview, ...sections] = sectionsForRole(role.id);
   const currentSection = sections.find((section) =>
@@ -55,7 +62,7 @@ export function AppSidebar() {
                 key={item.url}
                 item={item}
                 isActive={item.url === activeUrl}
-                count={item.url === '/dashboard/alerts' ? alertCount : 0}
+                count={counts[item.url] ?? 0}
                 onNavigate={closeOnMobile}
               />
             ))}
@@ -84,6 +91,7 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
       <SidebarFooter className='border-t p-2'>
+        <WalkthroughButton />
         <AccountMenu />
       </SidebarFooter>
     </Sidebar>

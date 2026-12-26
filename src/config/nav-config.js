@@ -1,6 +1,11 @@
 const OWNER = ['owner'];
 const OFFICE = ['owner', 'manager'];
-const EVERYONE = ['owner', 'manager', 'store'];
+const ORDERS = ['owner', 'manager', 'sales'];
+const MONEY = ['owner', 'accounts'];
+const TRADE = ['owner', 'manager', 'sales', 'accounts'];
+const STOCK = ['owner', 'manager', 'store', 'buyer', 'accounts'];
+const MATERIALS = ['owner', 'manager', 'store', 'buyer'];
+const EVERYONE = ['owner', 'manager', 'store', 'sales', 'buyer', 'accounts'];
 
 /**
  * The menu, and who sees what. `roles` on a page also decides who may open it,
@@ -11,15 +16,22 @@ export const NAV_SECTIONS = [
     id: 'overview',
     items: [
       { title: 'Dashboard', url: '/dashboard/overview', icon: 'dashboard', roles: EVERYONE },
-      { title: 'Order tracking', url: '/dashboard/tracking', icon: 'compass', roles: OFFICE },
+      { title: 'Inbox', url: '/dashboard/inbox', icon: 'inbox', roles: EVERYONE },
+      {
+        title: 'Material requests',
+        url: '/dashboard/inventory/requests',
+        icon: 'request',
+        roles: MATERIALS
+      },
+      { title: 'Order tracking', url: '/dashboard/tracking', icon: 'compass', roles: ORDERS },
       {
         title: 'Can we make it?',
         url: '/dashboard/production/planning',
         icon: 'sparkles',
-        roles: OFFICE
+        roles: ORDERS
       },
       { title: 'Reports', url: '/dashboard/reports', icon: 'trendingUp', roles: EVERYONE },
-      { title: 'Alerts', url: '/dashboard/alerts', icon: 'notification', roles: EVERYONE },
+      { title: 'Alerts', url: '/dashboard/alerts', icon: 'warning', roles: EVERYONE },
       { title: 'Activity', url: '/dashboard/activity', icon: 'clock', roles: OFFICE }
     ]
   },
@@ -29,12 +41,16 @@ export const NAV_SECTIONS = [
     icon: 'salesOrder',
     group: 'Daily work',
     items: [
-      { title: 'Orders', url: '/dashboard/sales/orders', roles: OFFICE },
-      { title: 'Customers', url: '/dashboard/sales/customers', roles: OFFICE },
-      { title: 'Deliveries', url: '/dashboard/sales/deliveries', roles: EVERYONE },
-      { title: 'Outlet counter', url: '/dashboard/sales/pos', roles: OFFICE },
-      { title: 'Outlet sales', url: '/dashboard/sales/pos/history', roles: OFFICE },
-      { title: 'Outlet returns', url: '/dashboard/sales/pos/returns', roles: OFFICE }
+      { title: 'Orders', url: '/dashboard/sales/orders', roles: TRADE },
+      { title: 'Customers', url: '/dashboard/sales/customers', roles: TRADE },
+      {
+        title: 'Deliveries',
+        url: '/dashboard/sales/deliveries',
+        roles: ['owner', 'manager', 'store', 'sales', 'accounts']
+      },
+      { title: 'Outlet counter', url: '/dashboard/sales/pos', roles: ORDERS },
+      { title: 'Outlet sales', url: '/dashboard/sales/pos/history', roles: TRADE },
+      { title: 'Outlet returns', url: '/dashboard/sales/pos/returns', roles: TRADE }
     ]
   },
   {
@@ -58,9 +74,9 @@ export const NAV_SECTIONS = [
     items: [
       { title: 'Items', url: '/dashboard/items', roles: EVERYONE },
       { title: 'Stock on hand', url: '/dashboard/inventory', roles: EVERYONE },
-      { title: 'Material planning', url: '/dashboard/inventory/planning', roles: EVERYONE },
-      { title: 'Batches', url: '/dashboard/inventory/batches', roles: EVERYONE },
-      { title: 'Movements', url: '/dashboard/inventory/ledger', roles: EVERYONE }
+      { title: 'Material planning', url: '/dashboard/inventory/planning', roles: MATERIALS },
+      { title: 'Batches', url: '/dashboard/inventory/batches', roles: STOCK },
+      { title: 'Movements', url: '/dashboard/inventory/ledger', roles: STOCK }
     ]
   },
   {
@@ -69,11 +85,15 @@ export const NAV_SECTIONS = [
     icon: 'transfer',
     group: 'Daily work',
     items: [
-      { title: 'Goods received', url: '/dashboard/inventory/mrn', roles: EVERYONE },
-      { title: 'Goods issued', url: '/dashboard/inventory/min', roles: EVERYONE },
-      { title: 'Transfers', url: '/dashboard/inventory/transfers', roles: EVERYONE },
-      { title: 'Supplier returns', url: '/dashboard/inventory/returns', roles: EVERYONE },
-      { title: 'Gate passes', url: '/dashboard/production/gate-passes', roles: EVERYONE }
+      { title: 'Goods received', url: '/dashboard/inventory/mrn', roles: STOCK },
+      { title: 'Goods issued', url: '/dashboard/inventory/min', roles: STOCK },
+      { title: 'Transfers', url: '/dashboard/inventory/transfers', roles: STOCK },
+      { title: 'Supplier returns', url: '/dashboard/inventory/returns', roles: STOCK },
+      {
+        title: 'Gate passes',
+        url: '/dashboard/production/gate-passes',
+        roles: ['owner', 'manager', 'store', 'sales']
+      }
     ]
   },
   {
@@ -82,8 +102,8 @@ export const NAV_SECTIONS = [
     icon: 'purchaseOrder',
     group: 'Daily work',
     items: [
-      { title: 'Purchase orders', url: '/dashboard/purchasing/orders', roles: EVERYONE },
-      { title: 'Suppliers', url: '/dashboard/purchasing/suppliers', roles: EVERYONE }
+      { title: 'Purchase orders', url: '/dashboard/purchasing/orders', roles: STOCK },
+      { title: 'Suppliers', url: '/dashboard/purchasing/suppliers', roles: STOCK }
     ]
   },
   {
@@ -92,9 +112,9 @@ export const NAV_SECTIONS = [
     icon: 'billing',
     group: 'Business',
     items: [
-      { title: 'Invoices', url: '/dashboard/finance/invoices', roles: OWNER },
-      { title: 'Supplier bills', url: '/dashboard/finance/bills', roles: OWNER },
-      { title: 'Payments', url: '/dashboard/finance/payments', roles: OWNER }
+      { title: 'Invoices', url: '/dashboard/finance/invoices', roles: MONEY },
+      { title: 'Supplier bills', url: '/dashboard/finance/bills', roles: MONEY },
+      { title: 'Payments', url: '/dashboard/finance/payments', roles: MONEY }
     ]
   },
   {
@@ -107,7 +127,7 @@ export const NAV_SECTIONS = [
       { title: 'Sizes, colours and more', url: '/dashboard/attributes', roles: OFFICE },
       { title: 'Units', url: '/dashboard/uoms', roles: OFFICE },
       { title: 'Locations', url: '/dashboard/locations', roles: OFFICE },
-      { title: 'Stores', url: '/dashboard/stores', roles: EVERYONE },
+      { title: 'Stores', url: '/dashboard/stores', roles: ['owner', 'manager', 'store'] },
       { title: 'Departments', url: '/dashboard/departments', roles: OFFICE },
       { title: 'Factory map', url: '/dashboard/factory', roles: OFFICE },
       { title: 'Users', url: '/dashboard/users', roles: OWNER },

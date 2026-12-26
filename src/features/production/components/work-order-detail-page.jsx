@@ -61,10 +61,11 @@ const USED_COLUMNS = [
 ];
 
 function MaterialsPanel({ order }) {
-  if (order.consumption.length) {
+  const isWaiting = ['DRAFT', 'RELEASED'].includes(order.status);
+  if (order.consumption.length && !(isWaiting && order.request?.isOpen)) {
     return (
       <Panel
-        title='Materials used'
+        title={isWaiting ? 'Materials issued by the store' : 'Materials used'}
         description={`${formatMoney(order.materialCost)} of materials went into this job.`}
       >
         <RecordTable
@@ -76,7 +77,14 @@ function MaterialsPanel({ order }) {
     );
   }
   if (order.status === 'CANCELLED') return null;
-  return <MaterialNeeds itemId={order.itemId} quantity={order.quantity} workOrderId={order.id} />;
+  return (
+    <MaterialNeeds
+      itemId={order.itemId}
+      quantity={order.quantity}
+      workOrderId={order.id}
+      canOrder={!order.request}
+    />
+  );
 }
 
 export default function WorkOrderDetailPage({ id }) {

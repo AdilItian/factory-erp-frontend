@@ -1,6 +1,6 @@
 import { dayOf, daysBetween } from '../lib/dates.js';
 import { num, round, sumBy } from '../lib/numbers.js';
-import { materialCheck, stageAvailable, workOrderProgress } from './production.js';
+import { shortagesFor, stageAvailable, workOrderProgress } from './production.js';
 import { isLate, isOpenSale, lineOpen } from './sales.js';
 import { onHand } from './stock.js';
 
@@ -38,9 +38,7 @@ function blockers(db, order, workOrders) {
   const found = [];
   for (const workOrder of workOrders) {
     if (['DRAFT', 'RELEASED'].includes(workOrder.status)) {
-      const short = materialCheck(db, workOrder.bomId, workOrder.quantity).filter(
-        (row) => row.shortage > 0
-      );
+      const short = shortagesFor(db, workOrder);
       found.push(
         short.length
           ? {

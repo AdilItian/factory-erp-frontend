@@ -2,7 +2,9 @@ import { conflict, invalid } from '../lib/http-error.js';
 import { addDays, dayOf } from '../lib/dates.js';
 import { num, round, sumBy } from '../lib/numbers.js';
 import { logActivity } from './activity.js';
-import { activeBom, createWorkOrder, isOpenWorkOrder } from './production.js';
+import { notify } from './notify.js';
+import { currentUser, peopleFor } from './people.js';
+import { activeBom, cancelWorkOrder, createWorkOrder, isOpenWorkOrder } from './production.js';
 import { costOf, issueStock, onHand, storeOfType } from './stock.js';
 
 const OPEN = ['CONFIRMED', 'PARTIALLY_DELIVERED'];
@@ -42,6 +44,7 @@ export function createSalesOrder(db, input) {
     orderDate: input.orderDate || dayOf(db.now()),
     dueDate: input.dueDate ?? '',
     notes: input.notes ?? '',
+    createdById: currentUser(db)?.id ?? null,
     lines: (input.lines ?? []).map((line) => buildSalesLine(db, line))
   });
   logActivity(db, {
@@ -119,11 +122,21 @@ export function setSalesStatus(db, id, status) {
     code: order.code,
     message: `Order ${status.toLowerCase()}`
   });
-  if (status === 'CONFIRMED') planProduction(db, id);
+  if (status === 'CONFIRMED') {
+    planProduction(db, id);
+    notify(db, {
+      to: { role: 'role-manager' },
+      kind: 'PLAN_ORDER',
+      entity: 'salesOrders',
+      entityId: id,
+      title: `New order ${order.code}`,
+      message: `${db.find('customers', order.customerId)?.name} is waiting. Open it and send the job to the floor.`
+    });
+  }
   if (status === 'CANCELLED') {
     for (const row of db.where('workOrders', (wo) => wo.salesOrderId === id)) {
       if (['DRAFT', 'RELEASED'].includes(row.status)) {
-        db.update('workOrders', row.id, { status: 'CANCELLED' });
+        cancelWorkOrder(db, row.id);
       }
     }
   }
@@ -212,6 +225,14 @@ export function deliverSalesOrder(db, id, input = {}) {
     code: order.code,
     message: `Delivered on ${code}, invoice ${invoice.code}`
   });
+  notify(db, {
+    to: { role: 'role-accounts', desk: 'invoices' },
+    kind: 'COLLECT_PAYMENT',
+    entity: 'invoices',
+    entityId: invoice.id,
+    title: `Collect PKR ${total.toLocaleString('en-GB')}`,
+    message: `${invoice.code} for ${customer?.name}. Record the payment when it arrives.`
+  });
   return order;
 }
 
@@ -236,6 +257,15 @@ export function payInvoice(db, id, input) {
     entityId: invoice.salesOrderId,
     code: invoice.code,
     message: `Payment of PKR ${round(amount).toLocaleString('en-GB')} received`
+  });
+  const sale = db.find('salesOrders', invoice.salesOrderId);
+  notify(db, {
+    to: [...peopleFor(db, { role: 'role-owner' }), sale?.createdById],
+    kind: 'CUSTOMER_PAID',
+    entity: 'salesOrders',
+    entityId: invoice.salesOrderId,
+    title: `${db.find('customers', invoice.customerId)?.name} paid`,
+    message: `PKR ${round(amount).toLocaleString('en-GB')} received for ${invoice.code}.`
   });
   return db.update('invoices', id, { paidAmount: round(invoice.paidAmount + amount) });
 }

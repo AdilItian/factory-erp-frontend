@@ -5,6 +5,7 @@ import * as catalog from './catalog.js';
 import * as organisation from './organisation.js';
 import * as partners from './partners.js';
 import * as recipes from './recipes.js';
+import { addHandovers } from './handovers.js';
 import { addPaperwork } from './paperwork.js';
 import { simulateHistory } from './simulation.js';
 
@@ -16,6 +17,7 @@ function insertAll(db, tables) {
 
 export function createSeededDatabase({ now = () => new Date(), history = true } = {}) {
   const db = createDatabase({ clock: now });
+  db.setNotifying(false);
   if (history) {
     const start = new Date(`${addDays(dayOf(now()), -181)}T09:00:00`);
     db.setClock(() => new Date(start));
@@ -44,6 +46,8 @@ export function createSeededDatabase({ now = () => new Date(), history = true } 
     addPaperwork(db);
   }
   db.setClock(now);
+  db.setNotifying(true);
+  if (history) addHandovers(db);
   db.setActor('Demo user');
   return db;
 }

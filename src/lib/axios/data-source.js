@@ -1,6 +1,6 @@
 import axios, { AxiosError } from 'axios';
 import variables from '@/lib/variables';
-import { getUser } from '@/lib/auth-storage';
+import { currentPerson } from '@/features/demo-mode/utils/use-demo-role';
 
 const LATENCY = 60;
 
@@ -19,7 +19,7 @@ async function answerFromMock(config) {
     path: config.url,
     query: config.params,
     body: typeof config.data === 'string' ? JSON.parse(config.data) : config.data,
-    actor: getUser()?.fullName
+    actor: currentPerson().name
   });
   const response = { data, status, statusText: '', headers: {}, config, request: null };
   if (status < 400) return response;

@@ -21,6 +21,7 @@ import { formatDay, formatNumber } from '@/lib/format-values';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useLocationField, useProductField } from '@/hooks/use-filter-fields';
 import { choiceField, dueDateField, numberField, yesField } from '@/lib/filter-fields';
+import { useCan } from '@/features/demo-mode/utils/use-can';
 import { useListParams } from '@/hooks/use-list-params';
 import { useWorkOrdersListQuery } from '../api/queries';
 import { useDeleteWorkOrderMutation, useSetWorkOrderStatusMutation } from '../api/mutations';
@@ -37,7 +38,7 @@ import { WorkOrdersBoard } from './work-orders-board';
 
 function CellAction({ data }) {
   const [editOpen, setEditOpen] = useState(false);
-  const next = nextWorkOrderStatus(data.status);
+  const next = nextWorkOrderStatus(data);
   const { mutate: remove, isPending } = useDeleteWorkOrderMutation({
     onError: (error) => {
       toast.error(getApiErrorMessage(error, 'Failed to delete work order'));
@@ -85,6 +86,7 @@ function CellAction({ data }) {
 }
 
 function WorkOrdersTable() {
+  const canEdit = useCan()('production.run');
   const fields = [
     choiceField('status', 'Work order status', WORK_ORDER_STATUS_OPTIONS),
     yesField('isLate', 'Only late work orders'),
@@ -151,9 +153,7 @@ function WorkOrdersTable() {
               <TableCell>
                 <StatusBadge status={row.status} />
               </TableCell>
-              <TableCell>
-                <CellAction data={row} />
-              </TableCell>
+              <TableCell>{canEdit ? <CellAction data={row} /> : null}</TableCell>
             </RecordRow>
           ))}
         </TableBody>
@@ -163,16 +163,19 @@ function WorkOrdersTable() {
 }
 
 export default function WorkOrdersPage() {
+  const can = useCan();
   return (
     <PageContainer
       pageTitle='Work orders'
       pageDescription='Every job on the factory floor. Open one to start it or record what each station finished.'
       pageHeaderAction={
-        <FormSheetTrigger label='Add work order'>
-          {({ open, onOpenChange }) => (
-            <WorkOrderFormSheet open={open} onOpenChange={onOpenChange} />
-          )}
-        </FormSheetTrigger>
+        can('production.run') ? (
+          <FormSheetTrigger label='Add work order'>
+            {({ open, onOpenChange }) => (
+              <WorkOrderFormSheet open={open} onOpenChange={onOpenChange} />
+            )}
+          </FormSheetTrigger>
+        ) : null
       }
     >
       <Suspense fallback={<TableSkeleton />}>

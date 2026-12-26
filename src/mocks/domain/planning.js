@@ -1,7 +1,7 @@
 import { addDays, dayOf } from '../lib/dates.js';
 import { conflict, invalid } from '../lib/http-error.js';
 import { num, round, sumBy } from '../lib/numbers.js';
-import { activeBom, materialCheck, requirementsFor } from './production.js';
+import { activeBom, issuedTo, materialCheck, outstandingFor } from './production.js';
 import { createPurchaseOrder, onOrderQty } from './purchasing.js';
 import { onHand } from './stock.js';
 
@@ -15,7 +15,7 @@ function reservedByItem(db, exceptOrderId) {
     (row) => ['DRAFT', 'RELEASED'].includes(row.status) && row.id !== exceptOrderId
   );
   for (const order of waiting) {
-    for (const row of requirementsFor(db, db.get('boms', order.bomId), order.quantity)) {
+    for (const row of outstandingFor(db, order)) {
       totals.set(row.itemId, (totals.get(row.itemId) ?? 0) + row.required);
     }
   }
@@ -66,22 +66,25 @@ export function checkBuild(db, { itemId, quantity: wanted, workOrderId }) {
   if (!bom) throw conflict(`${item.name} has no recipe yet. Add one first.`);
 
   const reserved = reservedByItem(db, workOrderId);
+  const job = db.find('workOrders', workOrderId);
   const materials = materialCheck(db, bom.id, quantity).map((row) => {
     const material = db.get('items', row.itemId);
     const free = round(Math.max(0, row.available - (reserved.get(row.itemId) ?? 0)), 3);
+    const issued = job ? issuedTo(job, row.itemId) : 0;
     return {
       ...row,
+      issued,
       reserved: round(reserved.get(row.itemId) ?? 0, 3),
       free,
       onOrder: round(onOrderQty(db, row.itemId), 2),
-      shortage: round(Math.max(0, row.required - free), 3),
+      shortage: round(Math.max(0, row.required - issued - free), 3),
       cost: round(row.required * num(material.purchasePrice)),
       leadTimeDays: num(material.leadTimeDays)
     };
   });
   const short = materials.filter((row) => row.shortage > 0);
   const possible = materials.map((row) =>
-    row.required ? Math.floor((row.free / row.required) * quantity) : quantity
+    row.required ? Math.floor(((row.free + row.issued) / row.required) * quantity) : quantity
   );
   const labour = sumBy(
     bom.routing ?? [],

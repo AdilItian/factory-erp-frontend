@@ -2,7 +2,8 @@ import { conflict, invalid } from '../lib/http-error.js';
 import { dayOf } from '../lib/dates.js';
 import { num, percent, round, sumBy } from '../lib/numbers.js';
 import { logActivity } from './activity.js';
-import { costOf, issueStock, onHand, receiveStock, storeOfType } from './stock.js';
+import { notify } from './notify.js';
+import { costOf, issueStock, onHand, putBackStock, receiveStock, storeOfType } from './stock.js';
 
 const MATERIAL_STORES = ['RAW', 'PACKAGING'];
 const OPEN = ['DRAFT', 'RELEASED', 'IN_PROGRESS'];
@@ -115,11 +116,12 @@ export function createWorkOrder(db, input) {
 
 export function updateWorkOrder(db, id, input) {
   const order = db.get('workOrders', id, 'Work order');
-  const materialsUsed = !['DRAFT', 'RELEASED'].includes(order.status);
+  const materialsUsed =
+    !['DRAFT', 'RELEASED'].includes(order.status) || order.consumption.length > 0;
   const changes = { dueDate: input.dueDate ?? order.dueDate, notes: input.notes ?? order.notes };
   if (materialsUsed) {
     if (input.quantity !== undefined && num(input.quantity) !== order.quantity) {
-      throw conflict('Quantity cannot change after production has started');
+      throw conflict('Quantity cannot change once materials are issued');
     }
     return db.update('workOrders', id, changes);
   }
@@ -160,27 +162,69 @@ export function releaseWorkOrder(db, id) {
   return order;
 }
 
-/** Issues every material and opens the first stage. */
+/** What a job still needs, after what the store has already issued to it. */
+export function outstandingFor(db, order) {
+  return requirementsFor(db, db.get('boms', order.bomId, 'Recipe'), order.quantity)
+    .map(({ itemId, required }) => ({
+      itemId,
+      required: round(Math.max(0, required - issuedTo(order, itemId)), 3)
+    }))
+    .filter((row) => row.required > 0);
+}
+
+export const issuedTo = (order, itemId) =>
+  round(
+    sumBy(
+      order.consumption.filter((use) => use.itemId === itemId),
+      (use) => use.quantity
+    ),
+    4
+  );
+
+/** Books issued batches to the job, so its cost and tracing are right. */
+export function addMaterials(db, order, used) {
+  const consumption = [...order.consumption, ...used];
+  return db.update('workOrders', order.id, { consumption, materialCost: costOf(consumption) });
+}
+
+/** Materials a job is still waiting for that the stores do not have. */
+export function shortagesFor(db, order) {
+  return outstandingFor(db, order)
+    .map((row) => ({
+      ...row,
+      shortage: round(
+        Math.max(0, row.required - onHand(db, row.itemId, { storeTypes: MATERIAL_STORES })),
+        3
+      )
+    }))
+    .filter((row) => row.shortage > 0);
+}
+
+/** Issues what is still outstanding and opens the first stage. */
 export function startWorkOrder(db, id) {
   const order = db.get('workOrders', id, 'Work order');
   if (order.status !== 'RELEASED') throw conflict('Release the work order before starting it');
 
-  const short = materialCheck(db, order.bomId, order.quantity).filter((row) => row.shortage > 0);
+  const requests = db.where('materialRequests', (row) => row.workOrderId === id);
+  const open = requests.find((row) => ['REQUESTED', 'PARTLY_ISSUED'].includes(row.status));
+  if (open) throw conflict(`The store has not issued everything on ${open.code} yet`);
+  const short = shortagesFor(db, order);
   if (short.length) {
     const names = short.map((row) => db.find('items', row.itemId)?.name).join(', ');
     throw conflict(`Materials are short: ${names}. Create a purchase order first.`);
   }
 
-  const bom = db.get('boms', order.bomId);
-  const consumption = requirementsFor(db, bom, order.quantity).flatMap(({ itemId, required }) =>
+  const used = outstandingFor(db, order).flatMap(({ itemId, required }) =>
     issueAcrossStores(db, itemId, required, refOf(order))
   );
+  addMaterials(db, order, used);
+  for (const row of requests.filter((request) => request.status === 'ISSUED')) {
+    db.update('materialRequests', row.id, { status: 'RECEIVED', receivedAt: db.timestamp() });
+  }
   order.stages[0].startedAt = db.timestamp();
   db.update('workOrders', id, {
     status: 'IN_PROGRESS',
-    startedAt: db.timestamp(),
-    consumption,
-    materialCost: costOf(consumption)
+    startedAt: db.timestamp()
   });
   logActivity(db, {
     action: 'STARTED',
@@ -287,6 +331,23 @@ function closeFinishedStages(db, order) {
     code: order.code,
     message: `${order.completedQty} pieces moved to finished stock`
   });
+  announceFinished(db, order);
+}
+
+/** Tells the seller once every job of the order is finished. */
+function announceFinished(db, job) {
+  const order = db.find('salesOrders', job.salesOrderId);
+  if (!order) return;
+  const jobs = db.where('workOrders', (row) => row.salesOrderId === order.id);
+  if (jobs.some(isOpenWorkOrder)) return;
+  notify(db, {
+    to: order.createdById ? [order.createdById] : { role: 'role-sales' },
+    kind: 'DELIVER_ORDER',
+    entity: 'salesOrders',
+    entityId: order.id,
+    title: `${order.code} is packed and ready`,
+    message: 'Production is finished. Send the goods to the customer.'
+  });
 }
 
 /** Pushes everything still in progress through the remaining stages. */
@@ -305,5 +366,17 @@ export function cancelWorkOrder(db, id) {
   if (!['DRAFT', 'RELEASED'].includes(order.status)) {
     throw conflict('Production has started, so this order can no longer be cancelled');
   }
-  return db.update('workOrders', id, { status: 'CANCELLED' });
+  if (order.consumption.length) {
+    putBackStock(db, {
+      used: order.consumption,
+      storeId: storeOfType(db, 'RAW', order.locationId).id,
+      ref: refOf(order)
+    });
+  }
+  for (const request of db.where('materialRequests', (row) => row.workOrderId === id)) {
+    if (['REQUESTED', 'PARTLY_ISSUED', 'ISSUED'].includes(request.status)) {
+      db.update('materialRequests', request.id, { status: 'CANCELLED' });
+    }
+  }
+  return db.update('workOrders', id, { status: 'CANCELLED', consumption: [], materialCost: 0 });
 }

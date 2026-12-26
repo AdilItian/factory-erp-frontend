@@ -5,6 +5,7 @@ import { QueryState } from '@/components/erp/query-state';
 import { RecordLink } from '@/components/erp/record-link';
 import { RecordTable } from '@/components/erp/record-table';
 import { StatusBadge } from '@/components/erp/status-badge';
+import { useCan } from '@/features/demo-mode/utils/use-can';
 import { formatQuantity, plural } from '@/lib/format-values';
 import { useBuildCheckQuery } from '../api/queries';
 import { OrderMaterialsButton } from './order-materials-button';
@@ -60,17 +61,18 @@ function summary(check) {
 }
 
 /** Materials a job needs against what is in stock, with a way to order what is missing. */
-export function MaterialNeeds({ itemId, quantity, workOrderId }) {
+export function MaterialNeeds({ itemId, quantity, workOrderId, canOrder = true }) {
   const query = useBuildCheckQuery({ itemId, quantity, workOrderId });
   const toOrder = linesToOrder(query.data);
+  const can = useCan();
 
   return (
     <Panel
       title='Materials needed'
       description={summary(query.data)}
       action={
-        toOrder.length ? (
-          <OrderMaterialsButton lines={toOrder} size='sm'>
+        canOrder && toOrder.length && can('purchasing.order') ? (
+          <OrderMaterialsButton lines={toOrder} size='sm' variant='outline'>
             Order what is missing
           </OrderMaterialsButton>
         ) : null

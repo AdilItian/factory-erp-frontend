@@ -5,6 +5,7 @@ const SOURCES = [
   { table: 'salesOrders', group: 'Sales orders', party: ['customers', 'customerId'] },
   { table: 'workOrders', group: 'Work orders', party: ['items', 'itemId'] },
   { table: 'purchaseOrders', group: 'Purchase orders', party: ['suppliers', 'supplierId'] },
+  { table: 'materialRequests', group: 'Material requests', party: ['stores', 'storeId'] },
   { table: 'invoices', group: 'Invoices', party: ['customers', 'customerId'] },
   { table: 'boms', group: 'Recipes', party: ['items', 'itemId'] },
   { table: 'batches', group: 'Stock batches', party: ['items', 'itemId'] }

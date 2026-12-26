@@ -110,6 +110,14 @@ export function issueStock(db, { itemId, storeId, quantity: wanted, movementType
   return used;
 }
 
+/** Returns issued batches to a store, for work that was cancelled. */
+export function putBackStock(db, { used, storeId, ref }) {
+  for (const { batchId, quantity } of used) {
+    const batch = db.get('batches', batchId);
+    writeMovement(db, { batch, storeId, quantity, movementType: 'PRODUCTION_RETURN', ref });
+  }
+}
+
 export function transferStock(db, { itemId, fromStoreId, toStoreId, quantity, ref }) {
   if (fromStoreId === toStoreId) throw invalid('Choose two different stores');
   db.get('stores', toStoreId, 'Destination store');

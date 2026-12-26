@@ -3,6 +3,7 @@
 import { QueryState } from '@/components/erp/query-state';
 import PageContainer from '@/components/layout/page-container';
 import { useDemoRole } from '@/features/demo-mode/utils/use-demo-role';
+import { ToDoPanel } from '@/features/notifications/components/to-do-panel';
 import { formatDay } from '@/lib/format-values';
 import { useOverviewQuery } from '../api/queries';
 import { keyFigures } from '../constants/key-figures';
@@ -34,14 +35,18 @@ const LAYOUTS = {
     [StationLoadPanel]
   ],
   manager: [
+    [ToDoPanel, WIDE],
+    [AlertsPanel],
     [FactoryLinePanel, FULL],
     [DailyOutputPanel, WIDE],
-    [AlertsPanel],
     [StationLoadPanel],
     [StockValuePanel],
     [RecentActivityPanel]
   ],
-  store: [[AlertsPanel, WIDE], [StockValuePanel]]
+  store: [[ToDoPanel, WIDE], [AlertsPanel], [StockValuePanel]],
+  sales: [[ToDoPanel, WIDE], [AlertsPanel], [FactoryLinePanel, FULL]],
+  buyer: [[ToDoPanel, WIDE], [AlertsPanel], [StockValuePanel]],
+  accounts: [[ToDoPanel, WIDE], [AlertsPanel], [SalesTrendPanel, WIDE], [StockValuePanel]]
 };
 
 export default function OverviewPage() {

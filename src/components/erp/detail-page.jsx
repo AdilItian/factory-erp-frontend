@@ -32,7 +32,7 @@ export function DetailPage({
       <BackLink href={backHref}>{backLabel}</BackLink>
       <QueryState query={query}>
         {record ? (
-          <div className='space-y-5'>
+          <div className='@container space-y-5'>
             <div className='flex flex-wrap items-center justify-between gap-4'>
               <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
                 <Heading title={title} />
@@ -51,13 +51,13 @@ export function DetailPage({
                 {actions}
               </div>
             </div>
-            <div className='grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]'>
-              <aside className='grid min-w-0 gap-5 xl:sticky xl:top-18 xl:order-last'>
+            <div className='grid items-start gap-5 @4xl:grid-cols-[minmax(0,1fr)_18rem]'>
+              <aside className='grid min-w-0 gap-5 @4xl:sticky @4xl:top-18 @4xl:order-last'>
                 <Panel title='Summary'>
                   <FactList facts={facts(record)} className='px-5 pb-3' />
                 </Panel>
                 {entity ? (
-                  <Panel title='History' className='hidden xl:flex' padded>
+                  <Panel title='History' className='hidden @4xl:flex' padded>
                     <RecordHistory entity={entity} id={record.id} />
                   </Panel>
                 ) : null}

@@ -54,7 +54,8 @@ export function useCustomerQuery(id) {
 export function useOrderTrackingQuery(id) {
   return useQuery({
     queryKey: salesOrderKeys.tracking(id),
-    queryFn: () => salesService.getTracking(id)
+    queryFn: () => salesService.getTracking(id),
+    enabled: Boolean(id)
   });
 }
 

@@ -191,6 +191,21 @@ export const API_ENDPOINTS = {
     LINES: (id) => `/warehouse/returns/${id}/lines`,
     LINE: (id, lineId) => `/warehouse/returns/${id}/lines/${lineId}`
   },
+  MATERIAL_REQUESTS: {
+    ALL: '/material-requests',
+    BY_ID: (id) => `/material-requests/${id}`,
+    ISSUE: (id) => `/material-requests/${id}/issue`,
+    ASK_TO_BUY: (id) => `/material-requests/${id}/ask-to-buy`,
+    PURCHASE_ORDERS: (id) => `/material-requests/${id}/purchase-orders`,
+    CONFIRM: (id) => `/material-requests/${id}/confirm`,
+    STOP: (id) => `/material-requests/${id}/stop`
+  },
+  NOTIFICATIONS: {
+    ALL: '/notifications',
+    UNREAD: '/notifications/unread',
+    READ_ALL: '/notifications/read',
+    READ: (id) => `/notifications/${id}/read`
+  },
   PRODUCTION: {
     BOARD: '/production/board'
   },

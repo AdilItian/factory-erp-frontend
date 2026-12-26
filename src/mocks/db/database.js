@@ -9,6 +9,7 @@ export function createDatabase({ clock = () => new Date(), state } = {}) {
   let counters = {};
   let now = clock;
   let actor = 'Demo user';
+  let notifying = true;
 
   function table(name) {
     if (!collections.has(name)) collections.set(name, new Map());
@@ -24,6 +25,11 @@ export function createDatabase({ clock = () => new Date(), state } = {}) {
     actor: () => actor,
     setActor(name) {
       actor = name;
+    },
+    /** Off while history is being built, so nobody starts with six months of messages. */
+    isNotifying: () => notifying,
+    setNotifying(value) {
+      notifying = value;
     },
 
     /** Oldest first. */

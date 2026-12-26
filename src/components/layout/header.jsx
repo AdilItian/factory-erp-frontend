@@ -1,6 +1,6 @@
 import { ThemeModeToggle } from '@/components/themes/theme-mode-toggle';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { AlertBell } from '@/features/alerts/components/alert-bell';
+import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { GlobalSearch } from '@/features/search/components/global-search';
 import { Breadcrumbs } from './breadcrumbs';
 
@@ -14,7 +14,7 @@ export function Header() {
         <GlobalSearch />
       </div>
       <ThemeModeToggle />
-      <AlertBell />
+      <NotificationBell />
     </header>
   );
 }

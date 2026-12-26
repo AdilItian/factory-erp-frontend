@@ -202,6 +202,18 @@ export const warehouseDocKeys = {
   detail: (type, id) => [...warehouseDocKeys.all(type), 'detail', id]
 };
 
+export const materialRequestKeys = {
+  all: ['material-requests'],
+  list: (filters) => [...materialRequestKeys.all, 'list', filters],
+  detail: (id) => [...materialRequestKeys.all, 'detail', id]
+};
+
+export const notificationKeys = {
+  all: ['notifications'],
+  list: (personId, filters) => [...notificationKeys.all, 'list', personId, filters],
+  unread: () => [...notificationKeys.all, 'unread']
+};
+
 export const planningKeys = {
   all: ['planning'],
   materials: () => [...planningKeys.all, 'materials'],

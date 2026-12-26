@@ -24,6 +24,7 @@ import { getEntityId, getEntityName } from '@/lib/entity';
 import { getApiErrorMessage } from '@/lib/get-api-error-message';
 import { useCustomerField } from '@/hooks/use-filter-fields';
 import { choiceField, dateField, dueDateField, moneyField, yesField } from '@/lib/filter-fields';
+import { useCan } from '@/features/demo-mode/utils/use-can';
 import { useListParams } from '@/hooks/use-list-params';
 import { useSalesOrdersListQuery } from '../api/queries';
 import { useDeleteSalesOrderMutation, useSetSalesOrderStatusMutation } from '../api/mutations';
@@ -95,6 +96,7 @@ function CellAction({ data }) {
 }
 
 function SalesOrdersTable() {
+  const canEdit = useCan()('sales.manage');
   const fields = [
     choiceField('status', 'Order status', SALES_ORDER_STATUS_OPTIONS),
     yesField('isLate', 'Only late orders'),
@@ -153,9 +155,7 @@ function SalesOrdersTable() {
               <TableCell>
                 <StatusBadge status={row.status} />
               </TableCell>
-              <TableCell>
-                <CellAction data={row} />
-              </TableCell>
+              <TableCell>{canEdit ? <CellAction data={row} /> : null}</TableCell>
             </RecordRow>
           ))}
         </TableBody>
@@ -165,16 +165,19 @@ function SalesOrdersTable() {
 }
 
 export default function SalesOrdersPage() {
+  const can = useCan();
   return (
     <PageContainer
       pageTitle='Sales orders'
       pageDescription='What customers have ordered, and how far each order has got. Open one to plan, deliver or invoice it.'
       pageHeaderAction={
-        <FormSheetTrigger label='Add sales order'>
-          {({ open, onOpenChange }) => (
-            <SalesOrderFormSheet open={open} onOpenChange={onOpenChange} />
-          )}
-        </FormSheetTrigger>
+        can('sales.manage') ? (
+          <FormSheetTrigger label='Add sales order'>
+            {({ open, onOpenChange }) => (
+              <SalesOrderFormSheet open={open} onOpenChange={onOpenChange} />
+            )}
+          </FormSheetTrigger>
+        ) : null
       }
     >
       <Suspense fallback={<TableSkeleton />}>

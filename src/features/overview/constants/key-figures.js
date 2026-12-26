@@ -88,7 +88,10 @@ const FIGURES = {
 const FIGURES_BY_ROLE = {
   owner: ['sales', 'profit', 'openOrders', 'lateOrders', 'owedToYou', 'youOwe'],
   manager: ['openOrders', 'lateOrders', 'jobsRunning', 'rejectRate', 'materials', 'stockValue'],
-  store: ['materials', 'stockValue']
+  store: ['materials', 'stockValue'],
+  sales: ['openOrders', 'lateOrders'],
+  buyer: ['materials', 'stockValue'],
+  accounts: ['owedToYou', 'youOwe', 'sales', 'profit']
 };
 
 export function keyFigures(roleId, overview) {

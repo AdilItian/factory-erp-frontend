@@ -12,6 +12,14 @@ export function purchaseOrderFacts(order) {
         </RecordLink>
       )
     },
+    order.materialRequest && {
+      label: 'Bought for',
+      value: (
+        <RecordLink entity='materialRequests' id={order.materialRequest.id}>
+          {order.materialRequest.code}
+        </RecordLink>
+      )
+    },
     { label: 'Ordered on', value: formatDay(order.orderDate) },
     { label: 'Expected', value: formatDay(order.expectedDate), hint: order.location?.name },
     { label: 'Order value', value: formatMoney(order.total) },

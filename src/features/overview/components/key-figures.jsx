@@ -62,7 +62,7 @@ function Figure({ figure }) {
 /** The day's headline numbers in one strip. Each one opens the records behind it. */
 export function KeyFigures({ figures }) {
   return (
-    <ul className='bg-border grid grid-cols-2 gap-px overflow-hidden rounded-xl border shadow-sm lg:grid-cols-3 [&:has(>:last-child:nth-child(2))]:lg:grid-cols-2'>
+    <ul className='bg-border grid grid-cols-2 gap-px overflow-hidden rounded-xl border shadow-sm lg:grid-cols-3 [&:has(>:last-child:nth-child(2))]:lg:grid-cols-2 [&:has(>:last-child:nth-child(4))]:lg:grid-cols-2'>
       {figures.map((figure) => (
         <li key={figure.key}>
           <Figure figure={figure} />

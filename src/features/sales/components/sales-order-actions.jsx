@@ -3,6 +3,7 @@
 import { ConfirmButton } from '@/components/erp/confirm-button';
 import { FormSheetTrigger } from '@/components/erp/form-sheet-trigger';
 import LoadingButton from '@/components/ui/loading-button';
+import { useCan } from '@/features/demo-mode/utils/use-can';
 import { plural } from '@/lib/format-values';
 import { toastResult } from '@/lib/toast-result';
 import { usePlanProductionMutation, useSetSalesOrderStatusMutation } from '../api/mutations';
@@ -18,6 +19,8 @@ const CAN_CANCEL = ['DRAFT', 'CONFIRMED'];
 const CAN_DELIVER = ['CONFIRMED', 'PARTIALLY_DELIVERED'];
 
 export function SalesOrderActions({ order, tracking }) {
+  const can = useCan();
+  const canManage = can('sales.manage');
   const { mutate: setStatus, isPending } = useSetSalesOrderStatusMutation(
     toastResult({
       success: (_, { status }) => STATUS_MESSAGES[status],
@@ -38,7 +41,7 @@ export function SalesOrderActions({ order, tracking }) {
 
   return (
     <>
-      {CAN_CANCEL.includes(order.status) ? (
+      {canManage && CAN_CANCEL.includes(order.status) ? (
         <ConfirmButton
           title={`Cancel ${order.code}?`}
           description='Work orders that have not started are cancelled too.'
@@ -49,7 +52,7 @@ export function SalesOrderActions({ order, tracking }) {
           Cancel order
         </ConfirmButton>
       ) : null}
-      {isDraft ? (
+      {canManage && isDraft ? (
         <>
           <FormSheetTrigger label='Edit' icon='edit' variant='outline'>
             {(sheet) => <SalesOrderFormSheet order={order} {...sheet} />}
@@ -73,22 +76,24 @@ export function SalesOrderActions({ order, tracking }) {
       ) : null}
       {isOpen ? (
         <>
-          <LoadingButton
-            type='button'
-            variant='outline'
-            isLoading={isPlanning}
-            onClick={() => plan(order.id)}
-          >
-            Plan production
-          </LoadingButton>
-          {tracking ? (
+          {can('production.run') ? (
+            <LoadingButton
+              type='button'
+              variant='outline'
+              isLoading={isPlanning}
+              onClick={() => plan(order.id)}
+            >
+              Plan production
+            </LoadingButton>
+          ) : null}
+          {tracking && can('sales.deliver') ? (
             <FormSheetTrigger label='Deliver' icon='gatePass' disabled={!tracking.canDeliver}>
               {(sheet) => <DeliverOrderSheet order={order} tracking={tracking} {...sheet} />}
             </FormSheetTrigger>
           ) : null}
         </>
       ) : null}
-      {order.status === 'DELIVERED' ? (
+      {canManage && order.status === 'DELIVERED' ? (
         <LoadingButton
           type='button'
           isLoading={isPending}

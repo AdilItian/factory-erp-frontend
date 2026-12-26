@@ -3,8 +3,7 @@
 import { ConfirmButton } from '@/components/erp/confirm-button';
 import { FormSheetTrigger } from '@/components/erp/form-sheet-trigger';
 import LoadingButton from '@/components/ui/loading-button';
-import { useDemoRole } from '@/features/demo-mode/utils/use-demo-role';
-import { canOpenPath } from '@/lib/access';
+import { useCan } from '@/features/demo-mode/utils/use-can';
 import { toastResult } from '@/lib/toast-result';
 import { useSetPurchaseOrderStatusMutation } from '../api/mutations';
 import { PaySupplierSheet } from './pay-supplier-sheet';
@@ -18,7 +17,7 @@ const STATUS_MESSAGES = {
 };
 
 export function PurchaseOrderActions({ order }) {
-  const { role } = useDemoRole();
+  const can = useCan();
   const { mutate, isPending } = useSetPurchaseOrderStatusMutation(
     toastResult({
       success: (_, { status }) => STATUS_MESSAGES[status],
@@ -27,11 +26,12 @@ export function PurchaseOrderActions({ order }) {
   );
   const setStatus = (status) => mutate({ id: order.id, status });
   const isDraft = order.status === 'DRAFT';
-  const canPay = order.due > 0 && canOpenPath(role.id, '/dashboard/finance/bills');
+  const canOrder = can('purchasing.order');
+  const canPay = order.due > 0 && can('money.record');
 
   return (
     <>
-      {['DRAFT', 'CONFIRMED'].includes(order.status) ? (
+      {canOrder && ['DRAFT', 'CONFIRMED'].includes(order.status) ? (
         <ConfirmButton
           title={`Cancel ${order.code}?`}
           description='The supplier should be told too. Nothing has been received yet.'
@@ -42,7 +42,7 @@ export function PurchaseOrderActions({ order }) {
           Cancel order
         </ConfirmButton>
       ) : null}
-      {isDraft ? (
+      {canOrder && isDraft ? (
         <>
           <FormSheetTrigger label='Edit' icon='edit' variant='outline'>
             {(sheet) => <PurchaseOrderFormSheet order={order} {...sheet} />}
@@ -69,12 +69,12 @@ export function PurchaseOrderActions({ order }) {
           {(sheet) => <PaySupplierSheet order={order} {...sheet} />}
         </FormSheetTrigger>
       ) : null}
-      {['CONFIRMED', 'PARTIALLY_RECEIVED'].includes(order.status) ? (
+      {can('purchasing.receive') && ['CONFIRMED', 'PARTIALLY_RECEIVED'].includes(order.status) ? (
         <FormSheetTrigger label='Receive goods' icon='mrn'>
           {(sheet) => <ReceiveGoodsSheet order={order} {...sheet} />}
         </FormSheetTrigger>
       ) : null}
-      {order.status === 'RECEIVED' ? (
+      {canOrder && order.status === 'RECEIVED' ? (
         <LoadingButton
           type='button'
           variant='outline'

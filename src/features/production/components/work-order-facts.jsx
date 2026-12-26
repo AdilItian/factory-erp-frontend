@@ -5,6 +5,15 @@ import { formatDay, formatNumber } from '@/lib/format-values';
 export function workOrderFacts(order) {
   const rejected = order.stages.reduce((sum, stage) => sum + stage.rejectedQty, 0);
   return [
+    order.request && {
+      label: 'Material request',
+      value: (
+        <RecordLink entity='materialRequests' id={order.request.id}>
+          {order.request.code}
+        </RecordLink>
+      ),
+      hint: order.request.store?.name
+    },
     {
       label: 'Product',
       value: (

@@ -1,5 +1,6 @@
 import { DueLabel } from '@/components/erp/due-label';
 import { BoardCardBody, RecordBoard } from '@/components/erp/record-board';
+import { useCan } from '@/features/demo-mode/utils/use-can';
 import { formatMoneyShort, formatQuantity } from '@/lib/format-values';
 import { lineSummary } from '@/lib/line-summary';
 import { toastResult } from '@/lib/toast-result';
@@ -49,6 +50,7 @@ function OrderCard(row) {
 }
 
 export function PurchaseOrdersBoard({ list }) {
+  const canMove = useCan()('purchasing.order');
   const { mutate } = useSetPurchaseOrderStatusMutation(
     toastResult({ success: 'Order updated', error: 'The order could not be updated' })
   );
@@ -59,8 +61,12 @@ export function PurchaseOrdersBoard({ list }) {
       list={list}
       useRows={usePurchaseOrdersListQuery}
       renderCard={OrderCard}
-      moves={MOVES}
-      hint='That step needs more detail. Open the order and choose Receive goods or Add materials.'
+      moves={canMove ? MOVES : []}
+      hint={
+        canMove
+          ? 'That step needs more detail. Open the order and choose Receive goods or Add materials.'
+          : 'Your role can look at these orders but not move them.'
+      }
       onMove={mutate}
     />
   );

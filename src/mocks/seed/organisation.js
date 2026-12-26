@@ -121,34 +121,52 @@ export const roles = [
   {
     id: 'role-manager',
     name: 'Factory manager',
-    description: 'Runs orders, production and purchasing'
+    description: 'Plans jobs, asks stores for materials and runs production'
   },
-  { id: 'role-store', name: 'Store keeper', description: 'Receives, issues and counts stock' }
-];
-
-export const users = [
+  { id: 'role-store', name: 'Store keeper', description: 'Receives, issues and counts stock' },
+  { id: 'role-sales', name: 'Sales', description: 'Takes customer orders and sends them out' },
+  { id: 'role-buyer', name: 'Purchasing', description: 'Orders materials from suppliers' },
   {
-    id: 'user-1',
-    firstName: 'Hamza',
-    lastName: 'Sheikh',
-    email: 'owner@factory.example',
-    roleId: 'role-owner'
-  },
-  {
-    id: 'user-2',
-    firstName: 'Ayesha',
-    lastName: 'Malik',
-    email: 'manager@factory.example',
-    roleId: 'role-manager'
-  },
-  {
-    id: 'user-3',
-    firstName: 'Usman',
-    lastName: 'Tariq',
-    email: 'store@factory.example',
-    roleId: 'role-store'
+    id: 'role-accounts',
+    name: 'Accountant',
+    description: 'Collects from customers and pays suppliers'
   }
 ];
+
+/**
+ * `desk` splits a team by the part of the job each person does and `storeIds` says which stores
+ * a keeper looks after. Both decide who is told about something, see domain/people.js.
+ */
+export const users = [
+  ['user-1', 'Hamza', 'Sheikh', 'role-owner', 'Owner', 'owner'],
+  ['user-2', 'Ayesha', 'Malik', 'role-manager', 'Production manager', 'manager'],
+  ['user-4', 'Bilal', 'Ahmed', 'role-manager', 'Finishing manager', 'finishing'],
+  ['user-3', 'Usman', 'Tariq', 'role-store', 'Raw material store', 'store', ['store-raw']],
+  ['user-5', 'Nadia', 'Aslam', 'role-store', 'Finished goods store', 'goods', ['store-fg']],
+  [
+    'user-6',
+    'Kamran',
+    'Yousaf',
+    'role-store',
+    'Outlet stores',
+    'outlets',
+    ['store-isb', 'store-lhr-out']
+  ],
+  ['user-7', 'Sana', 'Javed', 'role-sales', 'Wholesale sales', 'sales'],
+  ['user-8', 'Fahad', 'Iqbal', 'role-sales', 'Outlet sales', 'outlet.sales'],
+  ['user-9', 'Imran', 'Qureshi', 'role-buyer', 'Purchase officer', 'purchasing'],
+  ['user-10', 'Rabia', 'Khan', 'role-accounts', 'Customer accounts', 'invoices', [], 'invoices'],
+  ['user-11', 'Zain', 'Abbas', 'role-accounts', 'Supplier accounts', 'bills', [], 'bills']
+].map(([id, firstName, lastName, roleId, jobTitle, mailbox, storeIds = [], desk = '']) => ({
+  id,
+  firstName,
+  lastName,
+  roleId,
+  jobTitle,
+  email: `${mailbox}@factory.example`,
+  storeIds,
+  desk
+}));
 
 /** Cost per unit covers labour and overhead at the station. */
 export const workCenters = [

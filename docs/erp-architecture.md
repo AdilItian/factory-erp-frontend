@@ -72,6 +72,23 @@ features/<name>/
 The history is produced by running the same rules the screens use, so reports, stock and orders
 always agree with each other.
 
+## People, roles and handovers
+
+- **People and roles:** 11 sample people in 6 roles (owner, manager, store keeper, sales, purchasing,
+  accounts) live in `src/mocks/seed/organisation.js`. `src/lib/permissions.js` says which role may do
+  what; components ask with `useCan()`. This only shapes the screens. A real backend must check
+  permissions itself.
+- **Material requests** (`features/material-requests`): a manager asks a store, the store issues the
+  materials (which posts a MIN) or asks purchasing to buy what is missing, and the manager confirms.
+  A work order cannot start while its request is still open.
+- **Notifications** (`features/notifications`): the domain functions call `notify()` at each handover,
+  so a message is a result of the work and never sent by a screen. Work waiting for someone stays under
+  "Waiting for you" until it is done.
+- **Guided demo** (`features/walkthrough`): follows one order through 15 steps. Its place is read from
+  the records, so a step can be done by hand on the page or from the panel.
+- **Two windows:** each browser window keeps its own person, and both share the same sample data. Work
+  done in one appears in the other. This works within one browser only.
+
 ## Connecting a real backend
 
 | Variable | Meaning |

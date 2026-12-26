@@ -1,5 +1,6 @@
 import { FormSheetTrigger } from '@/components/erp/form-sheet-trigger';
 import { PaymentSheet } from '@/components/erp/payment-sheet';
+import { useCan } from '@/features/demo-mode/utils/use-can';
 import { toastResult } from '@/lib/toast-result';
 import { usePayInvoiceMutation } from '../api/mutations';
 
@@ -23,7 +24,8 @@ function PayInvoiceSheet({ invoice, ...sheet }) {
 }
 
 export function InvoiceActions({ invoice }) {
-  if (invoice.due <= 0) return null;
+  const can = useCan();
+  if (invoice.due <= 0 || !can('money.record')) return null;
   return (
     <FormSheetTrigger label='Record payment' icon='billing'>
       {(sheet) => <PayInvoiceSheet invoice={invoice} {...sheet} />}

@@ -19,8 +19,9 @@ const MOVES = [
     from: ['RELEASED'],
     to: 'IN_PROGRESS',
     title: (row) => `Start ${row.code}?`,
-    description: 'Its materials are taken out of stock.',
-    confirmLabel: 'Start work'
+    description: 'The store has issued its materials.',
+    confirmLabel: 'Start work',
+    isBlocked: ({ request }) => !request || request.isOpen
   },
   {
     from: ['IN_PROGRESS'],
@@ -34,7 +35,7 @@ const MOVES = [
     from: ['DRAFT', 'RELEASED'],
     to: 'CANCELLED',
     title: (row) => `Cancel ${row.code}?`,
-    description: 'The job is dropped. No materials have been used yet.',
+    description: 'The job is dropped. Materials the store already issued go back on the shelf.',
     confirmLabel: 'Cancel work order'
   }
 ];
@@ -68,7 +69,7 @@ export function WorkOrdersBoard({ list }) {
       useRows={useWorkOrdersListQuery}
       renderCard={JobCard}
       moves={MOVES}
-      hint='A job moves one step at a time: to the floor, started, then finished.'
+      hint='A job moves one step at a time, and starts once the store has issued its materials. Open it to ask the store.'
       onMove={mutate}
     />
   );

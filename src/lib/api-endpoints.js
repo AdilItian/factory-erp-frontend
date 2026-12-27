@@ -87,6 +87,13 @@ export const API_ENDPOINTS = {
     ATTRIBUTES: (id) => `/attribute-sets/${id}/attributes`,
     ATTRIBUTE: (id, attributeId) => `/attribute-sets/${id}/attributes/${attributeId}`
   },
+  SETUP: {
+    OPTIONS: '/setup/options',
+    COUNTS: '/setup/counts',
+    SERIAL_RUNS: '/setup/serial-runs',
+    LIST: (list) => `/setup/lists/${list}`,
+    ROW: (list, id) => `/setup/lists/${list}/${id}`
+  },
   INVENTORY: {
     OPENING: '/inventory/opening',
     ADJUSTMENTS: '/inventory/adjustments',

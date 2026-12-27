@@ -145,6 +145,25 @@ export const REPORTS = [
     ]
   },
   {
+    key: 'item-codes',
+    group: 'Stock and buying',
+    title: 'Item code list',
+    description: 'Every item with its code, category, unit, barcode and prices.',
+    roles: STOCK,
+    columns: [
+      text('code', 'Code'),
+      text('item', 'Item', 'items'),
+      { key: 'type', header: 'Type', kind: 'label' },
+      text('category', 'Category'),
+      text('uom', 'Unit'),
+      text('barcode', 'Barcode'),
+      { key: 'purchasePrice', header: 'Buying price', kind: 'money' },
+      { key: 'salesPrice', header: 'Wholesale price', kind: 'money' },
+      { key: 'retailPrice', header: 'Outlet price', kind: 'money' },
+      { key: 'status', header: 'Status', kind: 'status' }
+    ]
+  },
+  {
     key: 'stock-valuation',
     group: 'Stock and buying',
     title: 'Stock value',

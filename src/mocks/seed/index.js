@@ -5,6 +5,7 @@ import * as catalog from './catalog.js';
 import * as organisation from './organisation.js';
 import * as partners from './partners.js';
 import * as recipes from './recipes.js';
+import { setupTables } from './setup.js';
 import { addHandovers } from './handovers.js';
 import { addPaperwork } from './paperwork.js';
 import { simulateHistory } from './simulation.js';
@@ -29,7 +30,8 @@ export function createSeededDatabase({ now = () => new Date(), history = true } 
     ...partners,
     ...catalogTables,
     items: [...products, ...materials],
-    ...recipes
+    ...recipes,
+    ...setupTables
   });
   for (const item of materials) {
     receiveStock(db, {

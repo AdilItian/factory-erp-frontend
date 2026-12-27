@@ -89,6 +89,21 @@ always agree with each other.
 - **Two windows:** each browser window keeps its own person, and both share the same sample data. Work
   done in one appears in the other. This works within one browser only.
 
+## Setup
+
+- **Setup lists** (`features/setup`): brands, sizes, cities, taxes and the other simple lists are described
+  as data in `constants/lists/`. The page, form, checks, filters and mock routes all come from that
+  description, so a new list needs an entry there, one in `constants/setup-menu.js` and sample rows in
+  `src/mocks/seed/setup.js`.
+- **All setup** (`/dashboard/setup`): groups follow the Files tab of the system being replaced. `was` keeps
+  each entry's old name, so search finds it. `src/mocks/tests/setup.test.js` checks none is missing.
+- **Sizes and colours** are setup lists and also the choices of the item attributes. A change in one shows in
+  the other.
+- **Not connected yet:** items, customers and suppliers do not choose from the new lists. That comes with
+  each of those modules.
+- **One module at a time:** `CURRENT_MODULE` in `src/config/nav-config.js` names the only section the menu
+  shows until someone turns the switch at the bottom of the menu off.
+
 ## Connecting a real backend
 
 | Variable | Meaning |

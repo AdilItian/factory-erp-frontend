@@ -8,6 +8,12 @@ const MATERIALS = ['owner', 'manager', 'store', 'buyer'];
 const EVERYONE = ['owner', 'manager', 'store', 'sales', 'buyer', 'accounts'];
 
 /**
+ * The section being worked on. The menu shows only this one until its switch is turned off.
+ * Use another section's id to move on, or null to always show the full menu.
+ */
+export const CURRENT_MODULE = 'setup';
+
+/**
  * The menu, and who sees what. `roles` on a page also decides who may open it,
  * including its detail pages (see lib/access.js). `group` is the heading a section sits under.
  */
@@ -123,8 +129,9 @@ export const NAV_SECTIONS = [
     icon: 'settings',
     group: 'Business',
     items: [
+      { title: 'All setup', url: '/dashboard/setup', roles: OFFICE },
       { title: 'Categories', url: '/dashboard/item-categories', roles: OFFICE },
-      { title: 'Sizes, colours and more', url: '/dashboard/attributes', roles: OFFICE },
+      { title: 'Extra item fields', url: '/dashboard/attributes', roles: OFFICE },
       { title: 'Units', url: '/dashboard/uoms', roles: OFFICE },
       { title: 'Locations', url: '/dashboard/locations', roles: OFFICE },
       { title: 'Stores', url: '/dashboard/stores', roles: ['owner', 'manager', 'store'] },

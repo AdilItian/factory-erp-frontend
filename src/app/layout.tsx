@@ -47,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             enableColorScheme
           >
             <Providers>
-              <Toaster position='top-center' />
+              <Toaster />
               {children}
             </Providers>
           </ThemeProvider>

@@ -1,5 +1,6 @@
 import { materialPlan } from '../domain/planning.js';
 import { activeBom } from '../domain/production.js';
+import { listOfAttribute, removeSetupRow, saveSetupRow, setupUses } from '../domain/setup.js';
 import { conflict } from '../lib/http-error.js';
 import { crud } from './crud.js';
 import { attributeSet, item, ref, withRefs } from './hydrate.js';
@@ -30,6 +31,41 @@ function itemDetail({ db, params }) {
 
 const optionsOf = (db, id) => db.get('attributes', id, 'Attribute').options ?? [];
 
+/** An option as a setup row. Sizes and colours are setup lists, so they are changed there. */
+const optionRow = ({ code, label }) => ({ ...(code && { code }), ...(label && { name: label }) });
+
+function addOption({ db, params, body }) {
+  const list = listOfAttribute(params.id);
+  if (list) {
+    saveSetupRow(db, list, optionRow({ label: body.code, ...body }));
+    return db.get('attributes', params.id);
+  }
+  const options = [...optionsOf(db, params.id), { id: db.nextId('option'), ...body }];
+  return db.update('attributes', params.id, { options });
+}
+
+function changeOption({ db, params, body }) {
+  const list = listOfAttribute(params.id);
+  if (list) {
+    saveSetupRow(db, list, optionRow(body), params.optionId);
+    return db.get('attributes', params.id);
+  }
+  const options = optionsOf(db, params.id).map((row) =>
+    row.id === params.optionId ? { ...row, ...body } : row
+  );
+  return db.update('attributes', params.id, { options });
+}
+
+function removeOption({ db, params }) {
+  const list = listOfAttribute(params.id);
+  if (list) {
+    removeSetupRow(db, list, params.optionId);
+    return db.get('attributes', params.id);
+  }
+  const options = optionsOf(db, params.id).filter((row) => row.id !== params.optionId);
+  return db.update('attributes', params.id, { options });
+}
+
 export const catalogRoutes = [
   ['GET', '/items/:id', itemDetail],
   [
@@ -49,7 +85,8 @@ export const catalogRoutes = [
       ['ledger', (row, id) => row.itemId === id],
       ['boms', (row, id) => row.itemId === id || hasLine(row, id)],
       ['salesOrders', hasLine],
-      ['purchaseOrders', hasLine]
+      ['purchaseOrders', hasLine],
+      ...setupUses('items')
     ]
   }),
   ...crud('/item-categories', 'itemCategories', {
@@ -57,7 +94,8 @@ export const catalogRoutes = [
     hydrate: withRefs({ parent: ['itemCategories'], attributeSet: ['attributeSets'] }),
     usedBy: [
       ['items', (row, id) => row.categoryId === id],
-      ['itemCategories', (row, id) => row.parentId === id]
+      ['itemCategories', (row, id) => row.parentId === id],
+      ...setupUses('itemCategories')
     ]
   }),
   ...crud('/uoms', 'uoms', {
@@ -83,32 +121,9 @@ export const catalogRoutes = [
     hydrate: withRefs({ fromUom: ['uoms'], toUom: ['uoms'] })
   }),
 
-  [
-    'POST',
-    '/attributes/:id/options',
-    ({ db, params, body }) =>
-      db.update('attributes', params.id, {
-        options: [...optionsOf(db, params.id), { id: db.nextId('option'), ...body }]
-      })
-  ],
-  [
-    'PATCH',
-    '/attributes/:id/options/:optionId',
-    ({ db, params, body }) =>
-      db.update('attributes', params.id, {
-        options: optionsOf(db, params.id).map((row) =>
-          row.id === params.optionId ? { ...row, ...body } : row
-        )
-      })
-  ],
-  [
-    'DELETE',
-    '/attributes/:id/options/:optionId',
-    ({ db, params }) =>
-      db.update('attributes', params.id, {
-        options: optionsOf(db, params.id).filter((row) => row.id !== params.optionId)
-      })
-  ],
+  ['POST', '/attributes/:id/options', addOption],
+  ['PATCH', '/attributes/:id/options/:optionId', changeOption],
+  ['DELETE', '/attributes/:id/options/:optionId', removeOption],
   ...crud('/attributes', 'attributes', {
     label: 'Attribute',
     hydrate: withRefs({ group: ['attributeGroups'], uom: ['uoms'] }),

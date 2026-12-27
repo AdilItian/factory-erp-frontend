@@ -4,8 +4,8 @@ import { useRouter } from 'next/navigation';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useWalkthrough } from '@/features/walkthrough/utils/use-walkthrough';
-import { PATHS } from '@/lib/pages-path';
-import { PEOPLE_BY_ROLE } from '../utils/demo-people';
+import { startPath } from '@/hooks/use-module-focus';
+import { PEOPLE_BY_ROLE, personById } from '../utils/demo-people';
 import { useDemoRole } from '../utils/use-demo-role';
 import { PersonAvatar } from './person-avatar';
 
@@ -16,7 +16,7 @@ export function DemoSignIn() {
 
   function openAs(personId) {
     setPerson(personId);
-    router.push(PATHS.REDIRECT_AFTER_LOGIN);
+    router.push(startPath(personById(personId).roleId));
   }
 
   return (

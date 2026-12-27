@@ -179,7 +179,7 @@ export default function UomsManagementPage() {
       <Suspense fallback={<TableSkeleton />}>
         <div className='flex flex-col gap-8'>
           <UomsTable />
-          <section>
+          <section id='conversions' className='scroll-mt-20'>
             <div className='mb-2 flex items-center justify-between'>
               <h2 className='text-lg font-semibold tracking-tight'>Conversions</h2>
               <FormSheetTrigger label='Add conversion'>

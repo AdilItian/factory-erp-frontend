@@ -1,3 +1,4 @@
+import { setupUses } from '../domain/setup.js';
 import { conflict } from '../lib/http-error.js';
 import { crud } from './crud.js';
 import { user, withRefs } from './hydrate.js';
@@ -81,12 +82,14 @@ export const organisationRoutes = [
       ['stores', byLocation],
       ['workOrders', byLocation],
       ['salesOrders', byLocation],
-      ['posSales', byLocation]
+      ['posSales', byLocation],
+      ...setupUses('locations')
     ]
   }),
   ...crud('/departments', 'departments', {
     label: 'Department',
-    hydrate: withRefs({ location: ['locations'] })
+    hydrate: withRefs({ location: ['locations'] }),
+    usedBy: setupUses('departments')
   }),
   [
     'POST',
@@ -114,7 +117,7 @@ export const organisationRoutes = [
   ...crud('/stores', 'stores', {
     label: 'Store',
     hydrate: withRefs({ location: ['locations'] }),
-    usedBy: [['ledger', (row, id) => row.storeId === id]]
+    usedBy: [['ledger', (row, id) => row.storeId === id], ...setupUses('stores')]
   }),
 
   ...crud('/projects', 'projects', { label: 'Project' }),

@@ -12,7 +12,7 @@ import { AttributesPanel } from './attribute-panels';
 export default function AttributesManagementPage() {
   return (
     <PageContainer
-      pageTitle='Sizes, colours and more'
+      pageTitle='Extra item fields'
       pageDescription='Define attributes, groups, and sets used by items.'
       pageHeaderAction={
         <FormSheetTrigger label='Add attribute'>

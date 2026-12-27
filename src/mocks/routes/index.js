@@ -4,6 +4,7 @@ import { inventoryRoutes } from './inventory.js';
 import { organisationRoutes } from './organisation.js';
 import { posRoutes } from './pos.js';
 import { productionRoutes } from './production.js';
+import { setupRoutes } from './setup.js';
 import { teamworkRoutes } from './teamwork.js';
 import { tradeRoutes } from './trade.js';
 
@@ -11,6 +12,7 @@ import { tradeRoutes } from './trade.js';
 export const routes = [
   ...organisationRoutes,
   ...catalogRoutes,
+  ...setupRoutes,
   ...inventoryRoutes,
   ...productionRoutes,
   ...teamworkRoutes,

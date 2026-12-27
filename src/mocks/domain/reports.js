@@ -139,6 +139,24 @@ const REPORTS = {
       }))
       .sort((a, b) => b.cost - a.cost),
 
+  'item-codes': (db) =>
+    db
+      .all('items')
+      .map((row) => ({
+        id: row.id,
+        code: row.code,
+        item: row.name,
+        type: row.type,
+        category: db.find('itemCategories', row.categoryId)?.name ?? '',
+        uom: db.find('uoms', row.baseUomId)?.name ?? '',
+        barcode: row.barcode ?? '',
+        purchasePrice: num(row.purchasePrice) || null,
+        salesPrice: num(row.salesPrice) || null,
+        retailPrice: num(row.retailPrice) || null,
+        status: row.isActive === false ? 'INACTIVE' : 'ACTIVE'
+      }))
+      .sort((a, b) => a.code.localeCompare(b.code)),
+
   'stock-valuation': (db) =>
     groupBy(db.all('balances'), (row) => row.itemId)
       .map(([id, rows]) => ({

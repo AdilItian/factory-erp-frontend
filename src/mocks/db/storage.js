@@ -1,6 +1,6 @@
 const KEY = 'factory-erp-demo';
 /** Raise this when the seed or record shapes change, so old browsers get fresh data. */
-const VERSION = 3;
+const VERSION = 4;
 /** Changes on every save, so other tabs know their copy is old. */
 const STAMP_KEY = 'factory-erp-demo-stamp';
 

@@ -13,6 +13,13 @@ body {
   --success: #17723a;
   --warning: #8a5300;
   --info: #1d5fa8;
+  /* Messages use the opposite of the page, so they never blend into it. */
+  --toast: #1b1d1f;
+  --toast-foreground: #ffffff;
+  --toast-success: #4cc583;
+  --toast-error: #ff8a7a;
+  --toast-warning: #edb23f;
+  --toast-info: #7db4f2;
   --edge: rgb(30 24 20 / 11%);
 }
 
@@ -20,6 +27,12 @@ body {
   --success: #4cc583;
   --warning: #edb23f;
   --info: #7db4f2;
+  --toast: #ffffff;
+  --toast-foreground: #1b1d1f;
+  --toast-success: #17723a;
+  --toast-error: #b3261e;
+  --toast-warning: #8a5300;
+  --toast-info: #1d5fa8;
   --edge: rgb(0 0 0 / 45%);
 }
 
@@ -61,6 +74,12 @@ body {
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
+  --color-toast: var(--toast);
+  --color-toast-foreground: var(--toast-foreground);
+  --color-toast-success: var(--toast-success);
+  --color-toast-error: var(--toast-error);
+  --color-toast-warning: var(--toast-warning);
+  --color-toast-info: var(--toast-info);
 }
 
 /* Reading sizes, a step larger than Tailwind's. Nothing on screen is smaller than text-xs. */

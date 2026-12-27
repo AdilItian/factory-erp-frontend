@@ -236,3 +236,11 @@ export const insightKeys = {
   alerts: () => [...insightKeys.all, 'alerts'],
   activity: (filters) => [...insightKeys.all, 'activity', filters]
 };
+
+export const setupKeys = {
+  all: ['setup'],
+  list: (list, filters) => [...setupKeys.all, 'list', list, filters],
+  options: (tables) => [...setupKeys.all, 'options', tables],
+  counts: (tables) => [...setupKeys.all, 'counts', tables],
+  serialRuns: (filters) => [...setupKeys.all, 'serial-runs', filters]
+};

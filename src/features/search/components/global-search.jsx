@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/command';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useDemoRole } from '@/features/demo-mode/utils/use-demo-role';
+import { SETUP_ENTRIES } from '@/features/setup/constants/setup-menu';
 import { useDebounce } from '@/hooks/use-debounce';
 import { canOpenPath, sectionsForRole } from '@/lib/access';
 import { recordHref } from '@/lib/record-links';
@@ -45,9 +46,13 @@ function SearchResults({ text, onOpen }) {
       section.items.map((item) => ({ ...item, section: section.title }))
     );
     const needle = text.trim().toLowerCase();
-    return needle
-      ? all.filter((item) => `${item.title} ${item.section ?? ''}`.toLowerCase().includes(needle))
-      : all.slice(0, 6);
+    if (!needle) return all.slice(0, 6);
+    const setup = SETUP_ENTRIES.filter(
+      ({ href }) => href.startsWith('/dashboard/setup/') && canOpenPath(role.id, href)
+    ).map(({ title, href, was }) => ({ title, url: href, section: 'Setup', was }));
+    return [...all, ...setup].filter((item) =>
+      `${item.title} ${item.section ?? ''} ${item.was ?? ''}`.toLowerCase().includes(needle)
+    );
   }, [role.id, text]);
 
   return (
